@@ -1498,14 +1498,14 @@ const camisas = [
         nome: "Bahia 25/26 Uniforme de Goleiro (Amarela) ",
         tipo: "masculino",
         categoria: "oficial",
-        edicaoEspecial: false,
+        edicaoEspecial: true, 
         imagens: [
             "/images/brasil/serie-a/bahia/25-26-06/bahia0.jpg",
             "/images/brasil/serie-a/bahia/25-26-06/bahia1.jpg",
             "/images/brasil/serie-a/bahia/25-26-06/bahia2.jpg",
             "/images/brasil/serie-a/bahia/25-26-06/bahia3.jpg",
             "/images/brasil/serie-a/bahia/25-26-06/bahia4.jpg",
-            "/images/brasil/serie-a/bahia/25-26-06/bahia5.jpg",,
+            "/images/brasil/serie-a/bahia/25-26-06/bahia5.jpg",
         ],
     },
     {

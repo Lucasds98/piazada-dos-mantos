@@ -3,7 +3,6 @@ import Header from "./components/Header/Header";
 import Footer from "./components/Footer/Footer";
 import Time from "./pages/Time";
 
-import Categoria from "./pages/Categoria";
 import CamisaDetalhe from "./pages/CamisaDetalhe";
 
 import "./styles.css";

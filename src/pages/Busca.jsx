@@ -1,4 +1,4 @@
-import { useSearchParams, Link } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import camisas from "../data/camisas";
 import CardCamisa from "../components/CardCamisa/CardCamisa";
 
