@@ -2,19 +2,26 @@ import { useState } from "react";
 
 export default function ModalCamisa({ camisa, onClose }) {
   const [imagemAtiva, setImagemAtiva] = useState(camisa.imagens[0]);
-  const telefone = "5541999716047";
+
+  const telefone = "5541999716047"; // DDI + DDD + número
+  const siteUrl = window.location.origin;
+  const imagemPrincipal = `${siteUrl}${camisa.imagens[0]}`;
 
   const mensagem = encodeURIComponent(
-    `Olá Piazada dos Mantos! 👋\nTenho interesse no modelo: ${camisa.nome}`
+    `Olá Piazada dos Mantos!
+      Tenho interesse no modelo:
+
+      ${camisa.nome}
+
+      Imagem do modelo:
+      ${imagemPrincipal}`
   );
 
   const linkWhatsapp = `https://wa.me/${telefone}?text=${mensagem}`;
+
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div
-        className="modal"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
         <button className="modal-close" onClick={onClose}>
           ✕
         </button>
