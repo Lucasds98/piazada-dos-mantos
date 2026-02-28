@@ -8,13 +8,17 @@ export default function ModalCamisa({ camisa, onClose }) {
   const imagemPrincipal = `${siteUrl}${camisa.imagens[0]}`;
 
   const mensagem = encodeURIComponent(
-    `Olá Piazada dos Mantos!
+    `
+Olá Piazada dos Mantos!
 Tenho interesse no modelo:
 
 ${camisa.nome}
 
 Imagem do modelo:
-${imagemPrincipal}`
+${imagemPrincipal}
+
+Poderia me informar a disponibilidade?
+`.trim()
   );
 
   const linkWhatsapp = `https://wa.me/${telefone}?text=${mensagem}`;
