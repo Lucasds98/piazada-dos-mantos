@@ -9,12 +9,12 @@ export default function ModalCamisa({ camisa, onClose }) {
 
   const mensagem = encodeURIComponent(
     `Olá Piazada dos Mantos!
-      Tenho interesse no modelo:
+Tenho interesse no modelo:
 
-      ${camisa.nome}
+${camisa.nome}
 
-      Imagem do modelo:
-      ${imagemPrincipal}`
+Imagem do modelo:
+${imagemPrincipal}`
   );
 
   const linkWhatsapp = `https://wa.me/${telefone}?text=${mensagem}`;
