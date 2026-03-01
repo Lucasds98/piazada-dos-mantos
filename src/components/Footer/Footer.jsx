@@ -1,15 +1,15 @@
-// components/Footer/Footer.js
+// components/Footer/Footer.jsx
 export default function Footer() {
   return (
     <footer className="footer">
       <div className="footer-content">
         {/* MARCA */}
         <div className="footer-brand">
-          <img src="/logo.jpg" alt="Piazada dos Mantos" />
-          <p>
-            Piazada dos Mantos <br />
-            <span>As camisas que a resenha aprova ⚽🔥</span>
-          </p>
+          <img src="/images/logo.jpg" alt="Piazada dos Mantos" />
+          <div className="footer-brand-text">
+            <strong>Piazada dos Mantos</strong>
+            <span>Seu catálogo de camisas de futebol. ⚽🔥</span>
+          </div>
         </div>
 
         {/* CONTATOS */}
@@ -36,9 +36,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <span className="footer-copy">
-        © 2026 Piazada dos Mantos
-      </span>
+      <span className="footer-copy">© 2026 Piazada dos Mantos</span>
     </footer>
   );
 }

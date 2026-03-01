@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Header from "./components/Header/Header";
+import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
 import Footer from "./components/Footer/Footer";
 import Time from "./pages/Time";
 
@@ -11,6 +12,7 @@ import Busca from "./pages/Busca";
 function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Header />
 
       <main>

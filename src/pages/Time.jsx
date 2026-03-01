@@ -1,12 +1,17 @@
-import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useParams, useLocation } from "react-router-dom";
 import camisas from "../data/camisas";
 import CardCamisa from "../components/CardCamisa/CardCamisa";
 import ModalCamisa from "../components/ModalCamisa/ModalCamisa";
 
 export default function Time() {
   const { pais, liga, time } = useParams();
+  const location = useLocation();
   const [camisaSelecionada, setCamisaSelecionada] = useState(null);
+
+  useEffect(() => {
+    setCamisaSelecionada(null);
+  }, [location.pathname]);
 
   const camisasDoTime = camisas.filter(
     (c) => c.pais === pais && c.liga === liga && c.time === time
