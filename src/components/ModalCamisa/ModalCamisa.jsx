@@ -1,7 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function ModalCamisa({ camisa, onClose }) {
   const [imagemAtiva, setImagemAtiva] = useState(camisa.imagens[0]);
+
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, []);
 
   const telefone = "5541999716047"; // DDI + DDD + número
   const siteUrl = window.location.origin;
@@ -30,7 +37,7 @@ Poderia me informar a disponibilidade?
           ✕
         </button>
 
-        <div className="modal-content">
+        <div className="modal-content modal-scroll">
           <div className="modal-image">
             <img src={imagemAtiva} alt={camisa.nome} />
           </div>

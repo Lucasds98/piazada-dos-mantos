@@ -13,7 +13,8 @@ export default function Time() {
   );
 
   const masculinas = camisasDoTime.filter(
-    (c) => c.tipo === "masculino" && !c.edicaoEspecial && c.categoria === 'oficial'
+    (c) =>
+      c.tipo === "masculino" && !c.edicaoEspecial && c.categoria === "oficial"
   );
 
   const jaquetas = camisasDoTime.filter(
@@ -28,10 +29,7 @@ export default function Time() {
     (c) => c.categoria === "regata" && !c.edicaoEspecial
   );
 
-
-  const edicaoEspecial = camisasDoTime.filter(
-    (c) => c.edicaoEspecial
-  );
+  const edicaoEspecial = camisasDoTime.filter((c) => c.edicaoEspecial);
 
   const femininas = camisasDoTime.filter(
     (c) => c.tipo === "feminino" && !c.edicaoEspecial
@@ -69,21 +67,27 @@ export default function Time() {
 
       {jaquetas.length > 0 && (
         <>
-          <h2 className="section-title">{jaquetas.length === 1 ? 'Jaqueta' : 'Jaquetas'}</h2>
+          <h2 className="section-title">
+            {jaquetas.length === 1 ? "Jaqueta" : "Jaquetas"}
+          </h2>
           {renderGrid(jaquetas)}
         </>
       )}
 
       {blusas.length > 0 && (
         <>
-          <h2 className="section-title">{blusas.length === 1 ? 'Blusa' : 'Blusas'}</h2>
+          <h2 className="section-title">
+            {blusas.length === 1 ? "Blusa" : "Blusas"}
+          </h2>
           {renderGrid(blusas)}
         </>
       )}
-    {console.log("regatas", regatas.length)}
       {regatas.length > 0 && (
         <>
-          <h2 className="section-title"> {regatas.length === 1 ? 'Regata' : 'Regatas'}</h2>
+          <h2 className="section-title">
+            {" "}
+            {regatas.length === 1 ? "Regata" : "Regatas"}
+          </h2>
           {renderGrid(regatas)}
         </>
       )}
