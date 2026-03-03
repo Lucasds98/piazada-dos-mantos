@@ -56,6 +56,9 @@ export default function Header() {
                   <Link to="/brasil/serie-a/atletico-mg">Atlético-MG</Link>
                   <Link to="/brasil/serie-a/bahia">Bahia</Link>
                   <Link to="/brasil/serie-a/botafogo">Botafogo</Link>
+                  <Link to="/brasil/serie-a/bragantino">Bragantino</Link>
+                  <Link to="/brasil/serie-a/corinthians">Corinthians</Link>
+                  <Link to="/brasil/serie-a/coritiba">Coritiba</Link>
                 </div>
               </div>
 
