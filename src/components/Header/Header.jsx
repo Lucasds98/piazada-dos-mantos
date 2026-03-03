@@ -134,6 +134,23 @@ export default function Header() {
                   >
                     Botafogo
                   </span>
+                  <span
+                    onClick={() => handleNavigate("/brasil/serie-a/bragantino")}
+                  >
+                    Bragantino
+                  </span>
+                  <span
+                    onClick={() =>
+                      handleNavigate("/brasil/serie-a/corinthians")
+                    }
+                  >
+                    Corinthians
+                  </span>
+                  <span
+                    onClick={() => handleNavigate("/brasil/serie-a/coritiba")}
+                  >
+                    Coritiba
+                  </span>
                 </div>
               )}
             </div>
