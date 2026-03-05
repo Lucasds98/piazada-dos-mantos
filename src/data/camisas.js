@@ -7,6 +7,8 @@ import coritiba from "./brasileirao/coritiba";
 import bragantino from "./brasileirao/bragantino";
 import corinthians from "./brasileirao/corinthians";
 import remo from "./brasileirao/remo";
+import cruzeiro from "./brasileirao/cruzeiro";
+import vasco from "./brasileirao/vasco";
 
 const camisas = [
   ...athleticoPR,
@@ -16,7 +18,9 @@ const camisas = [
   ...bragantino,
   ...corinthians,
   ...coritiba,
+  ...cruzeiro,
   ...remo,
+  ...vasco,
 ];
 
 export default camisas;
