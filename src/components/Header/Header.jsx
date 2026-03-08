@@ -32,13 +32,14 @@ export default function Header() {
     <header className="header">
       <div className="header-container">
         {/* LOGO */}
-        <div className="brand">
+        <Link to="/" className="brand" onClick={() => setMenuOpen(false)}>
           <img src="/images/logo.jpg" alt="Piazada dos Mantos" />
+
           <div className="brand-text">
             <strong>Piazada dos Mantos</strong>
             <span>Catálogo de Camisas</span>
           </div>
-        </div>
+        </Link>
 
         {/* DESKTOP NAV */}
         <nav className="desktop-nav">
@@ -60,8 +61,15 @@ export default function Header() {
                   <Link to="/brasil/serie-a/corinthians">Corinthians</Link>
                   <Link to="/brasil/serie-a/coritiba">Coritiba</Link>
                   <Link to="/brasil/serie-a/cruzeiro">Cruzeiro</Link>
+                  <Link to="/brasil/serie-a/fluminense">Fluminense</Link>
+                  <Link to="/brasil/serie-a/gremio">Grêmio</Link>
+                  <Link to="/brasil/serie-a/internacional">Internacional</Link>
+                  <Link to="/brasil/serie-a/palmeiras">Palmeiras</Link>
                   <Link to="/brasil/serie-a/remo">Remo</Link>
+                  <Link to="/brasil/serie-a/santos">Santos</Link>
+                  <Link to="/brasil/serie-a/sao-paulo">São Paulo</Link>
                   <Link to="/brasil/serie-a/vasco">Vasco</Link>
+                  <Link to="/brasil/serie-a/vitoria">Vitória</Link>
                 </div>
               </div>
 
@@ -159,11 +167,48 @@ export default function Header() {
                   >
                     Cruzeiro
                   </span>
+                  <span
+                    onClick={() => handleNavigate("/brasil/serie-a/fluminense")}
+                  >
+                    Fluminense
+                  </span>
+                  <span
+                    onClick={() => handleNavigate("/brasil/serie-a/gremio")}
+                  >
+                    Grêmio
+                  </span>
+                  <span
+                    onClick={() =>
+                      handleNavigate("/brasil/serie-a/internacional")
+                    }
+                  >
+                    Internacional
+                  </span>
+                  <span
+                    onClick={() => handleNavigate("/brasil/serie-a/palmeiras")}
+                  >
+                    Palmeiras
+                  </span>
                   <span onClick={() => handleNavigate("/brasil/serie-a/remo")}>
                     Remo
                   </span>
+                  <span
+                    onClick={() => handleNavigate("/brasil/serie-a/santos")}
+                  >
+                    Santos
+                  </span>
+                  <span
+                    onClick={() => handleNavigate("/brasil/serie-a/sao-paulo")}
+                  >
+                    São Paulo
+                  </span>
                   <span onClick={() => handleNavigate("/brasil/serie-a/vasco")}>
                     Vasco
+                  </span>
+                  <span
+                    onClick={() => handleNavigate("/brasil/serie-a/vitoria")}
+                  >
+                    Vitória
                   </span>
                 </div>
               )}

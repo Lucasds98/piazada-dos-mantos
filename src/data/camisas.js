@@ -9,6 +9,13 @@ import corinthians from "./brasileirao/corinthians";
 import remo from "./brasileirao/remo";
 import cruzeiro from "./brasileirao/cruzeiro";
 import vasco from "./brasileirao/vasco";
+import vitoria from "./brasileirao/vitoria";
+import saopaulo from "./brasileirao/saopaulo";
+import santos from "./brasileirao/santos";
+import palmeiras from "./brasileirao/palmeiras";
+import internacional from "./brasileirao/internacional";
+import gremio from "./brasileirao/gremio";
+import fluminense from "./brasileirao/fluminense";
 
 const camisas = [
   ...athleticoPR,
@@ -19,8 +26,15 @@ const camisas = [
   ...corinthians,
   ...coritiba,
   ...cruzeiro,
+  ...fluminense,
+  ...gremio,
+  ...internacional,
+  ...palmeiras,
   ...remo,
+  ...santos,
+  ...saopaulo,
   ...vasco,
+  ...vitoria,
 ];
 
 export default camisas;

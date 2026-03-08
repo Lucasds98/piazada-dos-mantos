@@ -1,0 +1,127 @@
+import { useState, useEffect, useRef } from "react";
+import dashCamisas from "../data/dashCamisas";
+import CardCamisa from "../components/CardCamisa/CardCamisa";
+import ModalCamisa from "../components/ModalCamisa/ModalCamisa";
+
+export default function Dashboard() {
+  const [camisaSelecionada, setCamisaSelecionada] = useState(null);
+  const [heroIndex, setHeroIndex] = useState(0);
+
+  const selecaoRef = useRef(null);
+  //   const retroRef = useRef(null);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setHeroIndex((prev) => (prev + 1) % dashCamisas.length);
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const destaque = dashCamisas[heroIndex];
+  const selecao = dashCamisas.slice(0, 7);
+  //   const retros = dashCamisas.filter((c) => c.categoria === "retro");
+
+  const scroll = (ref, direction) => {
+    if (!ref.current) return;
+
+    const scrollAmount = 300;
+
+    ref.current.scrollBy({
+      left: direction === "left" ? -scrollAmount : scrollAmount,
+      behavior: "smooth",
+    });
+  };
+
+  return (
+    <div className="dashboard">
+      {/* HERO */}
+      <section className="hero">
+        <img src={destaque.imagens[0]} alt={destaque.nome} />
+
+        <div className="hero-info">
+          <h1>{destaque.nome}</h1>
+        </div>
+
+        <div className="hero-dots">
+          {dashCamisas.map((_, index) => (
+            <span
+              key={index}
+              className={`dot ${index === heroIndex ? "active" : ""}`}
+              onClick={() => setHeroIndex(index)}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* SELEÇÃO */}
+      <section>
+        <h2 className="section-title">🏆 Seleção da coleção</h2>
+
+        <div className="carousel-wrapper">
+          <button
+            className="carousel-btn left"
+            onClick={() => scroll(selecaoRef, "left")}
+          >
+            ‹
+          </button>
+
+          <div ref={selecaoRef} className="carousel">
+            {selecao.map((camisa) => (
+              <CardCamisa
+                key={camisa.id}
+                camisa={camisa}
+                onClick={setCamisaSelecionada}
+              />
+            ))}
+          </div>
+
+          <button
+            className="carousel-btn right"
+            onClick={() => scroll(selecaoRef, "right")}
+          >
+            ›
+          </button>
+        </div>
+      </section>
+
+      {/* RETRÔS */}
+      {/* <section>
+        <h2 className="section-title">⭐ Retrôs favoritos</h2>
+
+        <div className="carousel-wrapper">
+          <button
+            className="carousel-btn left"
+            onClick={() => scroll(retroRef, "left")}
+          >
+            ‹
+          </button>
+
+          <div ref={retroRef} className="carousel">
+            {retros.map((camisa) => (
+              <CardCamisa
+                key={camisa.id}
+                camisa={camisa}
+                onClick={setCamisaSelecionada}
+              />
+            ))}
+          </div>
+
+          <button
+            className="carousel-btn right"
+            onClick={() => scroll(retroRef, "right")}
+          >
+            ›
+          </button>
+        </div>
+      </section> */}
+
+      {camisaSelecionada && (
+        <ModalCamisa
+          camisa={camisaSelecionada}
+          onClose={() => setCamisaSelecionada(null)}
+        />
+      )}
+    </div>
+  );
+}
