@@ -17,11 +17,11 @@ const coritiba = [
     categoria: "oficial",
     edicaoEspecial: true,
     imagens: [
-      "/images/brasil/serie-a/coritiba/97-98-01-re/coxa0.jpg",
-      "/images/brasil/serie-a/coritiba/97-98-01-re/coxa1.jpg",
-      "/images/brasil/serie-a/coritiba/97-98-01-re/coxa2.jpg",
-      "/images/brasil/serie-a/coritiba/97-98-01-re/coxa3.jpg",
-      "/images/brasil/serie-a/coritiba/97-98-01-re/coxa4.jpg",
+      "/images/brasil/serie-a/coritiba1/97-98-01-re/coxa0.jpg",
+      "/images/brasil/serie-a/coritiba1/97-98-01-re/coxa1.jpg",
+      "/images/brasil/serie-a/coritiba1/97-98-01-re/coxa2.jpg",
+      "/images/brasil/serie-a/coritiba1/97-98-01-re/coxa3.jpg",
+      "/images/brasil/serie-a/coritiba1/97-98-01-re/coxa4.jpg",
     ],
   },
   {
@@ -35,11 +35,11 @@ const coritiba = [
     categoria: "oficial",
     edicaoEspecial: false,
     imagens: [
-      "/images/brasil/serie-a/coritiba/24-25-01/coxa0.jpg",
-      "/images/brasil/serie-a/coritiba/24-25-01/coxa1.jpg",
-      "/images/brasil/serie-a/coritiba/24-25-01/coxa2.jpg",
-      "/images/brasil/serie-a/coritiba/24-25-01/coxa3.jpg",
-      "/images/brasil/serie-a/coritiba/24-25-01/coxa4.jpg",
+      "/images/brasil/serie-a/coritiba1/24-25-01/coxa0.jpg",
+      "/images/brasil/serie-a/coritiba1/24-25-01/coxa1.jpg",
+      "/images/brasil/serie-a/coritiba1/24-25-01/coxa2.jpg",
+      "/images/brasil/serie-a/coritiba1/24-25-01/coxa3.jpg",
+      "/images/brasil/serie-a/coritiba1/24-25-01/coxa4.jpg",
     ],
   },
   {
@@ -53,11 +53,11 @@ const coritiba = [
     categoria: "oficial",
     edicaoEspecial: false,
     imagens: [
-      "/images/brasil/serie-a/coritiba/24-25-02/coxa0.jpg",
-      "/images/brasil/serie-a/coritiba/24-25-02/coxa1.jpg",
-      "/images/brasil/serie-a/coritiba/24-25-02/coxa2.jpg",
-      "/images/brasil/serie-a/coritiba/24-25-02/coxa3.jpg",
-      "/images/brasil/serie-a/coritiba/24-25-02/coxa4.jpg",
+      "/images/brasil/serie-a/coritiba1/24-25-02/coxa0.jpg",
+      "/images/brasil/serie-a/coritiba1/24-25-02/coxa1.jpg",
+      "/images/brasil/serie-a/coritiba1/24-25-02/coxa2.jpg",
+      "/images/brasil/serie-a/coritiba1/24-25-02/coxa3.jpg",
+      "/images/brasil/serie-a/coritiba1/24-25-02/coxa4.jpg",
     ],
   },
   {
@@ -71,9 +71,9 @@ const coritiba = [
     categoria: "oficial",
     edicaoEspecial: false,
     imagens: [
-      "/images/brasil/serie-a/coritiba/25-26-01/coxa0.png",
-      "/images/brasil/serie-a/coritiba/25-26-01/coxa1.png",
-      "/images/brasil/serie-a/coritiba/25-26-01/coxa2.png",
+      "/images/brasil/serie-a/coritiba1/25-26-01/coxa0.png",
+      "/images/brasil/serie-a/coritiba1/25-26-01/coxa1.png",
+      "/images/brasil/serie-a/coritiba1/25-26-01/coxa2.png",
     ],
   },
   {
@@ -87,9 +87,9 @@ const coritiba = [
     categoria: "oficial",
     edicaoEspecial: false,
     imagens: [
-      "/images/brasil/serie-a/coritiba/25-26-02/coxa0.png",
-      "/images/brasil/serie-a/coritiba/25-26-02/coxa1.png",
-      "/images/brasil/serie-a/coritiba/25-26-02/coxa2.png",
+      "/images/brasil/serie-a/coritiba1/25-26-02/coxa0.png",
+      "/images/brasil/serie-a/coritiba1/25-26-02/coxa1.png",
+      "/images/brasil/serie-a/coritiba1/25-26-02/coxa2.png",
     ],
   },
   {
@@ -103,8 +103,8 @@ const coritiba = [
     categoria: "oficial",
     edicaoEspecial: true,
     imagens: [
-      "/images/brasil/serie-a/coritiba/24-25-00-es/coxa0.png",
-      "/images/brasil/serie-a/coritiba/24-25-00-es/coxa1.png",
+      "/images/brasil/serie-a/coritiba1/24-25-00-es/coxa0.png",
+      "/images/brasil/serie-a/coritiba1/24-25-00-es/coxa1.png",
     ],
   },
 ];

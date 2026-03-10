@@ -16,6 +16,7 @@ import palmeiras from "./brasileirao/palmeiras";
 import internacional from "./brasileirao/internacional";
 import gremio from "./brasileirao/gremio";
 import fluminense from "./brasileirao/fluminense";
+import flamengo from "./brasileirao/flamengo";
 
 const camisas = [
   ...athleticoPR,
@@ -26,6 +27,7 @@ const camisas = [
   ...corinthians,
   ...coritiba,
   ...cruzeiro,
+  ...flamengo,
   ...fluminense,
   ...gremio,
   ...internacional,

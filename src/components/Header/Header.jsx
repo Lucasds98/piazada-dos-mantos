@@ -61,6 +61,7 @@ export default function Header() {
                   <Link to="/brasil/serie-a/corinthians">Corinthians</Link>
                   <Link to="/brasil/serie-a/coritiba">Coritiba</Link>
                   <Link to="/brasil/serie-a/cruzeiro">Cruzeiro</Link>
+                  <Link to="/brasil/serie-a/flamengo">Flamengo</Link>
                   <Link to="/brasil/serie-a/fluminense">Fluminense</Link>
                   <Link to="/brasil/serie-a/gremio">Grêmio</Link>
                   <Link to="/brasil/serie-a/internacional">Internacional</Link>
@@ -166,6 +167,11 @@ export default function Header() {
                     onClick={() => handleNavigate("/brasil/serie-a/cruzeiro")}
                   >
                     Cruzeiro
+                  </span>
+                  <span
+                    onClick={() => handleNavigate("/brasil/serie-a/flamengo")}
+                  >
+                    Flamengo
                   </span>
                   <span
                     onClick={() => handleNavigate("/brasil/serie-a/fluminense")}
