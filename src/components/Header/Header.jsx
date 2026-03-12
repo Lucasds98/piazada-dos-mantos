@@ -44,7 +44,7 @@ export default function Header() {
         {/* DESKTOP NAV */}
         <nav className="desktop-nav">
           <div className="menu-item">
-            <span>Brasil</span>
+            <span>Brasileirão</span>
 
             <div className="dropdown level-1">
               <div className="submenu-item">
@@ -74,10 +74,16 @@ export default function Header() {
                 </div>
               </div>
 
-              <div className="submenu-item">
+              {/* <div className="submenu-item">
                 <span>Série B</span>
-              </div>
+              </div> */}
             </div>
+          </div>
+
+          <div className="menu-item">
+            <Link to="/selecao-brasileira" className="menu-link">
+              Seleção Brasileira
+            </Link>
           </div>
         </nav>
 
@@ -110,7 +116,7 @@ export default function Header() {
               if (openBrasil) setOpenSerieA(false);
             }}
           >
-            Brasil
+            Brasileirão
           </strong>
 
           {openBrasil && (

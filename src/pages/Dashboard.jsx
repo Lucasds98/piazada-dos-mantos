@@ -8,19 +8,21 @@ export default function Dashboard() {
   const [heroIndex, setHeroIndex] = useState(0);
 
   const selecaoRef = useRef(null);
-  //   const retroRef = useRef(null);
+  const retroRef = useRef(null);
+
+  const heroCamisas = dashCamisas.slice(0, 10);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setHeroIndex((prev) => (prev + 1) % dashCamisas.length);
+      setHeroIndex((prev) => (prev + 1) % heroCamisas.length);
     }, 3000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [heroCamisas.length]);
 
-  const destaque = dashCamisas[heroIndex];
-  const selecao = dashCamisas.slice(0, 7);
-  //   const retros = dashCamisas.filter((c) => c.categoria === "retro");
+  const destaque = heroCamisas[heroIndex];
+  const selecao = dashCamisas.slice(0, 10);
+  const retros = dashCamisas.filter((c) => c.categoria === "retro");
 
   const scroll = (ref, direction) => {
     if (!ref.current) return;
@@ -44,7 +46,7 @@ export default function Dashboard() {
         </div>
 
         <div className="hero-dots">
-          {dashCamisas.map((_, index) => (
+          {heroCamisas.map((_, index) => (
             <span
               key={index}
               className={`dot ${index === heroIndex ? "active" : ""}`}
@@ -86,7 +88,7 @@ export default function Dashboard() {
       </section>
 
       {/* RETRÔS */}
-      {/* <section>
+      <section>
         <h2 className="section-title">⭐ Retrôs favoritos</h2>
 
         <div className="carousel-wrapper">
@@ -114,7 +116,7 @@ export default function Dashboard() {
             ›
           </button>
         </div>
-      </section> */}
+      </section>
 
       {camisaSelecionada && (
         <ModalCamisa

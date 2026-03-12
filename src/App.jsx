@@ -9,6 +9,7 @@ import CamisaDetalhe from "./pages/CamisaDetalhe";
 import "./styles.css";
 import Busca from "./pages/Busca";
 import Dashboard from "./pages/Dashboard";
+import SelecaoBrasileira from "./pages/SelecaoBrasileira";
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
       <main>
         <Routes>
           <Route path="/" element={<Dashboard />} />
+          <Route path="/selecao-brasileira" element={<SelecaoBrasileira />} />
           <Route path="/:pais/:liga/:time" element={<Time />} />
           <Route path="/camisa/:id" element={<CamisaDetalhe />} />
           <Route path="/buscar" element={<Busca />} />

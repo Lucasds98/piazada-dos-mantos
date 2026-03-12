@@ -58,6 +58,45 @@ main {
   gap: 24px;
 }
 
+.hero-selecao {
+  height: 320px;
+  border-radius: 18px;
+  margin-bottom: 30px;
+
+  background-image: url("../public/images/banner.jpg");
+  background-size: cover;
+  background-position: center;
+
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-selecao-overlay {
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    180deg,
+    rgba(2, 6, 23, 0.2),
+    rgba(2, 6, 23, 0.85)
+  );
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+
+  padding: 30px;
+}
+
+.hero-selecao-overlay h1 {
+  font-size: 32px;
+  margin-bottom: 6px;
+}
+
+.hero-selecao-overlay p {
+  color: var(--muted);
+}
+
 /* LOGO */
 .brand {
   display: flex;
@@ -90,6 +129,9 @@ main {
 
 /* DESKTOP NAV */
 .desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
   margin-left: 40px;
 }
 
@@ -99,8 +141,11 @@ main {
 }
 
 .menu-item > span {
-  padding: 8px 4px;
-  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: 0.2s;
 }
 
 .menu-item span {
