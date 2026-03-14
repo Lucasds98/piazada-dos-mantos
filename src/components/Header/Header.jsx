@@ -7,6 +7,7 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [openBrasil, setOpenBrasil] = useState(false);
   const [openSerieA, setOpenSerieA] = useState(false);
+  const [openEuropa, setOpenEuropa] = useState(false);
   const navigate = useNavigate();
 
   function handleBuscar(e) {
@@ -84,6 +85,16 @@ export default function Header() {
             <Link to="/selecao-brasileira" className="menu-link">
               Seleção Brasileira
             </Link>
+          </div>
+
+          <div className="menu-item">
+            <span>Europa</span>
+
+            <div className="dropdown level-1">
+              <Link to="/europa/arsenal">Arsenal</Link>
+              <Link to="/europa/chelsea">Chelsea</Link>
+              <Link to="/europa/manchester-united">Manchester United</Link>
+            </div>
           </div>
         </nav>
 
@@ -224,6 +235,35 @@ export default function Header() {
                   </span>
                 </div>
               )}
+            </div>
+          )}
+
+          <div
+            className="mobile-section"
+            onClick={() => handleNavigate("/selecao-brasileira")}
+          >
+            Seleção Brasileira
+          </div>
+
+          <strong
+            className={`mobile-section ${openEuropa ? "open" : ""}`}
+            onClick={() => setOpenEuropa(!openEuropa)}
+          >
+            Europa
+          </strong>
+          {openEuropa && (
+            <div className="mobile-links">
+              <span onClick={() => handleNavigate("/europa/arsenal")}>
+                Arsenal
+              </span>
+
+              <span onClick={() => handleNavigate("/europa/chelsea")}>
+                Chelsea
+              </span>
+
+              <span onClick={() => handleNavigate("/europa/manchester-united")}>
+                Manchester United
+              </span>
             </div>
           )}
 

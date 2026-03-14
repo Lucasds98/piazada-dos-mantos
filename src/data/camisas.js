@@ -19,6 +19,11 @@ import fluminense from "./brasileirao/fluminense";
 import flamengo from "./brasileirao/flamengo";
 import brasil from "./selecaoBrasileira/brasil";
 
+// Europa
+import arsenal from "./europa/arsenal";
+import chelsea from "./europa/chelsea";
+import mu from "./europa/mu";
+
 const camisas = [
   ...athleticoPR,
   ...atleticoMG,
@@ -39,6 +44,10 @@ const camisas = [
   ...vasco,
   ...vitoria,
   ...brasil,
+  //europa
+  ...arsenal,
+  ...chelsea,
+  ...mu,
 ];
 
 export default camisas;
