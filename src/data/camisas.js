@@ -24,6 +24,7 @@ import arsenal from "./europa/arsenal";
 import chelsea from "./europa/chelsea";
 import mu from "./europa/mu";
 import city from "./europa/mcity";
+import tottenham from "./europa/tottenham";
 
 const camisas = [
   ...athleticoPR,
@@ -50,6 +51,7 @@ const camisas = [
   ...chelsea,
   ...city,
   ...mu,
+  ...tottenham,
 ];
 
 export default camisas;
