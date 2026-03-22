@@ -25,6 +25,9 @@ import chelsea from "./europa/chelsea";
 import mu from "./europa/mu";
 import city from "./europa/mcity";
 import tottenham from "./europa/tottenham";
+import liverpool from "./europa/liverpool";
+import bvb from "./europa/bvb";
+import bayerm from "./europa/bayerm";
 
 const camisas = [
   ...athleticoPR,
@@ -48,7 +51,10 @@ const camisas = [
   ...brasil,
   //europa
   ...arsenal,
+  ...bayerm,
+  ...bvb,
   ...chelsea,
+  ...liverpool,
   ...city,
   ...mu,
   ...tottenham,
