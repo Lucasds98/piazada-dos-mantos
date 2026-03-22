@@ -92,12 +92,14 @@ export default function Header() {
 
             <div className="dropdown level-1">
               <Link to="/europa/arsenal">Arsenal</Link>
+              <Link to="/europa/barcelona">Barcelona</Link>
               <Link to="/europa/bayern-de-munique">Bayern de Munique</Link>
               <Link to="/europa/borussia-dortmund">Borussia Dortmund</Link>
               <Link to="/europa/chelsea">Chelsea</Link>
               <Link to="/europa/liverpool">Liverpool</Link>
               <Link to="/europa/manchester-city">Manchester City</Link>
               <Link to="/europa/manchester-united">Manchester United</Link>
+              <Link to="/europa/paris-saint-germain">PSG</Link>
               <Link to="/europa/tottenham">Tottenham</Link>
             </div>
           </div>
@@ -262,6 +264,10 @@ export default function Header() {
                 Arsenal
               </span>
 
+              <span onClick={() => handleNavigate("/europa/barcelona")}>
+                Barcelona
+              </span>
+
               <span onClick={() => handleNavigate("/europa/bayern-de-munique")}>
                 Bayern de Munique
               </span>
@@ -284,6 +290,12 @@ export default function Header() {
 
               <span onClick={() => handleNavigate("/europa/manchester-united")}>
                 Manchester United
+              </span>
+
+              <span
+                onClick={() => handleNavigate("/europa/paris-saint-germain")}
+              >
+                PSG
               </span>
 
               <span onClick={() => handleNavigate("/europa/tottenham")}>

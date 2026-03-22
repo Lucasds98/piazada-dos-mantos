@@ -23,6 +23,9 @@ export default function Dashboard() {
   const destaque = heroCamisas[heroIndex];
   const selecao = dashCamisas.slice(0, 10);
   const retros = dashCamisas.filter((c) => c.categoria === "retro");
+  const camisasCopa = dashCamisas.filter(
+    (c) => c.categoria === "novidade-copa"
+  );
 
   const scroll = (ref, direction) => {
     if (!ref.current) return;
@@ -55,7 +58,6 @@ export default function Dashboard() {
           ))}
         </div>
       </section>
-
       {/* SELEÇÃO */}
       <section>
         <h2 className="section-title">🏆 Seleção da coleção</h2>
@@ -87,6 +89,36 @@ export default function Dashboard() {
         </div>
       </section>
 
+      {/* Lançamentos da copa */}
+      <section>
+        <h2 className="section-title">⭐ Lançamentos da copa 2026</h2>
+
+        <div className="carousel-wrapper">
+          <button
+            className="carousel-btn left"
+            onClick={() => scroll(retroRef, "left")}
+          >
+            ‹
+          </button>
+
+          <div ref={retroRef} className="carousel">
+            {camisasCopa.map((camisa) => (
+              <CardCamisa
+                key={camisa.id}
+                camisa={camisa}
+                onClick={setCamisaSelecionada}
+              />
+            ))}
+          </div>
+
+          <button
+            className="carousel-btn right"
+            onClick={() => scroll(retroRef, "right")}
+          >
+            ›
+          </button>
+        </div>
+      </section>
       {/* RETRÔS */}
       <section>
         <h2 className="section-title">⭐ Retrôs favoritos</h2>
@@ -117,7 +149,6 @@ export default function Dashboard() {
           </button>
         </div>
       </section>
-
       {camisaSelecionada && (
         <ModalCamisa
           camisa={camisaSelecionada}
