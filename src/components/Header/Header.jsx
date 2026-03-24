@@ -97,9 +97,11 @@ export default function Header() {
               <Link to="/europa/borussia-dortmund">Borussia Dortmund</Link>
               <Link to="/europa/chelsea">Chelsea</Link>
               <Link to="/europa/liverpool">Liverpool</Link>
+              <Link to="/europa/inter-de-milao">Inter de Milão</Link>
               <Link to="/europa/manchester-city">Manchester City</Link>
               <Link to="/europa/manchester-united">Manchester United</Link>
               <Link to="/europa/paris-saint-germain">PSG</Link>
+              <Link to="/europa/real-madrid">Real Madrid</Link>
               <Link to="/europa/tottenham">Tottenham</Link>
             </div>
           </div>
@@ -284,6 +286,10 @@ export default function Header() {
                 Liverpool
               </span>
 
+              <span onClick={() => handleNavigate("/europa/inter-de-milao")}>
+                Inter de Milão
+              </span>
+
               <span onClick={() => handleNavigate("/europa/manchester-city")}>
                 Manchester City
               </span>
@@ -296,6 +302,10 @@ export default function Header() {
                 onClick={() => handleNavigate("/europa/paris-saint-germain")}
               >
                 PSG
+              </span>
+
+              <span onClick={() => handleNavigate("/europa/real-madrid")}>
+                Real Madrid
               </span>
 
               <span onClick={() => handleNavigate("/europa/tottenham")}>
