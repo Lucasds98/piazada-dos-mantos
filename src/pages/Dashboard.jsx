@@ -9,6 +9,7 @@ export default function Dashboard() {
 
   const selecaoRef = useRef(null);
   const retroRef = useRef(null);
+  const newCollectRef = useRef(null);
 
   const heroCamisas = dashCamisas.slice(0, 10);
 
@@ -96,12 +97,12 @@ export default function Dashboard() {
         <div className="carousel-wrapper">
           <button
             className="carousel-btn left"
-            onClick={() => scroll(retroRef, "left")}
+            onClick={() => scroll(newCollectRef, "left")}
           >
             ‹
           </button>
 
-          <div ref={retroRef} className="carousel">
+          <div ref={newCollectRef} className="carousel">
             {camisasCopa.map((camisa) => (
               <CardCamisa
                 key={camisa.id}
@@ -113,7 +114,7 @@ export default function Dashboard() {
 
           <button
             className="carousel-btn right"
-            onClick={() => scroll(retroRef, "right")}
+            onClick={() => scroll(newCollectRef, "right")}
           >
             ›
           </button>
