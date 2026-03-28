@@ -33,10 +33,25 @@ export default function Dashboard() {
 
     const scrollAmount = 300;
 
-    ref.current.scrollBy({
-      left: direction === "left" ? -scrollAmount : scrollAmount,
-      behavior: "smooth",
-    });
+    const { scrollLeft, scrollWidth, clientWidth } = ref.current;
+
+    if (direction === "right") {
+      const maxScroll = scrollWidth - clientWidth;
+
+      if (scrollLeft >= maxScroll) return;
+
+      ref.current.scrollBy({
+        left: scrollAmount,
+        behavior: "smooth",
+      });
+    } else {
+      if (scrollLeft <= 0) return;
+
+      ref.current.scrollBy({
+        left: -scrollAmount,
+        behavior: "smooth",
+      });
+    }
   };
 
   return (
