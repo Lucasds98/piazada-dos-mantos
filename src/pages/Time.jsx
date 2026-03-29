@@ -44,7 +44,7 @@ export default function Time() {
     <div className="grid">
       {lista.map((camisa) => (
         <CardCamisa
-          key={camisa.id}
+          key={`${camisa.time}-${camisa.id}`}
           camisa={camisa}
           onClick={setCamisaSelecionada}
         />

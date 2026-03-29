@@ -508,7 +508,6 @@ const fluminense = [
       "/images/brasil/serie-a/fluminense/10-11-02-rt/uni1.jpg",
       "/images/brasil/serie-a/fluminense/10-11-02-rt/uni2.jpg",
       "/images/brasil/serie-a/fluminense/10-11-02-rt/uni3.jpg",
-      "/images/brasil/serie-a/fluminense/10-11-02-rt/uni4.jpg",
     ],
   },
   {

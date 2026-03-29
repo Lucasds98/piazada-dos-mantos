@@ -9,7 +9,7 @@ export default function CardCamisa({ camisa, onClick }) {
         src={camisa.imagens[0]}
         alt={camisa.nome}
         loading="lazy"
-        className={loaded ? "img-loaded" : "img-loading"}
+        className={`card-img ${loaded ? "loaded" : "loading"}`}
         onLoad={() => setLoaded(true)}
       />
 

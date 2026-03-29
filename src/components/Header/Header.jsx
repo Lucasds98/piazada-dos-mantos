@@ -110,13 +110,52 @@ export default function Header() {
         </nav>
 
         {/* SEARCH */}
-        <form className="header-search" onSubmit={handleBuscar}>
+        <form
+          className="header-search"
+          onSubmit={handleBuscar}
+          style={{ position: "relative" }}
+        >
           <input
             type="text"
-            placeholder="Pequisar..."
+            placeholder="Buscar time ou camisa..."
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
+            style={{
+              paddingRight: "35px",
+              border: "1px solid #1f2937",
+              background: "#020617",
+              color: "#fff",
+              borderRadius: "20px",
+              caretColor: "#22c55e",
+            }}
           />
+
+          <button
+            type="submit"
+            style={{
+              position: "absolute",
+              right: "10px",
+              top: "50%",
+              transform: "translateY(-50%)",
+              background: "transparent",
+              border: "none",
+              cursor: "pointer",
+              fontSize: "20px",
+              color: "#fff",
+              opacity: 0.8,
+              transition: "transform 0.1s ease",
+            }}
+            onMouseDown={(e) =>
+              (e.currentTarget.style.transform = "translateY(-50%) scale(0.9)")
+            }
+            onMouseUp={(e) =>
+              (e.currentTarget.style.transform = "translateY(-50%) scale(1)")
+            }
+            onMouseEnter={(e) => (e.currentTarget.style.opacity = 1)}
+            onMouseLeave={(e) => (e.currentTarget.style.opacity = 0.8)}
+          >
+            🔍
+          </button>
         </form>
 
         {/* HAMBURGER */}
@@ -322,13 +361,53 @@ export default function Header() {
             </div>
           )}
 
-          <form onSubmit={handleBuscar}>
+          <form
+            onSubmit={handleBuscar}
+            style={{ position: "relative", marginTop: "20px" }}
+          >
             <input
               type="text"
-              placeholder="Buscar camisa..."
+              placeholder="Buscar time ou camisa..."
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
+              style={{
+                width: "100%",
+                padding: "12px 40px 12px 12px",
+                borderRadius: "20px",
+                border: "1px solid #1f2937",
+                background: "#020617",
+                color: "#fff",
+                caretColor: "#22c55e",
+              }}
+              onFocus={(e) => (e.target.style.border = "1px solid #22c55e")}
+              onBlur={(e) => (e.target.style.border = "1px solid #1f2937")}
             />
+
+            <button
+              type="submit"
+              style={{
+                position: "absolute",
+                right: "10px",
+                top: "65%",
+                transform: "translateY(-50%)",
+                background: "transparent",
+                border: "none",
+                cursor: "pointer",
+                fontSize: "20px",
+                color: "#fff",
+                opacity: 0.8,
+                transition: "transform 0.1s ease",
+              }}
+              onMouseDown={(e) =>
+                (e.currentTarget.style.transform =
+                  "translateY(-50%) scale(0.9)")
+              }
+              onMouseUp={(e) =>
+                (e.currentTarget.style.transform = "translateY(-50%) scale(1)")
+              }
+            >
+              🔍
+            </button>
           </form>
         </div>
       )}

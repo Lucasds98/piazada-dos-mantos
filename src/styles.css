@@ -486,15 +486,21 @@ main {
   background: linear-gradient(90deg, #020617, #111827, #020617);
 }
 
-.img-loading {
-  opacity: 0;
+.card-img {
+  width: 100%;
+  height: auto;
+  transition: 0.3s ease;
 }
 
-.img-loaded {
+.loading {
+  filter: blur(10px);
+  opacity: 0.6;
+}
+
+.loaded {
+  filter: blur(0);
   opacity: 1;
-  transition: opacity 0.3s ease;
 }
-
 .card h3 {
   font-size: 16px;
   font-weight: 600;
