@@ -34,6 +34,7 @@ import realmadrid from "./europa/realmadrid";
 import interdemilao from "./europa/interdemilao";
 import milan from "./europa/milan";
 import juventus from "./europa/juventus";
+import copa from "./wc26/copa";
 
 const camisas = [
   ...athleticoPR,
@@ -55,6 +56,7 @@ const camisas = [
   ...vasco,
   ...vitoria,
   ...brasil,
+  ...copa,
   //europa
   ...arsenal,
   ...barcelona,

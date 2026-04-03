@@ -1,5 +1,23 @@
 const milan = [
   {
+    id: 0,
+    pais: "europa",
+    liga: "serie-a",
+    time: "milan",
+    nome: "Milan 26/27 - Uniforme 1",
+    tipo: "masculino",
+    aliases: ["milan", "rossoneri ", "milan 2026", "2026 milan", "2026"],
+    categoria: "oficial",
+    edicaoEspecial: false,
+    imagens: [
+      "/images/europa/milan/26-27-04/uni0.jpg",
+      "/images/europa/milan/26-27-04/uni1.jpg",
+      "/images/europa/milan/26-27-04/uni2.jpg",
+      "/images/europa/milan/26-27-04/uni3.jpg",
+      "/images/europa/milan/26-27-04/uni4.jpg",
+    ],
+  },
+  {
     id: 1,
     pais: "europa",
     liga: "serie-a",

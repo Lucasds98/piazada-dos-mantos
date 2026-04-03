@@ -88,6 +88,12 @@ export default function Header() {
           </div>
 
           <div className="menu-item">
+            <Link to="/copa-do-mundo" className="menu-link">
+              Copa do Mundo 2026
+            </Link>
+          </div>
+
+          <div className="menu-item">
             <span>Europa</span>
 
             <div className="dropdown level-1">
@@ -293,6 +299,13 @@ export default function Header() {
             onClick={() => handleNavigate("/selecao-brasileira")}
           >
             Seleção Brasileira
+          </div>
+
+          <div
+            className="mobile-section"
+            onClick={() => handleNavigate("/copa-do-mundo")}
+          >
+            Copa do Mundo 2026
           </div>
 
           <strong

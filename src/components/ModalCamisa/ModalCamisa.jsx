@@ -10,7 +10,7 @@ export default function ModalCamisa({ camisa, onClose }) {
     };
   }, []);
 
-  const telefone = "5541999716047"; // DDI + DDD + número
+  const telefone = "5541999716047";
   const siteUrl = window.location.origin;
   const imagemPrincipal = `${siteUrl}${camisa.imagens[0]}`;
 
@@ -30,16 +30,58 @@ Poderia me informar a disponibilidade?
 
   const linkWhatsapp = `https://wa.me/${telefone}?text=${mensagem}`;
 
+  const indexAtual = camisa.imagens.indexOf(imagemAtiva);
+
+  const proximaImagem = () => {
+    const novoIndex = (indexAtual + 1) % camisa.imagens.length;
+    setImagemAtiva(camisa.imagens[novoIndex]);
+  };
+
+  const imagemAnterior = () => {
+    const novoIndex =
+      (indexAtual - 1 + camisa.imagens.length) % camisa.imagens.length;
+    setImagemAtiva(camisa.imagens[novoIndex]);
+  };
+
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose}>
+        <button
+          type="button"
+          className="modal-close"
+          onClick={(e) => {
+            e.stopPropagation();
+            onClose();
+          }}
+        >
           ✕
         </button>
 
         <div className="modal-content modal-scroll">
           <div className="modal-image">
+            <button
+              type="button"
+              className="nav prev"
+              onClick={(e) => {
+                e.stopPropagation();
+                imagemAnterior();
+              }}
+            >
+              ‹
+            </button>
+
             <img src={imagemAtiva} alt={camisa.nome} />
+
+            <button
+              type="button"
+              className="nav next"
+              onClick={(e) => {
+                e.stopPropagation();
+                proximaImagem();
+              }}
+            >
+              ›
+            </button>
           </div>
 
           <div className="modal-info">
@@ -52,7 +94,10 @@ Poderia me informar a disponibilidade?
                   src={img}
                   alt=""
                   className={img === imagemAtiva ? "active" : ""}
-                  onClick={() => setImagemAtiva(img)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setImagemAtiva(img);
+                  }}
                 />
               ))}
             </div>
@@ -62,6 +107,7 @@ Poderia me informar a disponibilidade?
               target="_blank"
               rel="noopener noreferrer"
               className="btn-whatsapp"
+              onClick={(e) => e.stopPropagation()}
             >
               Comprar no WhatsApp
             </a>

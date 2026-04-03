@@ -3,8 +3,13 @@ import { useState } from "react";
 export default function CardCamisa({ camisa, onClick }) {
   const [loaded, setLoaded] = useState(false);
 
+  const handleClick = () => {
+    if (!onClick) return;
+    onClick(camisa);
+  };
+
   return (
-    <div className="card" onClick={() => onClick && onClick(camisa)}>
+    <div className="card" onClick={handleClick}>
       <img
         src={camisa.imagens[0]}
         alt={camisa.nome}

@@ -1,5 +1,22 @@
 const dashCamisas = [
   {
+    id: "dash-0",
+    pais: "italia",
+    liga: "serie-a",
+    time: "milan",
+    nome: "Milan 26/27 - Uniforme 4",
+    tipo: "masculino",
+    categoria: "oficial",
+    edicaoEspecial: false,
+    imagens: [
+      "/images/dashboard/Milan-26-27-04/uni0.jpg",
+      "/images/dashboard/Milan-26-27-04/uni1.jpg",
+      "/images/dashboard/Milan-26-27-04/uni2.jpg",
+      "/images/dashboard/Milan-26-27-04/uni3.jpg",
+      "/images/dashboard/Milan-26-27-04/uni4.jpg",
+    ],
+  },
+  {
     id: "dash-1",
     pais: "inglaterra",
     liga: "premier-league",
