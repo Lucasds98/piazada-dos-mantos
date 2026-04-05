@@ -198,7 +198,7 @@ const copa = [
   {
     id: 14,
     selecao: "brasil",
-    nome: "Bélgica - Uniforme 1",
+    nome: "Brasil - Uniforme 1",
     aliases: ["brasil", "seleção", "seleção brasileira"],
     tipo: "copa-do-mundo",
     imagens: [
@@ -212,7 +212,7 @@ const copa = [
   {
     id: 15,
     selecao: "brasil",
-    nome: "Bélgica - Uniforme 2",
+    nome: "Brasil - Uniforme 2",
     aliases: ["brasil", "seleção", "seleção brasileira"],
     tipo: "copa-do-mundo",
     imagens: [
