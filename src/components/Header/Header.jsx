@@ -115,6 +115,12 @@ export default function Header() {
           </div>
         </nav>
 
+        <div className="menu-item">
+          <Link to="/guia-tamanhos" className="menu-link">
+            Tamanhos
+          </Link>
+        </div>
+
         {/* SEARCH */}
         <form
           className="header-search"
@@ -373,6 +379,13 @@ export default function Header() {
               </span>
             </div>
           )}
+
+          <div
+            className="mobile-section"
+            onClick={() => handleNavigate("/guia-tamanhos")}
+          >
+            Tamanhos
+          </div>
 
           <form
             onSubmit={handleBuscar}

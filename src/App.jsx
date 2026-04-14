@@ -12,6 +12,7 @@ import Dashboard from "./pages/Dashboard";
 import SelecaoBrasileira from "./pages/SelecaoBrasileira";
 import TimeEuropa from "./pages/TimeEuropa";
 import CopaDoMundo from "./pages/CopaDoMundo";
+import SizeGuide from "./pages/SizeGuide";
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
           <Route path="/selecao-brasileira" element={<SelecaoBrasileira />} />
           <Route path="/copa-do-mundo" element={<CopaDoMundo />} />
           <Route path="/:pais/:liga/:time" element={<Time />} />
+          <Route path="/guia-tamanhos" element={<SizeGuide />} />
           <Route path="/europa/:time" element={<TimeEuropa />} />{" "}
           <Route path="/camisa/:id" element={<CamisaDetalhe />} />
           <Route path="/buscar" element={<Busca />} />

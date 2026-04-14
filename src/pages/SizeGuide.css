@@ -1,0 +1,182 @@
+.container {
+  min-height: 100vh;
+  padding: 40px;
+  background: linear-gradient(180deg, #020617, #0f172a);
+  color: #fff;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+}
+
+.tabs button {
+  background: #1e293b;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 20px;
+  color: #ccc;
+  cursor: pointer;
+  transition: 0.3s;
+  white-space: nowrap;
+}
+
+.tabs button:hover {
+  background: #334155;
+}
+
+.tabs button.active {
+  background: #facc15;
+  color: #000;
+}
+
+.card {
+  max-width: 500px;
+  margin: 0 auto 40px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 15px;
+  backdrop-filter: blur(10px);
+}
+
+.inputs {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.inputs input {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  background: #1e293b;
+  color: #fff;
+}
+
+.result {
+  margin-top: 15px;
+  text-align: center;
+  color: #facc15;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.table-container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.btn-calc {
+  margin-top: 15px;
+  width: 100%;
+  padding: 12px;
+  background: #facc15;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-calc:hover {
+  background: #eab308;
+}
+
+.highlight-row {
+  background: rgba(250, 204, 21, 0.15);
+  border-left: 4px solid #facc15;
+  transform: scale(1.01);
+  transition: 0.3s;
+}
+
+.highlight-row td {
+  color: #facc15;
+  font-weight: bold;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 600px;
+}
+
+thead {
+  background: #1e293b;
+}
+
+th,
+td {
+  padding: 12px;
+  text-align: center;
+}
+
+tbody tr {
+  border-bottom: 1px solid #1e293b;
+  transition: 0.2s;
+}
+
+tbody tr:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.size {
+  color: #facc15;
+  font-weight: bold;
+}
+
+.card {
+  background: linear-gradient(180deg, #020617, var(--card));
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  text-decoration: none;
+  color: var(--text);
+
+  max-width: 500px;
+  margin: 0 auto 40px;
+  padding: 20px;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.error {
+  margin-top: 10px;
+  color: #f87171;
+  font-size: 14px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .inputs {
+    flex-direction: column;
+  }
+
+  .container {
+    padding: 20px;
+  }
+
+  .card {
+    width: 100%;
+  }
+
+  .table-container {
+    overflow-x: auto;
+  }
+
+  table {
+    min-width: 600px;
+  }
+}
