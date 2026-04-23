@@ -19,9 +19,16 @@ import fluminense from "./brasileirao/fluminense";
 import flamengo from "./brasileirao/flamengo";
 import brasil from "./selecaoBrasileira/brasil";
 
+//Premier League
+import arsenal from "./premierLeague/arsenal";
+import astonVilla from "./premierLeague/aston-villa";
+import bournemouth from "./premierLeague/bournemouth";
+import brentford from "./premierLeague/brentford";
+import brighton from "./premierLeague/brighton";
+import burnley from "./premierLeague/burnley";
+import chelsea from "./premierLeague/chelsea";
+
 // Europa
-import arsenal from "./europa/arsenal";
-import chelsea from "./europa/chelsea";
 import mu from "./europa/mu";
 import city from "./europa/mcity";
 import tottenham from "./europa/tottenham";
@@ -57,12 +64,20 @@ const camisas = [
   ...vitoria,
   ...brasil,
   ...copa,
-  //europa
+
+  //premier league
   ...arsenal,
+  ...astonVilla,
+  ...bournemouth,
+  ...brentford,
+  ...brighton,
+  ...burnley,
+  ...chelsea,
+
+  //europa
   ...barcelona,
   ...bayerm,
   ...bvb,
-  ...chelsea,
   ...juventus,
   ...liverpool,
   ...interdemilao,

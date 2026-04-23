@@ -53,9 +53,10 @@ main {
   margin: 0 auto;
   padding: 16px 24px;
 
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
 }
 
 .hero-selecao {
@@ -273,9 +274,10 @@ main {
 /* DESKTOP NAV */
 .desktop-nav {
   display: flex;
-  align-items: center;
-  gap: 28px;
-  margin-left: 40px;
+  justify-content: center;
+  gap: 20px;
+
+  flex-wrap: wrap; /* quebra se precisar */
 }
 
 .menu-item {
@@ -537,6 +539,10 @@ main {
 .dropdown.level-1,
 .dropdown.level-2 {
   display: none;
+}
+
+.header-search {
+  justify-self: end;
 }
 
 /* SEARCH */

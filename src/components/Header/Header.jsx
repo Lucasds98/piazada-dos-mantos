@@ -6,6 +6,8 @@ export default function Header() {
   const [busca, setBusca] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [openBrasil, setOpenBrasil] = useState(false);
+  const [openInglaterra, setOpenInglaterra] = useState(false);
+  const [openPremierLeague, setOpenPremierLeague] = useState(false);
   const [openSerieA, setOpenSerieA] = useState(false);
   const [openEuropa, setOpenEuropa] = useState(false);
   const navigate = useNavigate();
@@ -27,6 +29,8 @@ export default function Header() {
     setMenuOpen(false);
     setOpenBrasil(false);
     setOpenSerieA(false);
+    setOpenInglaterra(false);
+    setOpenPremierLeague(false);
   }
 
   return (
@@ -45,7 +49,7 @@ export default function Header() {
         {/* DESKTOP NAV */}
         <nav className="desktop-nav">
           <div className="menu-item">
-            <span>Brasileirão</span>
+            <span>Brasil</span>
 
             <div className="dropdown level-1">
               <div className="submenu-item">
@@ -82,6 +86,34 @@ export default function Header() {
           </div>
 
           <div className="menu-item">
+            <span>Inglaterra</span>
+
+            <div className="dropdown level-1">
+              <div className="submenu-item">
+                <span>Premier League</span>
+
+                <div className="dropdown level-2">
+                  <Link to="/inglaterra/premier-league/arsenal">Arsenal</Link>
+                  <Link to="/inglaterra/premier-league/aston-villa">
+                    Aston Villa
+                  </Link>
+                  <Link to="/inglaterra/premier-league/bournemouth">
+                    Bournemouth
+                  </Link>
+                  <Link to="/inglaterra/premier-league/brentford">
+                    Brentford
+                  </Link>
+                  <Link to="/inglaterra/premier-league/brighton">
+                    Brighton & Hove Albion
+                  </Link>
+                  <Link to="/inglaterra/premier-league/burnley">Burnley</Link>
+                  <Link to="/inglaterra/premier-league/chelsea">Chelsea</Link>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="menu-item">
             <Link to="/selecao-brasileira" className="menu-link">
               Seleção Brasileira
             </Link>
@@ -97,11 +129,9 @@ export default function Header() {
             <span>Europa</span>
 
             <div className="dropdown level-1">
-              <Link to="/europa/arsenal">Arsenal</Link>
               <Link to="/europa/barcelona">Barcelona</Link>
               <Link to="/europa/bayern-de-munique">Bayern de Munique</Link>
               <Link to="/europa/borussia-dortmund">Borussia Dortmund</Link>
-              <Link to="/europa/chelsea">Chelsea</Link>
               <Link to="/europa/juventus">Juventus</Link>
               <Link to="/europa/liverpool">Liverpool</Link>
               <Link to="/europa/inter-de-milao">Inter de Milão</Link>
@@ -113,13 +143,12 @@ export default function Header() {
               <Link to="/europa/tottenham">Tottenham</Link>
             </div>
           </div>
+          <div className="menu-item">
+            <Link to="/guia-tamanhos" className="menu-link">
+              Tamanhos
+            </Link>
+          </div>
         </nav>
-
-        <div className="menu-item">
-          <Link to="/guia-tamanhos" className="menu-link">
-            Tamanhos
-          </Link>
-        </div>
 
         {/* SEARCH */}
         <form
@@ -189,7 +218,7 @@ export default function Header() {
               if (openBrasil) setOpenSerieA(false);
             }}
           >
-            Brasileirão
+            Brasil
           </strong>
 
           {openBrasil && (
@@ -300,6 +329,82 @@ export default function Header() {
             </div>
           )}
 
+          <strong
+            className={`mobile-section ${openInglaterra ? "open" : ""}`}
+            onClick={() => {
+              setOpenInglaterra(!openInglaterra);
+              if (openInglaterra) setOpenPremierLeague(false);
+            }}
+          >
+            Inglaterra
+          </strong>
+
+          {openInglaterra && (
+            <div className="mobile-submenu">
+              <div
+                className={`mobile-subtitle ${openPremierLeague ? "open" : ""}`}
+                onClick={() => setOpenPremierLeague(!openPremierLeague)}
+              >
+                Premier League
+              </div>
+
+              {openPremierLeague && (
+                <div className="mobile-links">
+                  <span
+                    onClick={() =>
+                      handleNavigate("/inglaterra/premier-league/arsenal")
+                    }
+                  >
+                    Arsenal
+                  </span>
+                  <span
+                    onClick={() =>
+                      handleNavigate("/inglaterra/premier-league/aston-villa")
+                    }
+                  >
+                    Aston Villa
+                  </span>
+                  <span
+                    onClick={() =>
+                      handleNavigate("/inglaterra/premier-league/bournemouth")
+                    }
+                  >
+                    Bournemouth
+                  </span>
+
+                  <span
+                    onClick={() =>
+                      handleNavigate("/inglaterra/premier-league/brentford")
+                    }
+                  >
+                    Brentford
+                  </span>
+                  <span
+                    onClick={() =>
+                      handleNavigate("/inglaterra/premier-league/brighton")
+                    }
+                  >
+                    Brighton & Hove Albion
+                  </span>
+                  <span
+                    onClick={() =>
+                      handleNavigate("/inglaterra/premier-league/burnley")
+                    }
+                  >
+                    Burnley
+                  </span>
+                  <span
+                    onClick={() =>
+                      handleNavigate("/inglaterra/premier-league/chelsea")
+                    }
+                  >
+                    Chelsea
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
           <div
             className="mobile-section"
             onClick={() => handleNavigate("/selecao-brasileira")}
@@ -322,10 +427,6 @@ export default function Header() {
           </strong>
           {openEuropa && (
             <div className="mobile-links">
-              <span onClick={() => handleNavigate("/europa/arsenal")}>
-                Arsenal
-              </span>
-
               <span onClick={() => handleNavigate("/europa/barcelona")}>
                 Barcelona
               </span>
@@ -336,10 +437,6 @@ export default function Header() {
 
               <span onClick={() => handleNavigate("/europa/borussia-dortmund")}>
                 Borussia Dortmund
-              </span>
-
-              <span onClick={() => handleNavigate("/europa/chelsea")}>
-                Chelsea
               </span>
 
               <span onClick={() => handleNavigate("/europa/juventus")}>
