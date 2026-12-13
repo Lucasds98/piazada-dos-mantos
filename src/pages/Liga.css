@@ -1,0 +1,15 @@
+.liga-team-link {
+  color: inherit;
+
+  text-decoration: none;
+
+  transition: color 0.2s ease;
+}
+
+.liga-team-link:hover,
+.liga-team-link:focus-visible {
+  color: var(--primary);
+
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

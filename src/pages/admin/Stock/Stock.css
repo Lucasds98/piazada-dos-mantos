@@ -1,0 +1,367 @@
+/* ========================= */
+/* ADMIN — ESTOQUE */
+/* ========================= */
+
+.admin-stock-toolbar {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(170px, 220px) minmax(
+      170px,
+      240px
+    );
+  gap: 12px;
+  align-items: center;
+
+  margin-bottom: 12px;
+}
+
+.admin-stock-toolbar--extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.admin-stock-busca {
+  min-width: 0;
+}
+
+.admin-stock-baixo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: #cbd5e1;
+
+  font-size: 14px;
+}
+
+.admin-stock-baixo input {
+  width: 90px;
+}
+
+.admin-stock-contagem {
+  margin: 0 0 12px;
+
+  color: #94a3b8;
+
+  font-size: 13px;
+}
+
+.admin-stock-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* TABELA */
+
+.admin-stock-table thead th,
+.admin-stock-table tbody td,
+.admin-stock-historico thead th,
+.admin-stock-historico tbody td {
+  padding: 12px 8px;
+}
+
+.admin-stock-table thead th,
+.admin-stock-historico thead th {
+  letter-spacing: 0.02em;
+}
+
+.admin-stock-table tbody td,
+.admin-stock-historico tbody td {
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+.admin-stock-produto {
+  display: block;
+
+  max-width: 200px;
+
+  overflow: hidden;
+
+  color: #f8fafc;
+
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-stock-sub {
+  display: block;
+
+  max-width: 200px;
+
+  overflow: hidden;
+
+  color: #94a3b8;
+
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-stock-sku {
+  display: block;
+
+  max-width: 120px;
+
+  overflow: hidden;
+
+  color: #cbd5e1;
+
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-stock-num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.admin-stock-disponivel {
+  color: #22c55e;
+
+  font-weight: 700;
+}
+
+.admin-stock-disponivel.is-zero {
+  color: #f87171;
+}
+
+.admin-stock-encomenda {
+  display: block;
+
+  margin-top: 4px;
+
+  color: #94a3b8;
+
+  font-size: 12px;
+}
+
+.admin-stock-acoes {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.admin-stock-acao {
+  padding: 6px 10px;
+
+  border: 1px solid #334155;
+  border-radius: 8px;
+
+  background: transparent;
+  color: #f8fafc;
+
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  cursor: pointer;
+}
+
+.admin-stock-acao:hover {
+  border-color: #60a5fa;
+}
+
+.admin-stock-acao--primaria {
+  border-color: #2563eb;
+
+  background: #2563eb;
+}
+
+.admin-stock-acao:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+/* MODAL DE MOVIMENTAÇÃO */
+
+.admin-stock-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-stock-alvo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  margin: 0;
+
+  color: #94a3b8;
+
+  font-size: 14px;
+
+  overflow-wrap: anywhere;
+}
+
+.admin-stock-alvo strong {
+  color: #f8fafc;
+}
+
+.admin-stock-tipos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.admin-stock-tipo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 44px;
+
+  border: 1px solid #334155;
+  border-radius: 10px;
+
+  color: #f8fafc;
+
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+.admin-stock-tipo.is-selected {
+  border-color: #2563eb;
+
+  background: rgba(37, 99, 235, 0.12);
+}
+
+.admin-stock-tipo:focus-within {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+.admin-stock-previa {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+
+  margin: 0;
+  padding: 12px;
+
+  border: 1px solid #334155;
+  border-radius: 10px;
+
+  background: #0f172a;
+}
+
+.admin-stock-previa div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  text-align: center;
+}
+
+.admin-stock-previa dt {
+  color: #94a3b8;
+
+  font-size: 12px;
+}
+
+.admin-stock-previa dd {
+  margin: 0;
+
+  color: #f8fafc;
+
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-stock-previa-novo dd {
+  color: #60a5fa;
+}
+
+.admin-stock-form .is-positivo,
+.admin-stock-historico .is-positivo {
+  color: #22c55e !important;
+}
+
+.admin-stock-form .is-negativo,
+.admin-stock-historico .is-negativo {
+  color: #f87171 !important;
+}
+
+.admin-stock-aviso {
+  margin: 0;
+  padding: 10px 12px;
+
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: 10px;
+
+  background: rgba(245, 158, 11, 0.1);
+  color: #fcd34d;
+
+  font-size: 14px;
+}
+
+.admin-stock-erro {
+  margin: 0;
+  padding: 10px 12px;
+
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  border-radius: 10px;
+
+  background: rgba(239, 68, 68, 0.1);
+  color: #fca5a5;
+
+  font-size: 14px;
+
+  overflow-wrap: anywhere;
+}
+
+.admin-stock-modal-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* HISTÓRICO */
+
+.admin-stock-historico-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  max-height: 70vh;
+
+  overflow-y: auto;
+}
+
+.admin-stock-obs {
+  max-width: 220px;
+
+  color: #cbd5e1;
+
+  font-size: 13px;
+
+  overflow-wrap: anywhere;
+}
+
+.admin-stock-vazio {
+  margin: 0;
+
+  color: #94a3b8;
+}
+
+/* Pelo espaço do conteúdo do admin (descontada a sidebar), não pela janela */
+@container admin-content (max-width: 660px) {
+  .admin-stock-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-stock-previa {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

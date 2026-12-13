@@ -1,0 +1,39 @@
+.categoria {
+  max-width: 1400px;
+
+  margin: auto;
+
+  padding: 40px 20px;
+}
+
+.categoria-title {
+  margin-bottom: 30px;
+
+  font-size: 34px;
+
+  font-weight: 700;
+}
+
+.categoria-grid {
+  display: grid;
+
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+
+  gap: 24px;
+}
+
+@media (max-width: 480px) {
+  .categoria {
+    padding: 24px 16px;
+  }
+
+  .categoria-title {
+    margin-bottom: 20px;
+
+    font-size: 26px;
+  }
+
+  .categoria-grid {
+    gap: 16px;
+  }
+}

@@ -1,43 +1,29 @@
-import { useSearchParams, useLocation } from "react-router-dom";
-import { useState, useEffect } from "react";
-import camisas from "../data/camisas";
-import CardCamisa from "../components/CardCamisa/CardCamisa";
-import ModalCamisa from "../components/ModalCamisa/ModalCamisa";
+import { useNavigate, useSearchParams } from "react-router-dom";
+
+import { Button, EmptyState, Skeleton } from "../components/Ui";
+import ProductCard from "../components/ProductCard/ProductCard";
+
+import useProductSearch from "../hooks/useProductSearch";
 
 export default function Busca() {
   const [params] = useSearchParams();
-  const location = useLocation();
 
-  const termo = params.get("q") || "";
-  const [camisaSelecionada, setCamisaSelecionada] = useState(null);
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    setCamisaSelecionada(null);
-  }, [location.search]);
+  const termo = (params.get("q") || "").trim();
 
-  // const resultados = camisas.filter((c) =>
-  //   c.nome.toLowerCase().includes(termo.toLowerCase())
-  // );
+  const { results, loading, error, reload } = useProductSearch(termo);
 
-  function normalize(text = "") {
-    return text
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "");
-  }
-
-  const termoNormalizado = normalize(termo);
-
-  const resultados = camisas.filter((c) => {
-    const nome = normalize(c.nome);
-
-    const aliases = (c.aliases || []).map(normalize);
-
+  if (!termo) {
     return (
-      nome.includes(termoNormalizado) ||
-      aliases.some((a) => a.includes(termoNormalizado))
+      <div className="container">
+        <EmptyState
+          title="O que você está procurando?"
+          description="Use a busca no topo da página para encontrar times, ligas ou camisas."
+        />
+      </div>
     );
-  });
+  }
 
   return (
     <div className="container">
@@ -46,24 +32,42 @@ export default function Busca() {
         <span style={{ color: "#22c55e" }}>{termo}</span>
       </h1>
 
-      {resultados.length === 0 ? (
-        <p style={{ color: "#9ca3af" }}>Nenhuma camisa encontrada.</p>
-      ) : (
+      {loading && (
         <div className="grid">
-          {resultados.map((camisa) => (
-            <CardCamisa
-              key={camisa.id}
-              camisa={camisa}
-              onClick={setCamisaSelecionada}
-            />
+          {[1, 2, 3, 4].map((item) => (
+            <Skeleton key={item} variant="rect" height={320} radius={12} />
           ))}
         </div>
       )}
-      {camisaSelecionada && (
-        <ModalCamisa
-          camisa={camisaSelecionada}
-          onClose={() => setCamisaSelecionada(null)}
+
+      {!loading && error && (
+        <EmptyState
+          title="Não foi possível buscar as camisas."
+          description="Verifique sua conexão e tente novamente."
+          action={<Button onClick={reload}>Tentar novamente</Button>}
         />
+      )}
+
+      {!loading && !error && results.length === 0 && (
+        <EmptyState
+          title="Nenhuma camisa encontrada."
+          description="Tente outro nome de time, liga, temporada ou categoria."
+          action={
+            <Button onClick={() => navigate("/")}>Ir para o início</Button>
+          }
+        />
+      )}
+
+      {!loading && !error && results.length > 0 && (
+        <div className="grid">
+          {results.map((product) => (
+            <ProductCard
+              key={product.id}
+              camisa={product}
+              onClick={() => navigate(`/produto/${product.id}`)}
+            />
+          ))}
+        </div>
       )}
     </div>
   );

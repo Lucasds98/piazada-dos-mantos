@@ -1,0 +1,256 @@
+/* ================================================= */
+/* Backdrop */
+/* ================================================= */
+
+.mantos-drawer-backdrop {
+  position: fixed;
+
+  inset: 0;
+
+  background: rgba(9, 11, 16, 0.72);
+
+  backdrop-filter: blur(6px);
+
+  -webkit-backdrop-filter: blur(6px);
+
+  opacity: 0;
+
+  visibility: hidden;
+
+  transition:
+    opacity 0.28s ease,
+    visibility 0.28s ease;
+
+  z-index: 4000;
+}
+
+.mantos-drawer-backdrop--open {
+  opacity: 1;
+
+  visibility: visible;
+}
+
+/* ================================================= */
+/* Drawer */
+/* ================================================= */
+
+.mantos-drawer {
+  position: fixed;
+
+  display: flex;
+
+  flex-direction: column;
+
+  background: linear-gradient(180deg, #20242d 0%, #181c24 100%);
+
+  border: 1px solid #323846;
+
+  overflow: hidden;
+
+  z-index: 4001;
+
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.45);
+}
+
+/* brilho superior */
+
+.mantos-drawer::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 0;
+  right: 0;
+
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.1),
+    transparent
+  );
+}
+
+/* ================================================= */
+/* RIGHT */
+/* ================================================= */
+
+.mantos-drawer--right {
+  top: 0;
+
+  right: 0;
+
+  height: 100vh;
+
+  border-left: 1px solid #323846;
+
+  transform: translateX(100%);
+}
+
+.mantos-drawer--right.mantos-drawer--open {
+  transform: translateX(0);
+}
+
+/* ================================================= */
+/* LEFT */
+/* ================================================= */
+
+.mantos-drawer--left {
+  top: 0;
+
+  left: 0;
+
+  height: 100vh;
+
+  border-right: 1px solid #323846;
+
+  transform: translateX(-100%);
+}
+
+.mantos-drawer--left.mantos-drawer--open {
+  transform: translateX(0);
+}
+
+/* ================================================= */
+/* BOTTOM */
+/* ================================================= */
+
+.mantos-drawer--bottom {
+  left: 0;
+
+  bottom: 0;
+
+  width: 100%;
+
+  height: 72vh;
+
+  border-radius: 22px 22px 0 0;
+
+  transform: translateY(100%);
+}
+
+.mantos-drawer--bottom.mantos-drawer--open {
+  transform: translateY(0);
+}
+
+/* ================================================= */
+/* Header */
+/* ================================================= */
+
+.mantos-drawer-header {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 16px;
+
+  padding: 22px 24px;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mantos-drawer-title {
+  margin: 0;
+
+  color: #fff;
+
+  font-size: 1.2rem;
+
+  font-weight: 700;
+}
+
+/* ================================================= */
+/* Close */
+/* ================================================= */
+
+.mantos-drawer-close {
+  width: 42px;
+
+  height: 42px;
+
+  border: none;
+
+  border-radius: 12px;
+
+  background: transparent;
+
+  color: #9ca3af;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  cursor: pointer;
+
+  transition:
+    background 0.25s,
+    color 0.25s,
+    transform 0.2s;
+}
+
+.mantos-drawer-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+
+  color: #fff;
+}
+
+.mantos-drawer-close:active {
+  transform: scale(0.95);
+}
+
+/* ================================================= */
+/* Body */
+/* ================================================= */
+
+.mantos-drawer-body {
+  flex: 1;
+
+  overflow-y: auto;
+
+  padding: 24px;
+
+  color: #f3f4f6;
+}
+
+/* Scroll */
+
+.mantos-drawer-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.mantos-drawer-body::-webkit-scrollbar-thumb {
+  background: #3b4252;
+
+  border-radius: 999px;
+}
+
+.mantos-drawer-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ================================================= */
+/* Mobile */
+/* ================================================= */
+
+@media (max-width: 768px) {
+  .mantos-drawer--right,
+  .mantos-drawer--left {
+    width: 100% !important;
+  }
+
+  .mantos-drawer-header {
+    padding: 18px 20px;
+  }
+
+  .mantos-drawer-body {
+    padding: 20px;
+  }
+}

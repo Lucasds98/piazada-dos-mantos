@@ -1,0 +1,97 @@
+.mantos-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  border-radius: 999px;
+
+  font-weight: 600;
+
+  transition: 0.2s;
+
+  user-select: none;
+}
+
+/* Click */
+
+.mantos-chip--clickable {
+  cursor: pointer;
+}
+
+.mantos-chip--clickable:hover {
+  transform: translateY(-2px);
+}
+
+/* Sizes */
+
+.mantos-chip--sm {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 0.75rem;
+}
+
+.mantos-chip--md {
+  height: 36px;
+  padding: 0 16px;
+  font-size: 0.85rem;
+}
+
+.mantos-chip--lg {
+  height: 44px;
+  padding: 0 20px;
+  font-size: 0.95rem;
+}
+
+/* Variants */
+
+.mantos-chip--filled {
+  background: #242424;
+  color: white;
+}
+
+.mantos-chip--outlined {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: white;
+}
+
+.mantos-chip--soft {
+  background: rgba(255, 255, 255, 0.06);
+  color: white;
+}
+
+/* Colors */
+
+.mantos-chip--primary {
+  background: #e31b23;
+}
+
+.mantos-chip--success {
+  background: #16a34a;
+}
+
+.mantos-chip--warning {
+  background: #f59e0b;
+}
+
+.mantos-chip--danger {
+  background: #dc2626;
+}
+
+.mantos-chip--default {
+  background: #262626;
+}
+
+/* Selected */
+
+.mantos-chip--selected {
+  outline: 2px solid #e31b23;
+}
+
+/* Icon */
+
+.mantos-chip__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

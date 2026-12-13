@@ -1,0 +1,13 @@
+.mantos-form-grid {
+  display: grid;
+
+  gap: 20px;
+
+  width: 100%;
+}
+
+@media (max-width: 992px) {
+  .mantos-form-grid {
+    grid-template-columns: 1fr !important;
+  }
+}

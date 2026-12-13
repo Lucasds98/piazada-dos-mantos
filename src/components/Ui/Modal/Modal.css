@@ -1,0 +1,227 @@
+/* ================================================= */
+/* Overlay */
+/* ================================================= */
+
+.mantos-modal-overlay {
+  position: fixed;
+
+  inset: 0;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  padding: 24px;
+
+  background: rgba(9, 11, 16, 0.72);
+
+  backdrop-filter: blur(8px);
+
+  -webkit-backdrop-filter: blur(8px);
+
+  z-index: 3000;
+
+  animation: modalFade 0.25s ease;
+}
+
+/* ================================================= */
+/* Modal */
+/* ================================================= */
+
+.mantos-modal {
+  position: relative;
+
+  display: flex;
+
+  flex-direction: column;
+
+  max-width: 95vw;
+
+  max-height: 90vh;
+
+  overflow: hidden;
+
+  border-radius: 20px;
+
+  background: linear-gradient(180deg, #20242d 0%, #181c24 100%);
+
+  border: 1px solid #323846;
+
+  box-shadow: 0 35px 80px rgba(0, 0, 0, 0.45);
+
+  animation: modalShow 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* brilho superior */
+
+.mantos-modal::before {
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  right: 0;
+  top: 0;
+
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.1),
+    transparent
+  );
+}
+
+/* ================================================= */
+/* Header */
+/* ================================================= */
+
+.mantos-modal-header {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 20px;
+
+  padding: 22px 26px;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mantos-modal-title {
+  margin: 0;
+
+  color: #fff;
+
+  font-size: 1.25rem;
+
+  font-weight: 700;
+
+  letter-spacing: 0.2px;
+}
+
+/* ================================================= */
+/* Close */
+/* ================================================= */
+
+.mantos-modal-close {
+  width: 42px;
+
+  height: 42px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border: none;
+
+  border-radius: 12px;
+
+  background: transparent;
+
+  color: #9ca3af;
+
+  cursor: pointer;
+
+  transition:
+    background 0.25s,
+    color 0.25s,
+    transform 0.2s;
+}
+
+.mantos-modal-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+
+  color: #fff;
+}
+
+.mantos-modal-close:active {
+  transform: scale(0.95);
+}
+
+/* ================================================= */
+/* Body */
+/* ================================================= */
+
+.mantos-modal-body {
+  padding: 26px;
+
+  overflow-y: auto;
+
+  color: #f3f4f6;
+}
+
+/* scrollbar */
+
+.mantos-modal-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.mantos-modal-body::-webkit-scrollbar-thumb {
+  background: #3b4252;
+
+  border-radius: 999px;
+}
+
+.mantos-modal-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ================================================= */
+/* Animations */
+/* ================================================= */
+
+@keyframes modalFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalShow {
+  from {
+    opacity: 0;
+
+    transform: translateY(18px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ================================================= */
+/* Mobile */
+/* ================================================= */
+
+@media (max-width: 768px) {
+  .mantos-modal {
+    width: 100% !important;
+
+    max-height: 92vh;
+
+    border-radius: 18px;
+  }
+
+  .mantos-modal-header {
+    padding: 18px 20px;
+  }
+
+  .mantos-modal-body {
+    padding: 20px;
+  }
+}

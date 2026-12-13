@@ -1,0 +1,181 @@
+.mantos-toast {
+  position: relative;
+
+  overflow: hidden;
+
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 16px;
+
+  min-width: 340px;
+
+  max-width: 430px;
+
+  padding: 18px 20px;
+
+  border-radius: 16px;
+
+  background: #1b1f28;
+
+  border: 1px solid #323846;
+
+  color: #fff;
+
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+
+  animation: toastEnter 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ================================= */
+
+.mantos-toast__accent {
+  position: absolute;
+
+  left: 0;
+  top: 0;
+  bottom: 0;
+
+  width: 5px;
+}
+
+/* ================================= */
+
+.mantos-toast--success .mantos-toast__accent {
+  background: #22c55e;
+}
+
+.mantos-toast--error .mantos-toast__accent {
+  background: #ef4444;
+}
+
+.mantos-toast--warning .mantos-toast__accent {
+  background: #f59e0b;
+}
+
+.mantos-toast--info .mantos-toast__accent {
+  background: #3b82f6;
+}
+
+/* ================================= */
+
+.mantos-toast-icon {
+  width: 42px;
+
+  height: 42px;
+
+  border-radius: 12px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  margin-left: 4px;
+}
+
+/* cores */
+
+.mantos-toast--success .mantos-toast-icon {
+  color: #22c55e;
+
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.mantos-toast--error .mantos-toast-icon {
+  color: #ef4444;
+
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.mantos-toast--warning .mantos-toast-icon {
+  color: #f59e0b;
+
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.mantos-toast--info .mantos-toast-icon {
+  color: #3b82f6;
+
+  background: rgba(59, 130, 246, 0.12);
+}
+
+/* ================================= */
+
+.mantos-toast-content {
+  flex: 1;
+
+  min-width: 0;
+}
+
+.mantos-toast-title {
+  margin: 0 0 6px;
+
+  font-size: 1rem;
+
+  font-weight: 700;
+
+  color: #fff;
+}
+
+.mantos-toast-message {
+  margin: 0;
+
+  color: #c7cdd8;
+
+  line-height: 1.5;
+
+  font-size: 0.9rem;
+}
+
+/* ================================= */
+
+.mantos-toast-close {
+  width: 34px;
+
+  height: 34px;
+
+  border: none;
+
+  border-radius: 10px;
+
+  background: transparent;
+
+  color: #8b93a4;
+
+  cursor: pointer;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  transition: 0.25s;
+}
+
+.mantos-toast-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+
+  color: #fff;
+}
+
+/* ================================= */
+
+@keyframes toastEnter {
+  from {
+    opacity: 0;
+
+    transform: translateX(40px) scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateX(0) scale(1);
+  }
+}

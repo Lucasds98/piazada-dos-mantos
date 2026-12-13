@@ -1,0 +1,82 @@
+.mantos-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  cursor: pointer;
+
+  user-select: none;
+}
+
+.mantos-checkbox input {
+  display: none;
+}
+
+/* Caixa */
+
+.mantos-checkbox__check {
+  width: 20px;
+  height: 20px;
+
+  border: 2px solid #555;
+
+  border-radius: 6px;
+
+  background: #1d1d1d;
+
+  transition: 0.2s;
+
+  position: relative;
+}
+
+/* Check */
+
+.mantos-checkbox input:checked + .mantos-checkbox__check {
+  background: #e31b23;
+
+  border-color: #e31b23;
+}
+
+.mantos-checkbox input:checked + .mantos-checkbox__check::after {
+  content: "";
+
+  position: absolute;
+
+  left: 6px;
+  top: 2px;
+
+  width: 4px;
+  height: 9px;
+
+  border: solid white;
+
+  border-width: 0 2px 2px 0;
+
+  transform: rotate(45deg);
+}
+
+/* Hover */
+
+.mantos-checkbox:hover .mantos-checkbox__check {
+  border-color: #e31b23;
+}
+
+/* Label */
+
+.mantos-checkbox__label {
+  color: #e5e5e5;
+
+  font-size: 0.9rem;
+}
+
+/* Disabled */
+
+.mantos-checkbox input:disabled + .mantos-checkbox__check {
+  opacity: 0.5;
+}
+
+.mantos-checkbox input:disabled ~ .mantos-checkbox__label {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+}

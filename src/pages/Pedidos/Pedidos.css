@@ -1,0 +1,219 @@
+/* ========================= */
+/* MEUS PEDIDOS */
+/* ========================= */
+
+.pedidos-pagina {
+  min-width: 0;
+}
+
+.pedidos-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.pedidos-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  min-width: 0;
+  padding: 18px 20px;
+
+  border: 1px solid #2a2a2a;
+  border-radius: 14px;
+
+  background: #141414;
+  color: white;
+
+  text-decoration: none;
+
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.pedidos-card:hover {
+  border-color: var(--primary);
+
+  background: #181818;
+}
+
+.pedidos-card:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.pedidos-card-topo,
+.pedidos-card-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.pedidos-card-id {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  min-width: 0;
+}
+
+.pedidos-card-codigo {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+
+  overflow-wrap: anywhere;
+}
+
+.pedidos-card-data {
+  color: #9b9b9b;
+
+  font-size: 13px;
+}
+
+.pedidos-card-acompanhamento {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+
+  padding: 10px 12px;
+
+  border-radius: 10px;
+
+  background: #1b1b1b;
+}
+
+.pedidos-card-acompanhamento-codigo {
+  color: #bdbdbd;
+
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+
+  overflow-wrap: anywhere;
+}
+
+.pedidos-card-etapa {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  color: white;
+
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pedidos-card-etapa-ponto {
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+
+  background: var(--primary);
+
+  box-shadow: 0 0 0 3px rgba(214, 31, 38, 0.2);
+}
+
+.pedidos-card-corpo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+}
+
+.pedidos-card-thumbs {
+  display: flex;
+  gap: 6px;
+}
+
+.pedidos-card-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 48px;
+  height: 48px;
+
+  overflow: hidden;
+
+  border-radius: 8px;
+
+  background: #222;
+}
+
+.pedidos-card-thumb img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+
+.pedidos-card-mais {
+  color: #bdbdbd;
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pedidos-card-dados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+
+  min-width: 0;
+  margin: 0;
+}
+
+.pedidos-card-dados dt {
+  color: #9b9b9b;
+
+  font-size: 12px;
+}
+
+.pedidos-card-dados dd {
+  margin: 0;
+
+  font-size: 14px;
+
+  overflow-wrap: anywhere;
+}
+
+.pedidos-card-rastreio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  color: var(--success, #2ecc71);
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pedidos-card-total {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  margin-left: auto;
+
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .pedidos-card {
+    padding: 16px;
+  }
+}

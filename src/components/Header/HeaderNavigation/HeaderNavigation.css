@@ -1,0 +1,11 @@
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+@media (max-width: 1024px) {
+  .desktop-nav {
+    display: none;
+  }
+}

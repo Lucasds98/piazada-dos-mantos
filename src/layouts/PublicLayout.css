@@ -1,0 +1,16 @@
+.public-layout {
+  display: flex;
+
+  align-items: flex-start;
+
+  /* Em páginas curtas, mantém o rodapé no fim da tela */
+  min-height: calc(100vh - var(--header-height));
+}
+
+.public-content {
+  flex: 1;
+
+  min-width: 0;
+
+  padding: 24px;
+}

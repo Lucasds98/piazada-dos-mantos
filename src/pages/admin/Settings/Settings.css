@@ -1,0 +1,494 @@
+/* ========================= */
+/* ADMIN — CONFIGURAÇÕES */
+/* ========================= */
+
+.admin-settings {
+  max-width: 980px;
+  min-width: 0;
+}
+
+.admin-settings-cabecalho {
+  margin-bottom: 18px;
+}
+
+.admin-settings-cabecalho h1 {
+  margin: 0 0 4px;
+
+  color: #f8fafc;
+
+  font-size: 28px;
+}
+
+.admin-settings-cabecalho p {
+  margin: 0;
+
+  color: #94a3b8;
+
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.admin-settings-cabecalho .admin-settings-atualizado {
+  margin-top: 4px;
+
+  font-size: 13px;
+}
+
+.admin-settings-skeleton,
+.admin-settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.admin-settings-card {
+  min-width: 0;
+}
+
+.admin-settings-card-titulo {
+  margin: 0 0 4px;
+
+  color: #f8fafc;
+
+  font-size: 18px;
+}
+
+.admin-settings-card-sub {
+  margin: 0 0 16px;
+
+  color: #94a3b8;
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-settings-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 18px;
+}
+
+.admin-settings-campo {
+  position: relative;
+
+  min-width: 0;
+}
+
+.admin-settings-rotulo {
+  display: block;
+
+  margin-bottom: 4px;
+
+  color: #e2e8f0;
+
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Marca de campo alterado, alinhada ao rótulo */
+.admin-settings-alterado {
+  position: absolute;
+  top: 0;
+  right: 0;
+
+  padding: 1px 8px;
+
+  border-radius: 999px;
+
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-settings-unidade {
+  color: #94a3b8;
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Faixas */
+
+.admin-settings-faixas {
+  margin: 12px 0 18px;
+  padding: 14px 16px 6px;
+
+  border: 1px solid #334155;
+  border-radius: 12px;
+
+  min-width: 0;
+}
+
+.admin-settings-faixas legend {
+  padding: 0 6px;
+
+  color: #e2e8f0;
+
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.admin-settings-faixa {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 14px;
+  align-items: start;
+}
+
+.admin-settings-faixa-nome {
+  padding-top: 38px;
+
+  color: #f8fafc;
+
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.admin-settings-faixa-acima {
+  margin: 0;
+  padding-top: 40px;
+
+  color: #94a3b8;
+
+  font-size: 14px;
+}
+
+.admin-settings-resumo {
+  margin: 4px 0 10px;
+  padding: 10px 12px;
+
+  border-radius: 10px;
+
+  background: #1e293b;
+  color: #cbd5e1;
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Cidades */
+
+.admin-settings-cidades-nova {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.admin-settings-cidades-nova > :first-child {
+  flex: 1 1 auto;
+
+  min-width: 0;
+}
+
+.admin-settings-cidades-nova > button {
+  flex-shrink: 0;
+
+  margin-top: 30px;
+}
+
+.admin-settings-cidades-titulo {
+  margin: 4px 0 8px;
+
+  color: #94a3b8;
+
+  font-size: 13px;
+}
+
+.admin-settings-cidades-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.admin-settings-cidades-lista li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  max-width: 100%;
+  padding: 4px 4px 4px 12px;
+
+  border: 1px solid #334155;
+  border-radius: 999px;
+
+  background: #1e293b;
+  color: #e2e8f0;
+
+  font-size: 13px;
+}
+
+.admin-settings-cidades-lista li span {
+  overflow-wrap: anywhere;
+}
+
+.admin-settings-cidades-lista button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+
+  width: 28px;
+  height: 28px;
+
+  border: none;
+  border-radius: 999px;
+
+  background: transparent;
+  color: #94a3b8;
+
+  cursor: pointer;
+}
+
+.admin-settings-cidades-lista button:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #fca5a5;
+}
+
+.admin-settings-cidades-lista button:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 1px;
+}
+
+.admin-settings-erro-campo {
+  margin: 8px 0 0;
+
+  color: #fca5a5;
+
+  font-size: 13px;
+}
+
+/* Avisos e erros */
+
+.admin-settings-aviso {
+  display: flex;
+  gap: 10px;
+
+  padding: 12px 14px;
+
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-radius: 12px;
+
+  background: rgba(245, 158, 11, 0.1);
+  color: #fde68a;
+
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.admin-settings-aviso svg {
+  flex-shrink: 0;
+
+  margin-top: 2px;
+}
+
+.admin-settings-aviso ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.admin-settings-nota {
+  margin: 0;
+
+  color: #94a3b8;
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-settings-erro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+
+  padding: 12px 14px;
+
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  border-radius: 10px;
+
+  background: rgba(239, 68, 68, 0.1);
+  color: #fca5a5;
+
+  font-size: 14px;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+.admin-settings-erro p {
+  margin: 0;
+}
+
+/* Barra de ações: fica presa embaixo enquanto há alterações */
+
+.admin-settings-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+
+  padding: 12px 16px;
+
+  border: 1px solid #334155;
+  border-radius: 12px;
+
+  background: #1a2130;
+}
+
+.admin-settings-acoes.pendente {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+
+  border-color: rgba(245, 158, 11, 0.55);
+
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.admin-settings-pendentes {
+  color: #94a3b8;
+
+  font-size: 14px;
+}
+
+.admin-settings-acoes.pendente .admin-settings-pendentes {
+  color: #fbbf24;
+
+  font-weight: 700;
+}
+
+.admin-settings-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Confirmação (antes → depois) */
+
+.admin-settings-modal-texto {
+  margin: 0 0 12px;
+
+  color: #e2e8f0;
+
+  line-height: 1.5;
+}
+
+.admin-settings-diff {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  max-height: 50vh;
+  margin: 0;
+  padding: 0;
+
+  overflow-y: auto;
+
+  list-style: none;
+}
+
+.admin-settings-diff li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 4px 10px;
+  align-items: center;
+
+  padding: 10px 12px;
+
+  border-radius: 10px;
+
+  background: #1e293b;
+  color: #94a3b8;
+
+  overflow-wrap: anywhere;
+}
+
+.admin-settings-diff li strong {
+  grid-column: 1 / -1;
+
+  color: #f8fafc;
+
+  font-size: 13px;
+}
+
+.admin-settings-diff-antes {
+  text-decoration: line-through;
+}
+
+.admin-settings-diff-depois {
+  color: #f8fafc;
+
+  font-weight: 700;
+}
+
+.admin-settings-modal-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+
+  margin-top: 18px;
+}
+
+/* RESPONSIVO (pelo espaço do conteúdo do admin) */
+
+@container admin-content (max-width: 680px) {
+  .admin-settings-grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-settings-faixa {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-settings-faixa-nome {
+    grid-column: 1 / -1;
+
+    padding-top: 6px;
+  }
+
+  .admin-settings-faixa-acima {
+    padding-top: 40px;
+  }
+}
+
+@container admin-content (max-width: 420px) {
+  .admin-settings-faixa {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-settings-faixa-acima {
+    padding-top: 0;
+  }
+
+  .admin-settings-cidades-nova {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-settings-cidades-nova > button {
+    margin-top: 0;
+  }
+
+  .admin-settings-acoes,
+  .admin-settings-botoes {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-settings-diff li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-settings-diff li > span[aria-hidden="true"] {
+    display: none;
+  }
+}

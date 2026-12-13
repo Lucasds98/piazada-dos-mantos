@@ -1,0 +1,103 @@
+.mantos-search {
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  height: 46px;
+
+  background: #1a2233;
+
+  border: 1px solid #2c3649;
+
+  border-radius: 12px;
+
+  overflow: hidden;
+
+  transition: all 0.25s ease;
+}
+
+.mantos-search:hover {
+  border-color: #44506a;
+}
+
+.mantos-search:focus-within {
+  border-color: #2563eb;
+
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+
+  background: #1d273b;
+}
+
+.mantos-search--full {
+  width: 100%;
+}
+
+.mantos-search__icon {
+  margin-left: 16px;
+
+  color: #7c8aa5;
+
+  flex-shrink: 0;
+
+  transition: 0.2s;
+}
+
+.mantos-search:focus-within .mantos-search__icon {
+  color: #3b82f6;
+}
+
+.mantos-search__input {
+  flex: 1;
+
+  height: 100%;
+
+  border: none;
+
+  outline: none;
+
+  background: transparent;
+
+  color: #f8fafc;
+
+  padding: 0 14px;
+
+  font-size: 14px;
+}
+
+.mantos-search__input::placeholder {
+  color: #7c8aa5;
+}
+
+.mantos-search__clear {
+  width: 34px;
+
+  height: 34px;
+
+  margin-right: 8px;
+
+  border: none;
+
+  border-radius: 50%;
+
+  background: transparent;
+
+  color: #7c8aa5;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+.mantos-search__clear:hover {
+  background: rgba(255, 255, 255, 0.08);
+
+  color: #fff;
+
+  transform: rotate(90deg);
+}

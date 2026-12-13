@@ -1,0 +1,282 @@
+.public-sidebar {
+  width: 260px;
+  flex-shrink: 0;
+
+  /* Acompanha a altura do conteúdo (o .public-layout usa
+     align-items: flex-start): o fundo vai até o rodapé em vez de terminar
+     no meio da página. O min-height cobre as páginas curtas */
+  align-self: stretch;
+
+  min-height: calc(100vh - var(--header-height));
+
+  background: #111827;
+
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+
+  padding: 20px 0;
+
+  overflow: hidden;
+
+  transition:
+    width 0.28s ease,
+    background 0.25s ease;
+}
+
+.public-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  padding: 0 10px;
+}
+
+.public-sidebar a,
+.public-sidebar .sidebar-group {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  height: 50px;
+
+  padding: 0 18px;
+
+  border-radius: 12px;
+
+  color: #d1d5db;
+
+  text-decoration: none;
+
+  white-space: nowrap;
+
+  transition: all 0.22s ease;
+}
+
+.public-sidebar a::before,
+.public-sidebar .sidebar-group::before {
+  content: "";
+
+  position: absolute;
+
+  left: -10px;
+
+  width: 4px;
+  height: 26px;
+
+  border-radius: 4px;
+
+  background: #0d6efd;
+
+  opacity: 0;
+
+  transition: 0.2s;
+}
+
+.public-sidebar a:hover,
+.public-sidebar .sidebar-group:hover {
+  background: rgba(13, 110, 253, 0.1);
+
+  color: #fff;
+
+  transform: translateX(3px);
+}
+
+.public-sidebar a:hover::before,
+.public-sidebar .sidebar-group:hover::before {
+  left: 0;
+  opacity: 1;
+}
+
+.public-sidebar svg {
+  font-size: 20px;
+
+  min-width: 20px;
+}
+
+.public-sidebar span {
+  opacity: 1;
+
+  transition:
+    opacity 0.18s ease,
+    width 0.18s ease;
+}
+
+.public-sidebar .arrow {
+  margin-left: auto;
+
+  opacity: 0.55;
+
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.public-sidebar .arrow.open {
+  transform: rotate(90deg);
+}
+
+/* ======================================= */
+/* SUBMENU */
+/* ======================================= */
+
+.public-sidebar .sidebar-group {
+  width: 100%;
+
+  border: none;
+
+  background: none;
+
+  font: inherit;
+
+  text-align: left;
+
+  cursor: pointer;
+}
+
+.sidebar-submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  padding-left: 16px;
+}
+
+.sidebar-submenu a,
+.sidebar-submenu .sidebar-group {
+  height: 40px;
+
+  padding: 0 14px;
+
+  font-size: 14px;
+}
+
+.sidebar-submenu span {
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+}
+
+/* País/liga: nome (link da listagem) e seta (expandir) na mesma linha,
+   com o visual do .sidebar-group */
+.public-sidebar .sidebar-group--split {
+  gap: 0;
+
+  padding: 0;
+}
+
+.public-sidebar .sidebar-group--split .sidebar-group-link {
+  flex: 1;
+
+  min-width: 0;
+  height: 100%;
+
+  padding: 0 0 0 18px;
+
+  border-radius: 12px 0 0 12px;
+
+  color: inherit;
+}
+
+.sidebar-submenu .sidebar-group--split .sidebar-group-link {
+  padding-left: 14px;
+}
+
+.public-sidebar .sidebar-group--split .sidebar-group-link::before {
+  display: none;
+}
+
+.public-sidebar .sidebar-group--split .sidebar-group-link:hover {
+  background: none;
+
+  transform: none;
+}
+
+.public-sidebar .sidebar-group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  height: 100%;
+
+  padding: 0 14px;
+
+  border: none;
+  border-radius: 0 12px 12px 0;
+
+  background: none;
+
+  color: inherit;
+
+  cursor: pointer;
+}
+
+.public-sidebar .sidebar-group-toggle:hover .arrow {
+  opacity: 1;
+}
+
+.public-sidebar .sidebar-group-link:focus-visible,
+.public-sidebar .sidebar-group-toggle:focus-visible {
+  outline: 2px solid #0d6efd;
+  outline-offset: -2px;
+}
+
+/* ======================================= */
+/* COLLAPSED */
+/* ======================================= */
+
+.public-sidebar.collapsed {
+  width: 76px;
+}
+
+.public-sidebar.collapsed nav {
+  padding: 0 8px;
+}
+
+.public-sidebar.collapsed a,
+.public-sidebar.collapsed .sidebar-group {
+  justify-content: center;
+
+  padding: 0;
+
+  gap: 0;
+}
+
+.public-sidebar.collapsed span {
+  width: 0;
+
+  opacity: 0;
+
+  overflow: hidden;
+
+  pointer-events: none;
+}
+
+.public-sidebar.collapsed .arrow {
+  opacity: 0;
+
+  width: 0;
+
+  overflow: hidden;
+}
+
+.public-sidebar.collapsed a:hover,
+.public-sidebar.collapsed .sidebar-group:hover {
+  transform: scale(1.04);
+}
+
+/* ======================================= */
+
+/* Até 1024px a navegação é feita pelo menu do Header (HeaderMobile) */
+@media (max-width: 1024px) {
+  .public-sidebar {
+    display: none;
+  }
+}
+
+.public-sidebar a:focus-visible,
+.public-sidebar .sidebar-group:focus-visible {
+  outline: 2px solid #0d6efd;
+  outline-offset: 2px;
+}

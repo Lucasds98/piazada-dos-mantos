@@ -1,0 +1,95 @@
+.mantos-spinner {
+  --spinner-color: var(--primary, #e31b23);
+
+  display: inline-block;
+
+  flex-shrink: 0;
+
+  box-sizing: border-box;
+
+  border-radius: 50%;
+
+  border-style: solid;
+
+  border-color: rgba(255, 255, 255, 0.15);
+
+  border-top-color: var(--spinner-color);
+
+  animation: mantosSpin 0.75s linear infinite;
+}
+
+/* ========================= */
+/* Sizes */
+/* ========================= */
+
+.mantos-spinner--xs {
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
+}
+
+.mantos-spinner--sm {
+  width: 20px;
+  height: 20px;
+  border-width: 2px;
+}
+
+.mantos-spinner--md {
+  width: 28px;
+  height: 28px;
+  border-width: 3px;
+}
+
+.mantos-spinner--lg {
+  width: 40px;
+  height: 40px;
+  border-width: 4px;
+}
+
+.mantos-spinner--xl {
+  width: 56px;
+  height: 56px;
+  border-width: 5px;
+}
+
+/* ========================= */
+/* Colors */
+/* ========================= */
+
+.mantos-spinner--primary {
+  --spinner-color: var(--primary, #e31b23);
+}
+
+.mantos-spinner--secondary {
+  --spinner-color: #64748b;
+}
+
+.mantos-spinner--success {
+  --spinner-color: #22c55e;
+}
+
+.mantos-spinner--warning {
+  --spinner-color: #f59e0b;
+}
+
+.mantos-spinner--danger {
+  --spinner-color: #ef4444;
+}
+
+.mantos-spinner--white {
+  border-color: rgba(255, 255, 255, 0.2);
+
+  --spinner-color: #ffffff;
+}
+
+/* ========================= */
+
+@keyframes mantosSpin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}

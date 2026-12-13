@@ -1,0 +1,157 @@
+.mobile-item {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.mobile-children .mobile-item {
+  border-bottom: none;
+}
+
+.mobile-title {
+  width: 100%;
+
+  min-height: 48px;
+
+  gap: 12px;
+
+  font: inherit;
+  font-weight: 600;
+
+  text-align: left;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  background: none;
+
+  border: none;
+  border-radius: 10px;
+
+  color: #fff;
+
+  padding: 12px 8px;
+
+  cursor: pointer;
+}
+
+.mobile-link {
+  min-height: 48px;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  overflow-wrap: anywhere;
+
+  color: #e5e7eb;
+
+  text-decoration: none;
+
+  border-radius: 10px;
+
+  padding: 12px 8px;
+}
+
+.mobile-link svg {
+  flex-shrink: 0;
+
+  font-size: 18px;
+
+  color: #9ca3af;
+}
+
+.mobile-title:hover,
+.mobile-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+
+  color: #fff;
+}
+
+.mobile-children {
+  margin: 0 0 8px 12px;
+  padding-left: 10px;
+
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mobile-children .mobile-title {
+  font-weight: 500;
+
+  color: #d1d5db;
+}
+
+.mobile-children .mobile-link {
+  min-height: 44px;
+
+  font-size: 15px;
+}
+
+.mobile-title svg {
+  flex-shrink: 0;
+
+  transition: transform 0.2s ease;
+}
+
+.mobile-title .rotate {
+  transform: rotate(180deg);
+}
+
+/* País/liga: nome (link da listagem) e seta (expandir) na mesma linha,
+   com o visual do .mobile-title */
+.mobile-title--split {
+  gap: 0;
+
+  padding: 0;
+}
+
+.mobile-title-link {
+  flex: 1;
+
+  min-width: 0;
+  min-height: 48px;
+
+  display: flex;
+  align-items: center;
+
+  overflow-wrap: anywhere;
+
+  padding: 12px 8px;
+
+  color: inherit;
+
+  text-decoration: none;
+}
+
+.mobile-title-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 48px;
+  min-height: 48px;
+
+  padding: 0 8px;
+
+  border: none;
+  border-radius: 10px;
+
+  background: none;
+
+  color: inherit;
+
+  cursor: pointer;
+}
+
+.mobile-title-link:focus-visible,
+.mobile-title-toggle:focus-visible {
+  outline: 2px solid #0d6efd;
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-title svg {
+    transition: none;
+  }
+}

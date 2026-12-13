@@ -1,0 +1,214 @@
+.product-card {
+  position: relative;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+
+  background: linear-gradient(180deg, #0b1220, #111827);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-6px);
+
+  border-color: var(--primary);
+
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(34, 197, 94, 0.25);
+}
+
+.product-card::before {
+  content: "";
+
+  position: absolute;
+
+  top: -180%;
+  left: -70%;
+
+  width: 40%;
+  height: 400%;
+
+  background: rgba(255, 255, 255, 0.08);
+
+  transform: rotate(25deg);
+
+  transition: 0.8s;
+
+  pointer-events: none;
+}
+
+.product-card:hover::before {
+  left: 160%;
+}
+
+.product-card-image {
+  position: relative;
+
+  overflow: hidden;
+
+  border-radius: 14px;
+}
+
+.product-card-img {
+  width: 100%;
+  height: 240px;
+
+  object-fit: cover;
+
+  display: block;
+
+  transition: transform 0.35s ease;
+}
+
+.product-card:hover .product-card-img {
+  transform: scale(1.08);
+}
+
+.product-card-badge {
+  position: absolute;
+
+  top: 12px;
+  left: 12px;
+
+  z-index: 5;
+
+  padding: 6px 10px;
+
+  border-radius: 999px;
+
+  background: var(--primary);
+
+  color: white;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  letter-spacing: 0.5px;
+}
+
+.product-card-body {
+  display: flex;
+  flex-direction: column;
+
+  gap: 12px;
+
+  padding: 16px;
+
+  flex: 1;
+}
+
+/* Nome limitado a 2 linhas, sempre com a altura de 2 linhas: preço e botão
+   ficam na mesma posição em todos os cards. O texto completo continua no
+   DOM (leitores de tela), no title (dica do mouse) e no alt da imagem */
+.product-card-body h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+
+  overflow: hidden;
+
+  margin: 0;
+
+  font-size: 17px;
+
+  line-height: 1.4;
+
+  height: calc(2 * 1.4em);
+}
+
+.product-card-price {
+  display: flex;
+  flex-direction: column;
+
+  gap: 2px;
+}
+
+.product-card-price-label {
+  color: var(--text-secondary);
+
+  font-size: 12px;
+}
+
+.product-card-price .mantos-price-current {
+  font-size: 20px;
+}
+
+.product-card-button {
+  margin-top: auto;
+
+  width: 100%;
+  height: 44px;
+
+  border: none;
+  border-radius: 10px;
+
+  background: var(--primary);
+
+  color: white;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: filter 0.25s ease;
+}
+
+.product-card-button:hover {
+  filter: brightness(1.08);
+}
+
+/* Coração (FavoriteButton da Ui) sobre a imagem do card */
+.product-card .favorite-button {
+  position: absolute;
+
+  top: 12px;
+  right: 12px;
+
+  z-index: 10;
+
+  width: 38px;
+  height: 38px;
+
+  border: none;
+  border-radius: 50%;
+
+  background: rgba(0, 0, 0, 0.55);
+
+  backdrop-filter: blur(8px);
+
+  color: white;
+
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: 0.25s;
+}
+
+.product-card .favorite-button:hover {
+  background: #e63946;
+  color: white;
+
+  transform: scale(1.08);
+}
+
+.product-card .favorite-button.mantos-favorite--active {
+  color: #e63946;
+}
+
+.product-card .favorite-button.mantos-favorite--active:hover {
+  color: white;
+}

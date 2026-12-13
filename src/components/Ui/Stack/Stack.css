@@ -1,0 +1,7 @@
+.mantos-stack {
+  display: flex;
+}
+
+.mantos-stack--full {
+  width: 100%;
+}

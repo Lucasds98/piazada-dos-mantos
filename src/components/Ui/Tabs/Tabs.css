@@ -1,0 +1,65 @@
+.mantos-tabs {
+  width: 100%;
+}
+
+.mantos-tabs-list {
+  display: flex;
+
+  gap: 8px;
+
+  border-bottom: 1px solid #2a2a2a;
+
+  margin-bottom: 24px;
+
+  overflow-x: auto;
+}
+
+.mantos-tabs-trigger {
+  border: none;
+
+  background: none;
+
+  color: #999;
+
+  cursor: pointer;
+
+  padding: 14px 18px;
+
+  font-size: 0.95rem;
+
+  font-weight: 600;
+
+  border-bottom: 3px solid transparent;
+
+  transition: 0.2s;
+
+  white-space: nowrap;
+}
+
+.mantos-tabs-trigger:hover {
+  color: #fff;
+}
+
+.mantos-tabs-trigger--active {
+  color: #e31b23;
+
+  border-color: #e31b23;
+}
+
+.mantos-tabs-content {
+  animation: mantosTabsFade 0.2s ease;
+}
+
+@keyframes mantosTabsFade {
+  from {
+    opacity: 0;
+
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}

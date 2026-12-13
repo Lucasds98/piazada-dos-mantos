@@ -1,0 +1,179 @@
+.variant-sizes-table-wrapper {
+  overflow-x: auto;
+}
+
+.variant-sizes-table {
+  width: 100%;
+
+  border-collapse: collapse;
+
+  color: #d1d5db;
+
+  font-size: 0.9rem;
+}
+
+.variant-sizes-table th {
+  padding: 8px 10px;
+
+  border-bottom: 1px solid #2d2d2d;
+
+  color: #8d8d8d;
+
+  font-weight: 600;
+
+  text-align: left;
+}
+
+.variant-sizes-table td {
+  padding: 8px 10px;
+
+  border-bottom: 1px solid #242424;
+}
+
+.variant-sizes-name strong {
+  color: #22c55e;
+}
+
+.variant-sizes-name small {
+  color: #8d8d8d;
+}
+
+.variant-sizes-input {
+  width: 100%;
+
+  min-width: 140px;
+
+  height: 36px;
+
+  padding: 0 10px;
+
+  border: 1px solid #2d2d2d;
+
+  border-radius: 8px;
+
+  background: #141414;
+
+  color: white;
+}
+
+.variant-sizes-qty {
+  min-width: 80px;
+
+  max-width: 110px;
+}
+
+.variant-sizes-reserved {
+  color: #8d8d8d;
+}
+
+.variant-sizes-actions {
+  display: flex;
+
+  gap: 8px;
+
+  white-space: nowrap;
+}
+
+.variant-sizes-empty {
+  color: #8d8d8d;
+}
+
+/* Tamanhos oferecidos (ProductVariantSize) */
+
+.variant-sizes-options {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  margin-bottom: 8px;
+}
+
+.variant-sizes-option {
+  min-width: 76px;
+
+  padding: 8px 12px;
+
+  border: 1px solid #2d2d2d;
+
+  border-radius: 10px;
+
+  background: #141414;
+
+  color: #d1d5db;
+}
+
+.variant-sizes-option:has(input:checked) {
+  border-color: #22c55e;
+
+  color: white;
+}
+
+.variant-sizes-option:has(input:disabled) {
+  opacity: 0.6;
+
+  cursor: progress;
+}
+
+/* Estoque físico */
+
+.variant-sizes-stock-title {
+  margin-top: 18px;
+}
+
+.variant-sizes-rule {
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 10px;
+
+  margin: 0 0 12px;
+
+  padding: 12px 14px;
+
+  border-radius: 10px;
+
+  font-size: 0.9rem;
+}
+
+.variant-sizes-rule svg {
+  flex-shrink: 0;
+
+  margin-top: 2px;
+}
+
+.variant-sizes-rule {
+  border: 1px solid rgba(59, 130, 246, 0.35);
+
+  background: rgba(59, 130, 246, 0.08);
+
+  color: #93c5fd;
+}
+
+.variant-sizes-rule.sem-prazo {
+  border-color: rgba(245, 158, 11, 0.4);
+
+  background: rgba(245, 158, 11, 0.08);
+
+  color: #fbbf24;
+}
+
+.variant-sizes-aceita {
+  font-size: 0.85rem;
+
+  white-space: nowrap;
+}
+
+.variant-sizes-aceita:has(input:disabled) {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+}
+
+.variant-sizes-qty:disabled {
+  opacity: 0.6;
+
+  cursor: not-allowed;
+}

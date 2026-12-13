@@ -1,0 +1,303 @@
+.header-user {
+  position: relative;
+}
+
+/* =====================================================
+   BOTÃO DO USUÁRIO
+===================================================== */
+
+.header-user-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 8px 14px;
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+
+  background: rgba(255, 255, 255, 0.04);
+
+  cursor: pointer;
+
+  transition: 0.25s ease;
+}
+
+.header-user-button:hover {
+  background: rgba(255, 255, 255, 0.08);
+
+  border-color: rgba(59, 130, 246, 0.35);
+
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 0 0 1px rgba(59, 130, 246, 0.15),
+    0 10px 25px rgba(0, 0, 0, 0.25);
+}
+
+/* =====================================================
+   AVATAR
+===================================================== */
+
+.header-avatar {
+  width: 42px;
+  height: 42px;
+
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+
+  color: white;
+
+  font-size: 16px;
+  font-weight: 800;
+
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+
+  transition: 0.25s;
+}
+
+.header-user-button:hover .header-avatar {
+  transform: scale(1.06);
+}
+
+.header-avatar.large {
+  width: 60px;
+  height: 60px;
+
+  font-size: 22px;
+}
+
+/* =====================================================
+   TEXTO
+===================================================== */
+
+.header-user-text {
+  display: flex;
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  line-height: 1.15;
+}
+
+.header-user-text small {
+  color: rgba(255, 255, 255, 0.55);
+
+  font-size: 11px;
+
+  font-weight: 500;
+}
+
+.header-user-name {
+  max-width: 170px;
+
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
+  color: white;
+
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.header-user-button svg {
+  color: rgba(255, 255, 255, 0.65);
+
+  transition: 0.25s;
+}
+
+.header-user-button:hover svg {
+  color: white;
+}
+
+.header-user-button svg.rotate {
+  transform: rotate(180deg);
+}
+
+/* =====================================================
+   DROPDOWN
+===================================================== */
+
+.header-user-dropdown {
+  position: absolute;
+
+  top: calc(100% + 12px);
+
+  right: 0;
+
+  width: 330px;
+
+  background: #111827;
+
+  border: 1px solid rgba(255, 255, 255, 0.06);
+
+  border-radius: 20px;
+
+  overflow: hidden;
+
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+
+  animation: dropdownShow 0.18s ease;
+
+  z-index: 9999;
+}
+
+@keyframes dropdownShow {
+  from {
+    opacity: 0;
+
+    transform: translateY(-10px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =====================================================
+   TOPO
+===================================================== */
+
+.header-user-info {
+  display: flex;
+
+  align-items: center;
+
+  gap: 16px;
+
+  padding: 22px;
+
+  background: linear-gradient(180deg, #1e293b, #111827);
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.header-user-info strong {
+  display: block;
+
+  color: white;
+
+  font-size: 17px;
+
+  font-weight: 700;
+}
+
+.header-user-info span {
+  display: block;
+
+  margin-top: 5px;
+
+  color: rgba(255, 255, 255, 0.65);
+
+  font-size: 13px;
+
+  word-break: break-word;
+}
+
+/* =====================================================
+   DIVISOR
+===================================================== */
+
+.header-user-dropdown hr {
+  margin: 0;
+
+  border: none;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* =====================================================
+   LINKS
+===================================================== */
+
+.header-user-dropdown a,
+.header-user-dropdown button {
+  width: 100%;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 15px;
+
+  padding: 15px 22px;
+
+  border: none;
+
+  background: transparent;
+
+  cursor: pointer;
+
+  color: #e5e7eb;
+
+  text-decoration: none;
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  transition: 0.2s;
+}
+
+.header-user-dropdown a svg,
+.header-user-dropdown button svg {
+  color: #94a3b8;
+
+  transition: 0.2s;
+}
+
+.header-user-dropdown a:hover,
+.header-user-dropdown button:hover {
+  background: rgba(255, 255, 255, 0.05);
+
+  color: white;
+
+  padding-left: 28px;
+}
+
+.header-user-dropdown a:hover svg,
+.header-user-dropdown button:hover svg {
+  color: #3b82f6;
+}
+
+/* =====================================================
+   SAIR
+===================================================== */
+
+.header-user-dropdown button:last-child {
+  color: #ef4444;
+}
+
+.header-user-dropdown button:last-child svg {
+  color: #ef4444;
+}
+
+.header-user-dropdown button:last-child:hover {
+  background: rgba(239, 68, 68, 0.1);
+}
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 768px) {
+  .header-user-text {
+    display: none;
+  }
+
+  .header-user-dropdown {
+    width: 290px;
+
+    right: -6px;
+  }
+}

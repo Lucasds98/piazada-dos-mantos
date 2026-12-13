@@ -1,0 +1,22 @@
+.mantos-price {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mantos-price-old {
+  color: #888;
+  text-decoration: line-through;
+  font-size: 0.9rem;
+}
+
+.mantos-price-current {
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: #e31b23;
+}
+
+.mantos-price-installment {
+  font-size: 0.9rem;
+  color: #999;
+}

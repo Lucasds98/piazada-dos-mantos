@@ -1,0 +1,188 @@
+/* Sem margem vertical própria: o espaçamento entre as seções da Home vem do
+   "gap" do .dashboard (somar os dois deixava ~150px entre as seções) */
+.product-section {
+  margin: 0;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.section-header h2 {
+  min-width: 0;
+  margin: 0;
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+/* Nunca quebra nem encolhe: o título é que se ajusta ao espaço restante */
+.ver-todas {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+
+  white-space: nowrap;
+
+  padding: 8px 14px;
+
+  border: 1px solid #2d2d2d;
+  border-radius: 999px;
+
+  background: transparent;
+
+  color: #1e90ff;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.ver-todas:hover {
+  border-color: #1e90ff;
+  background: rgba(30, 144, 255, 0.08);
+}
+
+.carousel-wrapper {
+  position: relative;
+}
+
+/* Carrossel da Home (única definição: as regras globais antigas de styles.css
+   foram removidas e as que tinham efeito vieram para cá) */
+.carousel {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding: 5px;
+}
+
+.carousel::-webkit-scrollbar {
+  display: none;
+}
+
+/* Setas: fundo escuro com borda e ícone claro (visíveis sobre o fundo da
+   página e sobre fotos claras). Só são renderizadas quando há o que rolar
+   naquela direção, então ficam apenas sobre cards já cortados pela borda */
+.carousel-btn {
+  position: absolute;
+  top: 45%;
+  transform: translateY(-50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 42px;
+  height: 42px;
+  padding: 0;
+
+  border: 1px solid var(--border);
+  border-radius: 50%;
+
+  background: var(--surface);
+  color: var(--text);
+
+  box-shadow: var(--shadow);
+
+  cursor: pointer;
+  z-index: 5;
+  transition:
+    background var(--transition),
+    border-color var(--transition),
+    transform var(--transition);
+}
+
+.carousel-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary);
+
+  transform: translateY(-50%) scale(1.08);
+}
+
+.carousel-btn:focus-visible {
+  outline: 2px solid var(--primary-hover);
+  outline-offset: 2px;
+}
+
+.carousel-btn.left {
+  left: -14px;
+}
+
+.carousel-btn.right {
+  right: -14px;
+}
+
+/* Largura fixa do card no carrossel (rolagem horizontal) */
+.carousel > .product-card,
+.product-section-skeleton > * {
+  flex: 0 0 240px;
+}
+
+.product-section-message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+
+  padding: 24px;
+
+  border: 1px solid var(--border);
+  border-radius: 18px;
+
+  color: var(--text-secondary);
+}
+
+.product-section-message p {
+  margin: 0;
+}
+
+.product-section-sr-only {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  overflow: hidden;
+
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* Celular: cards menores, título menor e rolagem pelo toque (sem setas) */
+@media (max-width: 600px) {
+  .section-header {
+    gap: 12px;
+  }
+
+  .section-header h2 {
+    font-size: 1.375rem;
+  }
+
+  .ver-todas {
+    gap: 6px;
+
+    padding: 6px 12px;
+
+    font-size: 13px;
+  }
+
+  .carousel > .product-card,
+  .product-section-skeleton > * {
+    flex-basis: 72%;
+  }
+
+  .carousel-btn {
+    display: none;
+  }
+}

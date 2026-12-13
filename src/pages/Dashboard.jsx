@@ -1,176 +1,103 @@
-import { useState, useEffect, useRef } from "react";
-import dashCamisas from "../data/dashCamisas";
-import CardCamisa from "../components/CardCamisa/CardCamisa";
-import ModalCamisa from "../components/ModalCamisa/ModalCamisa";
+import { useNavigate } from "react-router-dom";
+
+import Hero from "../components/Hero/Hero";
+import Benefits from "../components/Benefits/Benefits";
+import Brands from "../components/Brands/Brands";
+import ProductSection from "../components/ProductSection/ProductSection";
+
+import useCategoryProducts from "../hooks/useCategoryProducts";
+import useLeagueProducts from "../hooks/useLeagueProducts";
+
+import "./Dashboard.css";
+
+// Quantidade de camisas em cada carrossel da Home (Lançamentos, Retrô e
+// Brasileirão); "Ver todas" abre a listagem completa. A vitrine do Hero tem
+// limite próprio (useLaunches)
+const HOME_SECTION_LIMIT = 8;
+
+// Categoria real das camisas retrô (Category.slug)
+const RETRO_SLUG = "camisas-retro";
+
+// Liga real do Brasileirão (Country.slug / League.slug)
+const BRASILEIRAO_PAIS = "brasil";
+const BRASILEIRAO_LIGA = "brasileirao-serie-a";
+
+// useLeagueProducts agrupa os cards por time; no carrossel os times são
+// intercalados (um card de cada time por vez) para não mostrar só o primeiro
+function interleaveTeams(groups) {
+  const cards = [];
+  const longest = Math.max(0, ...groups.map((group) => group.products.length));
+
+  for (let index = 0; index < longest; index += 1) {
+    groups.forEach((group) => {
+      if (group.products[index]) cards.push(group.products[index]);
+    });
+  }
+
+  return cards;
+}
 
 export default function Dashboard() {
-  const [camisaSelecionada, setCamisaSelecionada] = useState(null);
-  const [heroIndex, setHeroIndex] = useState(0);
+  const navigate = useNavigate();
 
-  const selecaoRef = useRef(null);
-  const retroRef = useRef(null);
-  const newCollectRef = useRef(null);
+  // Mesma listagem de /categoria/lancamentos (Product.lancamento)
+  const launches = useCategoryProducts("lancamentos");
 
-  const heroCamisas = dashCamisas.slice(0, 10);
+  // Mesma listagem de /categoria/camisas-retro (Product.category)
+  const retros = useCategoryProducts(RETRO_SLUG);
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setHeroIndex((prev) => (prev + 1) % heroCamisas.length);
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, [heroCamisas.length]);
-
-  const destaque = heroCamisas[heroIndex];
-  const selecao = dashCamisas.slice(0, 10);
-  const retros = dashCamisas.filter((c) => c.categoria === "retro");
-  const camisasCopa = dashCamisas.filter(
-    (c) => c.categoria === "novidade-copa"
-  );
-
-  const scroll = (ref, direction) => {
-    if (!ref.current) return;
-
-    const scrollAmount = 300;
-
-    const { scrollLeft, scrollWidth, clientWidth } = ref.current;
-
-    if (direction === "right") {
-      const maxScroll = scrollWidth - clientWidth;
-
-      if (scrollLeft >= maxScroll) return;
-
-      ref.current.scrollBy({
-        left: scrollAmount,
-        behavior: "smooth",
-      });
-    } else {
-      if (scrollLeft <= 0) return;
-
-      ref.current.scrollBy({
-        left: -scrollAmount,
-        behavior: "smooth",
-      });
-    }
-  };
+  // Mesma listagem da página da liga (/futebol/brasil/brasileirao-serie-a):
+  // camisas dos times da liga, de qualquer categoria
+  const brasileirao = useLeagueProducts(BRASILEIRAO_PAIS, BRASILEIRAO_LIGA);
 
   return (
     <div className="dashboard">
-      {/* HERO */}
-      <section className="hero">
-        <img src={destaque.imagens[0]} alt={destaque.nome} />
+      <Hero />
 
-        <div className="hero-info">
-          <h1>{destaque.nome}</h1>
-        </div>
+      <Benefits />
 
-        <div className="hero-dots">
-          {heroCamisas.map((_, index) => (
-            <span
-              key={index}
-              className={`dot ${index === heroIndex ? "active" : ""}`}
-              onClick={() => setHeroIndex(index)}
-            />
-          ))}
-        </div>
-      </section>
-      {/* SELEÇÃO */}
-      <section>
-        <h2 className="section-title">🏆 Seleção da coleção</h2>
+      <Brands />
 
-        <div className="carousel-wrapper">
-          <button
-            className="carousel-btn left"
-            onClick={() => scroll(selecaoRef, "left")}
-          >
-            ‹
-          </button>
+      <ProductSection
+        titulo="Lançamentos"
+        icone="⭐"
+        camisas={launches.items.slice(0, HOME_SECTION_LIMIT)}
+        loading={launches.loading}
+        error={launches.error}
+        onRetry={launches.reload}
+        emptyMessage="Nenhum lançamento disponível no momento. Volte em breve."
+        onCardClick={(camisa) => navigate(`/produto/${camisa.id}`)}
+        onVerTodas={() => navigate("/categoria/lancamentos")}
+      />
 
-          <div ref={selecaoRef} className="carousel">
-            {selecao.map((camisa) => (
-              <CardCamisa
-                key={camisa.id}
-                camisa={camisa}
-                onClick={setCamisaSelecionada}
-              />
-            ))}
-          </div>
+      <ProductSection
+        titulo="Camisas Retrô"
+        icone="🏆"
+        camisas={retros.items.slice(0, HOME_SECTION_LIMIT)}
+        loading={retros.loading}
+        error={retros.error}
+        onRetry={retros.reload}
+        emptyMessage="Nenhuma camisa retrô disponível no momento. Volte em breve."
+        onCardClick={(camisa) => navigate(`/produto/${camisa.id}`)}
+        onVerTodas={() => navigate(`/categoria/${RETRO_SLUG}`)}
+      />
 
-          <button
-            className="carousel-btn right"
-            onClick={() => scroll(selecaoRef, "right")}
-          >
-            ›
-          </button>
-        </div>
-      </section>
-
-      {/* Lançamentos da copa */}
-      <section>
-        <h2 className="section-title">⭐ Lançamentos da copa 2026</h2>
-
-        <div className="carousel-wrapper">
-          <button
-            className="carousel-btn left"
-            onClick={() => scroll(newCollectRef, "left")}
-          >
-            ‹
-          </button>
-
-          <div ref={newCollectRef} className="carousel">
-            {camisasCopa.map((camisa) => (
-              <CardCamisa
-                key={camisa.id}
-                camisa={camisa}
-                onClick={setCamisaSelecionada}
-              />
-            ))}
-          </div>
-
-          <button
-            className="carousel-btn right"
-            onClick={() => scroll(newCollectRef, "right")}
-          >
-            ›
-          </button>
-        </div>
-      </section>
-      {/* RETRÔS */}
-      <section>
-        <h2 className="section-title">⭐ Retrôs favoritos</h2>
-
-        <div className="carousel-wrapper">
-          <button
-            className="carousel-btn left"
-            onClick={() => scroll(retroRef, "left")}
-          >
-            ‹
-          </button>
-
-          <div ref={retroRef} className="carousel">
-            {retros.map((camisa) => (
-              <CardCamisa
-                key={camisa.id}
-                camisa={camisa}
-                onClick={setCamisaSelecionada}
-              />
-            ))}
-          </div>
-
-          <button
-            className="carousel-btn right"
-            onClick={() => scroll(retroRef, "right")}
-          >
-            ›
-          </button>
-        </div>
-      </section>
-      {camisaSelecionada && (
-        <ModalCamisa
-          camisa={camisaSelecionada}
-          onClose={() => setCamisaSelecionada(null)}
-        />
-      )}
+      <ProductSection
+        titulo="Brasileirão"
+        icone="⚽"
+        camisas={interleaveTeams(brasileirao.groups).slice(
+          0,
+          HOME_SECTION_LIMIT
+        )}
+        loading={brasileirao.loading}
+        error={brasileirao.error}
+        onRetry={brasileirao.reload}
+        emptyMessage="Nenhuma camisa do Brasileirão disponível no momento. Volte em breve."
+        onCardClick={(camisa) => navigate(`/produto/${camisa.id}`)}
+        onVerTodas={() =>
+          navigate(`/futebol/${BRASILEIRAO_PAIS}/${BRASILEIRAO_LIGA}`)
+        }
+      />
     </div>
   );
 }

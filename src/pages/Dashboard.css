@@ -1,0 +1,12 @@
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+/* Celular: seções mais próximas */
+@media (max-width: 600px) {
+  .dashboard {
+    gap: 32px;
+  }
+}

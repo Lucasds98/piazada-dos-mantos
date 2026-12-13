@@ -1,0 +1,27 @@
+.variant-info {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 16px;
+}
+
+.variant-info-hint {
+  display: flex;
+
+  align-items: flex-end;
+
+  padding-bottom: 12px;
+
+  color: #8d8d8d;
+
+  font-size: 0.85rem;
+}
+
+.variant-info-switch {
+  display: flex;
+
+  align-items: flex-end;
+
+  padding-bottom: 10px;
+}

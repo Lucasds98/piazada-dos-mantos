@@ -1,0 +1,1025 @@
+{
+  "mode": "EXECUTE",
+  "generatedAt": "2026-09-28T23:24:35.785Z",
+  "teamFilter": "athletico-paranaense",
+  "sourceRoot": "public/images/brasil/serie-a",
+  "unmappedDirs": [],
+  "missingSourceDirs": [],
+  "teamErrors": [],
+  "items": [
+    {
+      "legacyTeam": "athletico-paranaense",
+      "teamId": 1,
+      "teamName": "Athletico Paranaense",
+      "legacyFolder": "17-18-01",
+      "sourcePath": "public/images/brasil/serie-a/athletico-paranaense/17-18-01",
+      "targetPath": "public/images/brasil/brasileirao-serie-a/athletico-paranaense/17-18-01",
+      "productFolder": "17-18-01",
+      "status": "PRONTO",
+      "metadata": {
+        "sourceFile": "src/data/brasileirao/athletico-pr.js",
+        "id": 6,
+        "nome": "Athletico Paranaense 17/18 - Uniforme 1 Retrô",
+        "tipo": "masculino",
+        "categoria": "oficial",
+        "edicaoEspecial": true,
+        "aliases": [
+          "athletico paranaense",
+          "atletico paranaense",
+          "atlético paranaense",
+          "athletico pr",
+          "atletico pr",
+          "atlético pr",
+          "cap",
+          "atlético",
+          "atletico",
+          "athletico",
+          "furacão",
+          "athletico 2018",
+          "atletico 2018",
+          "atlético 2018",
+          "athletico retro",
+          "atletico retro",
+          "retro",
+          "retro athletico",
+          "retro atletico",
+          "retro atlético"
+        ]
+      },
+      "metadataCount": 1,
+      "season": {
+        "slug": "2017-2018",
+        "nome": "2017-2018",
+        "anoInicio": 2017,
+        "anoFim": 2018,
+        "existingId": null
+      },
+      "brand": {
+        "id": 4,
+        "nome": "Umbro"
+      },
+      "category": {
+        "slug": "camisas-retro",
+        "nome": "Camisas Retrô",
+        "existingId": 2,
+        "rule": "categoria \"retro\" ou nome contém \"Retrô\""
+      },
+      "proposedSlug": "athletico-paranaense-1718-uniforme-1-retro",
+      "searchKeywords": "athletico paranaense, atletico paranaense, atlético paranaense, athletico pr, atletico pr, atlético pr, cap, atlético, atletico, athletico, furacão, athletico 2018, atletico 2018, atlético 2018, athletico retro, atletico retro, retro, retro athletico, retro atletico, retro atlético",
+      "ativo": true,
+      "imageCount": 5,
+      "images": [
+        {
+          "from": "cap0.jpg",
+          "to": "00.jpg"
+        },
+        {
+          "from": "cap1.jpg",
+          "to": "01.jpg"
+        },
+        {
+          "from": "cap2.jpg",
+          "to": "02.jpg"
+        },
+        {
+          "from": "cap3.jpg",
+          "to": "03.jpg"
+        },
+        {
+          "from": "cap4.jpg",
+          "to": "04.jpg"
+        }
+      ],
+      "unexpectedFiles": [],
+      "conflicts": [],
+      "blocks": [],
+      "warnings": []
+    },
+    {
+      "legacyTeam": "athletico-paranaense",
+      "teamId": 1,
+      "teamName": "Athletico Paranaense",
+      "legacyFolder": "23-24-01",
+      "sourcePath": "public/images/brasil/serie-a/athletico-paranaense/23-24-01",
+      "targetPath": "public/images/brasil/brasileirao-serie-a/athletico-paranaense/23-24-01",
+      "productFolder": "23-24-01",
+      "status": "PRONTO",
+      "metadata": {
+        "sourceFile": "src/data/brasileirao/athletico-pr.js",
+        "id": 11,
+        "nome": "Athletico Paranaense 23/24 - Uniforme 1",
+        "tipo": "masculino",
+        "categoria": "oficial",
+        "edicaoEspecial": false,
+        "aliases": [
+          "athletico paranaense",
+          "atletico paranaense",
+          "atlético paranaense",
+          "athletico pr",
+          "atletico pr",
+          "atlético pr",
+          "cap",
+          "atlético",
+          "atletico",
+          "athletico",
+          "furacão",
+          "athletico 2023",
+          "atletico 2023",
+          "atlético 2023"
+        ]
+      },
+      "metadataCount": 1,
+      "season": {
+        "slug": "2023-2024",
+        "nome": "2023-2024",
+        "anoInicio": 2023,
+        "anoFim": 2024,
+        "existingId": null
+      },
+      "brand": {
+        "id": 4,
+        "nome": "Umbro"
+      },
+      "category": {
+        "slug": "camisas",
+        "nome": "Camisas",
+        "existingId": 1,
+        "rule": "categoria \"oficial\" e tipo \"masculino\""
+      },
+      "proposedSlug": "athletico-paranaense-2324-uniforme-1",
+      "searchKeywords": "athletico paranaense, atletico paranaense, atlético paranaense, athletico pr, atletico pr, atlético pr, cap, atlético, atletico, athletico, furacão, athletico 2023, atletico 2023, atlético 2023",
+      "ativo": true,
+      "imageCount": 5,
+      "images": [
+        {
+          "from": "cap0.jpg",
+          "to": "00.jpg"
+        },
+        {
+          "from": "cap1.jpg",
+          "to": "01.jpg"
+        },
+        {
+          "from": "cap2.jpg",
+          "to": "02.jpg"
+        },
+        {
+          "from": "cap3.jpg",
+          "to": "03.jpg"
+        },
+        {
+          "from": "cap4.jpg",
+          "to": "04.jpg"
+        }
+      ],
+      "unexpectedFiles": [],
+      "conflicts": [],
+      "blocks": [],
+      "warnings": []
+    },
+    {
+      "legacyTeam": "athletico-paranaense",
+      "teamId": 1,
+      "teamName": "Athletico Paranaense",
+      "legacyFolder": "23-24-02",
+      "sourcePath": "public/images/brasil/serie-a/athletico-paranaense/23-24-02",
+      "targetPath": "public/images/brasil/brasileirao-serie-a/athletico-paranaense/23-24-02",
+      "productFolder": "23-24-02",
+      "status": "PRONTO",
+      "metadata": {
+        "sourceFile": "src/data/brasileirao/athletico-pr.js",
+        "id": 13,
+        "nome": "Athletico Paranaense 23/24 - Uniforme 2",
+        "tipo": "masculino",
+        "categoria": "oficial",
+        "edicaoEspecial": false,
+        "aliases": [
+          "athletico paranaense",
+          "atletico paranaense",
+          "atlético paranaense",
+          "athletico pr",
+          "atletico pr",
+          "atlético pr",
+          "cap",
+          "atlético",
+          "atletico",
+          "athletico",
+          "furacão",
+          "athletico 2023",
+          "atletico 2023",
+          "atlético 2023"
+        ]
+      },
+      "metadataCount": 1,
+      "season": {
+        "slug": "2023-2024",
+        "nome": "2023-2024",
+        "anoInicio": 2023,
+        "anoFim": 2024,
+        "existingId": null
+      },
+      "brand": {
+        "id": 4,
+        "nome": "Umbro"
+      },
+      "category": {
+        "slug": "camisas",
+        "nome": "Camisas",
+        "existingId": 1,
+        "rule": "categoria \"oficial\" e tipo \"masculino\""
+      },
+      "proposedSlug": "athletico-paranaense-2324-uniforme-2",
+      "searchKeywords": "athletico paranaense, atletico paranaense, atlético paranaense, athletico pr, atletico pr, atlético pr, cap, atlético, atletico, athletico, furacão, athletico 2023, atletico 2023, atlético 2023",
+      "ativo": true,
+      "imageCount": 5,
+      "images": [
+        {
+          "from": "cap0.jpg",
+          "to": "00.jpg"
+        },
+        {
+          "from": "cap1.jpg",
+          "to": "01.jpg"
+        },
+        {
+          "from": "cap2.jpg",
+          "to": "02.jpg"
+        },
+        {
+          "from": "cap3.jpg",
+          "to": "03.jpg"
+        },
+        {
+          "from": "cap4.jpg",
+          "to": "04.jpg"
+        }
+      ],
+      "unexpectedFiles": [],
+      "conflicts": [],
+      "blocks": [],
+      "warnings": []
+    },
+    {
+      "legacyTeam": "athletico-paranaense",
+      "teamId": 1,
+      "teamName": "Athletico Paranaense",
+      "legacyFolder": "24-25-01",
+      "sourcePath": "public/images/brasil/serie-a/athletico-paranaense/24-25-01",
+      "targetPath": "public/images/brasil/brasileirao-serie-a/athletico-paranaense/24-25-01",
+      "productFolder": "24-25-01",
+      "status": "PRONTO",
+      "metadata": {
+        "sourceFile": "src/data/brasileirao/athletico-pr.js",
+        "id": 3,
+        "nome": "Athletico Paranaense 24/25 - Uniforme 1",
+        "tipo": "masculino",
+        "categoria": "oficial",
+        "edicaoEspecial": false,
+        "aliases": [
+          "athletico paranaense",
+          "atletico paranaense",
+          "atlético paranaense",
+          "athletico pr",
+          "atletico pr",
+          "atlético pr",
+          "cap",
+          "atlético",
+          "atletico",
+          "athletico",
+          "furacão",
+          "athletico 2024",
+          "atletico 2024",
+          "atlético 2024"
+        ]
+      },
+      "metadataCount": 1,
+      "season": {
+        "slug": "2024-2025",
+        "nome": "2024-2025",
+        "anoInicio": 2024,
+        "anoFim": 2025,
+        "existingId": null
+      },
+      "brand": {
+        "id": 4,
+        "nome": "Umbro"
+      },
+      "category": {
+        "slug": "camisas",
+        "nome": "Camisas",
+        "existingId": 1,
+        "rule": "categoria \"oficial\" e tipo \"masculino\""
+      },
+      "proposedSlug": "athletico-paranaense-2425-uniforme-1",
+      "searchKeywords": "athletico paranaense, atletico paranaense, atlético paranaense, athletico pr, atletico pr, atlético pr, cap, atlético, atletico, athletico, furacão, athletico 2024, atletico 2024, atlético 2024",
+      "ativo": true,
+      "imageCount": 5,
+      "images": [
+        {
+          "from": "cap0.jpg",
+          "to": "00.jpg"
+        },
+        {
+          "from": "cap1.jpg",
+          "to": "01.jpg"
+        },
+        {
+          "from": "cap2.jpg",
+          "to": "02.jpg"
+        },
+        {
+          "from": "cap3.jpg",
+          "to": "03.jpg"
+        },
+        {
+          "from": "cap4.jpg",
+          "to": "04.jpg"
+        }
+      ],
+      "unexpectedFiles": [],
+      "conflicts": [],
+      "blocks": [],
+      "warnings": []
+    },
+    {
+      "legacyTeam": "athletico-paranaense",
+      "teamId": 1,
+      "teamName": "Athletico Paranaense",
+      "legacyFolder": "24-25-03",
+      "sourcePath": "public/images/brasil/serie-a/athletico-paranaense/24-25-03",
+      "targetPath": "public/images/brasil/brasileirao-serie-a/athletico-paranaense/24-25-03",
+      "productFolder": "24-25-03",
+      "status": "PRONTO",
+      "metadata": {
+        "sourceFile": "src/data/brasileirao/athletico-pr.js",
+        "id": 4,
+        "nome": "Athletico Paranaense 24/25 - Uniforme 3",
+        "tipo": "masculino",
+        "categoria": "oficial",
+        "edicaoEspecial": false,
+        "aliases": [
+          "athletico paranaense",
+          "atletico paranaense",
+          "atlético paranaense",
+          "athletico pr",
+          "atletico pr",
+          "atlético pr",
+          "cap",
+          "atlético",
+          "atletico",
+          "athletico",
+          "furacão",
+          "athletico 2024",
+          "atletico 2024",
+          "atlético 2024"
+        ]
+      },
+      "metadataCount": 1,
+      "season": {
+        "slug": "2024-2025",
+        "nome": "2024-2025",
+        "anoInicio": 2024,
+        "anoFim": 2025,
+        "existingId": null
+      },
+      "brand": {
+        "id": 4,
+        "nome": "Umbro"
+      },
+      "category": {
+        "slug": "camisas",
+        "nome": "Camisas",
+        "existingId": 1,
+        "rule": "categoria \"oficial\" e tipo \"masculino\""
+      },
+      "proposedSlug": "athletico-paranaense-2425-uniforme-3",
+      "searchKeywords": "athletico paranaense, atletico paranaense, atlético paranaense, athletico pr, atletico pr, atlético pr, cap, atlético, atletico, athletico, furacão, athletico 2024, atletico 2024, atlético 2024",
+      "ativo": true,
+      "imageCount": 5,
+      "images": [
+        {
+          "from": "cap0.jpg",
+          "to": "00.jpg"
+        },
+        {
+          "from": "cap1.jpg",
+          "to": "01.jpg"
+        },
+        {
+          "from": "cap2.jpg",
+          "to": "02.jpg"
+        },
+        {
+          "from": "cap3.jpg",
+          "to": "03.jpg"
+        },
+        {
+          "from": "cap4.jpg",
+          "to": "04.jpg"
+        }
+      ],
+      "unexpectedFiles": [],
+      "conflicts": [],
+      "blocks": [],
+      "warnings": []
+    },
+    {
+      "legacyTeam": "athletico-paranaense",
+      "teamId": 1,
+      "teamName": "Athletico Paranaense",
+      "legacyFolder": "24-25-04",
+      "sourcePath": "public/images/brasil/serie-a/athletico-paranaense/24-25-04",
+      "targetPath": "public/images/brasil/brasileirao-serie-a/athletico-paranaense/24-25-04",
+      "productFolder": "24-25-04",
+      "status": "PRONTO",
+      "metadata": {
+        "sourceFile": "src/data/brasileirao/athletico-pr.js",
+        "id": 5,
+        "nome": "Athletico Paranaense 24/25 - Uniforme de Treino (Laranja)",
+        "tipo": "masculino",
+        "categoria": "oficial",
+        "edicaoEspecial": false,
+        "aliases": [
+          "athletico paranaense",
+          "atletico paranaense",
+          "atlético paranaense",
+          "athletico pr",
+          "atletico pr",
+          "atlético pr",
+          "cap",
+          "atlético",
+          "atletico",
+          "athletico",
+          "furacão",
+          "athletico 2024",
+          "atletico 2024",
+          "atlético 2024"
+        ]
+      },
+      "metadataCount": 1,
+      "season": {
+        "slug": "2024-2025",
+        "nome": "2024-2025",
+        "anoInicio": 2024,
+        "anoFim": 2025,
+        "existingId": null
+      },
+      "brand": {
+        "id": 4,
+        "nome": "Umbro"
+      },
+      "category": {
+        "slug": "treino",
+        "nome": "Treino",
+        "existingId": 10,
+        "rule": "nome contém \"Treino\""
+      },
+      "proposedSlug": "athletico-paranaense-2425-uniforme-de-treino-laranja",
+      "searchKeywords": "athletico paranaense, atletico paranaense, atlético paranaense, athletico pr, atletico pr, atlético pr, cap, atlético, atletico, athletico, furacão, athletico 2024, atletico 2024, atlético 2024",
+      "ativo": true,
+      "imageCount": 5,
+      "images": [
+        {
+          "from": "cap0.jpg",
+          "to": "00.jpg"
+        },
+        {
+          "from": "cap1.jpg",
+          "to": "01.jpg"
+        },
+        {
+          "from": "cap2.jpg",
+          "to": "02.jpg"
+        },
+        {
+          "from": "cap3.jpg",
+          "to": "03.jpg"
+        },
+        {
+          "from": "cap4.jpg",
+          "to": "04.jpg"
+        }
+      ],
+      "unexpectedFiles": [],
+      "conflicts": [],
+      "blocks": [],
+      "warnings": []
+    },
+    {
+      "legacyTeam": "athletico-paranaense",
+      "teamId": 1,
+      "teamName": "Athletico Paranaense",
+      "legacyFolder": "24-25-05",
+      "sourcePath": "public/images/brasil/serie-a/athletico-paranaense/24-25-05",
+      "targetPath": "public/images/brasil/brasileirao-serie-a/athletico-paranaense/24-25-05",
+      "productFolder": "24-25-05",
+      "status": "PRONTO",
+      "metadata": {
+        "sourceFile": "src/data/brasileirao/athletico-pr.js",
+        "id": 8,
+        "nome": "Athletico Paranaense 24/25 - Pré Jogo",
+        "tipo": "masculino",
+        "categoria": "oficial",
+        "edicaoEspecial": false,
+        "aliases": [
+          "athletico paranaense",
+          "atletico paranaense",
+          "atlético paranaense",
+          "athletico pr",
+          "atletico pr",
+          "atlético pr",
+          "cap",
+          "atlético",
+          "atletico",
+          "athletico",
+          "furacão",
+          "athletico 2024",
+          "atletico 2024",
+          "atlético 2024"
+        ]
+      },
+      "metadataCount": 1,
+      "season": {
+        "slug": "2024-2025",
+        "nome": "2024-2025",
+        "anoInicio": 2024,
+        "anoFim": 2025,
+        "existingId": null
+      },
+      "brand": {
+        "id": 4,
+        "nome": "Umbro"
+      },
+      "category": {
+        "slug": "pre-jogo",
+        "nome": "Pré-Jogo",
+        "existingId": null,
+        "rule": "nome contém \"Pré Jogo\""
+      },
+      "proposedSlug": "athletico-paranaense-2425-pre-jogo",
+      "searchKeywords": "athletico paranaense, atletico paranaense, atlético paranaense, athletico pr, atletico pr, atlético pr, cap, atlético, atletico, athletico, furacão, athletico 2024, atletico 2024, atlético 2024",
+      "ativo": true,
+      "imageCount": 5,
+      "images": [
+        {
+          "from": "cap0.jpg",
+          "to": "00.jpg"
+        },
+        {
+          "from": "cap1.jpg",
+          "to": "01.jpg"
+        },
+        {
+          "from": "cap2.jpg",
+          "to": "02.jpg"
+        },
+        {
+          "from": "cap3.jpg",
+          "to": "03.jpg"
+        },
+        {
+          "from": "cap4.jpg",
+          "to": "04.jpg"
+        }
+      ],
+      "unexpectedFiles": [],
+      "conflicts": [],
+      "blocks": [],
+      "warnings": []
+    },
+    {
+      "legacyTeam": "athletico-paranaense",
+      "teamId": 1,
+      "teamName": "Athletico Paranaense",
+      "legacyFolder": "25-26-01",
+      "sourcePath": "public/images/brasil/serie-a/athletico-paranaense/25-26-01",
+      "targetPath": "public/images/brasil/brasileirao-serie-a/athletico-paranaense/25-26-01",
+      "productFolder": "25-26-01",
+      "status": "PRONTO",
+      "metadata": {
+        "sourceFile": "src/data/brasileirao/athletico-pr.js",
+        "id": 1,
+        "nome": "Athletico Paranaense 25/26 - Uniforme 1",
+        "tipo": "masculino",
+        "categoria": "oficial",
+        "edicaoEspecial": false,
+        "aliases": [
+          "athletico paranaense",
+          "atletico paranaense",
+          "atlético paranaense",
+          "athletico pr",
+          "atletico pr",
+          "atlético pr",
+          "cap",
+          "atlético",
+          "atletico",
+          "athletico",
+          "furacão",
+          "athletico 2025",
+          "atletico 2025",
+          "atlético 2025"
+        ]
+      },
+      "metadataCount": 1,
+      "season": {
+        "slug": "2025-2026",
+        "nome": "2025-2026",
+        "anoInicio": 2025,
+        "anoFim": 2026,
+        "existingId": null
+      },
+      "brand": {
+        "id": 4,
+        "nome": "Umbro"
+      },
+      "category": {
+        "slug": "camisas",
+        "nome": "Camisas",
+        "existingId": 1,
+        "rule": "categoria \"oficial\" e tipo \"masculino\""
+      },
+      "proposedSlug": "athletico-paranaense-2526-uniforme-1",
+      "searchKeywords": "athletico paranaense, atletico paranaense, atlético paranaense, athletico pr, atletico pr, atlético pr, cap, atlético, atletico, athletico, furacão, athletico 2025, atletico 2025, atlético 2025",
+      "ativo": true,
+      "imageCount": 5,
+      "images": [
+        {
+          "from": "cap0.jpg",
+          "to": "00.jpg"
+        },
+        {
+          "from": "cap1.jpg",
+          "to": "01.jpg"
+        },
+        {
+          "from": "cap2.jpg",
+          "to": "02.jpg"
+        },
+        {
+          "from": "cap3.jpg",
+          "to": "03.jpg"
+        },
+        {
+          "from": "cap4.jpg",
+          "to": "04.jpg"
+        }
+      ],
+      "unexpectedFiles": [],
+      "conflicts": [],
+      "blocks": [],
+      "warnings": []
+    },
+    {
+      "legacyTeam": "athletico-paranaense",
+      "teamId": 1,
+      "teamName": "Athletico Paranaense",
+      "legacyFolder": "25-26-03",
+      "sourcePath": "public/images/brasil/serie-a/athletico-paranaense/25-26-03",
+      "targetPath": "public/images/brasil/brasileirao-serie-a/athletico-paranaense/25-26-03",
+      "productFolder": "25-26-03",
+      "status": "PRONTO",
+      "metadata": {
+        "sourceFile": "src/data/brasileirao/athletico-pr.js",
+        "id": 2,
+        "nome": "Athletico Paranaense 25/26 - Uniforme 3",
+        "tipo": "masculino",
+        "categoria": "oficial",
+        "edicaoEspecial": false,
+        "aliases": [
+          "athletico paranaense",
+          "atletico paranaense",
+          "atlético paranaense",
+          "athletico pr",
+          "atletico pr",
+          "atlético pr",
+          "cap",
+          "atlético",
+          "atletico",
+          "athletico",
+          "furacão",
+          "athletico 2025",
+          "atletico 2025",
+          "atlético 2025"
+        ]
+      },
+      "metadataCount": 1,
+      "season": {
+        "slug": "2025-2026",
+        "nome": "2025-2026",
+        "anoInicio": 2025,
+        "anoFim": 2026,
+        "existingId": null
+      },
+      "brand": {
+        "id": 4,
+        "nome": "Umbro"
+      },
+      "category": {
+        "slug": "camisas",
+        "nome": "Camisas",
+        "existingId": 1,
+        "rule": "categoria \"oficial\" e tipo \"masculino\""
+      },
+      "proposedSlug": "athletico-paranaense-2526-uniforme-3",
+      "searchKeywords": "athletico paranaense, atletico paranaense, atlético paranaense, athletico pr, atletico pr, atlético pr, cap, atlético, atletico, athletico, furacão, athletico 2025, atletico 2025, atlético 2025",
+      "ativo": true,
+      "imageCount": 2,
+      "images": [
+        {
+          "from": "cap0.jpg",
+          "to": "00.jpg"
+        },
+        {
+          "from": "cap1.jpg",
+          "to": "01.jpg"
+        }
+      ],
+      "unexpectedFiles": [],
+      "conflicts": [],
+      "blocks": [],
+      "warnings": []
+    }
+  ],
+  "ignored": [
+    {
+      "legacyTeam": "athletico-paranaense",
+      "legacyFolder": "22-23-es-f",
+      "sourcePath": "public/images/brasil/serie-a/athletico-paranaense/22-23-es-f",
+      "reason": "nome fora do padrão base AA-BB-NN"
+    },
+    {
+      "legacyTeam": "athletico-paranaense",
+      "legacyFolder": "23-24-01-mc",
+      "sourcePath": "public/images/brasil/serie-a/athletico-paranaense/23-24-01-mc",
+      "reason": "sufixo especial \"-mc\""
+    },
+    {
+      "legacyTeam": "athletico-paranaense",
+      "legacyFolder": "23-24-02-mc",
+      "sourcePath": "public/images/brasil/serie-a/athletico-paranaense/23-24-02-mc",
+      "reason": "sufixo especial \"-mc\""
+    },
+    {
+      "legacyTeam": "athletico-paranaense",
+      "legacyFolder": "23-24-03-mc",
+      "sourcePath": "public/images/brasil/serie-a/athletico-paranaense/23-24-03-mc",
+      "reason": "sufixo especial \"-mc\""
+    },
+    {
+      "legacyTeam": "athletico-paranaense",
+      "legacyFolder": "24-25-01-f",
+      "sourcePath": "public/images/brasil/serie-a/athletico-paranaense/24-25-01-f",
+      "reason": "sufixo especial \"-f\""
+    },
+    {
+      "legacyTeam": "athletico-paranaense",
+      "legacyFolder": "24-25-03-f",
+      "sourcePath": "public/images/brasil/serie-a/athletico-paranaense/24-25-03-f",
+      "reason": "sufixo especial \"-f\""
+    },
+    {
+      "legacyTeam": "athletico-paranaense",
+      "legacyFolder": "24-25-04-cinza",
+      "sourcePath": "public/images/brasil/serie-a/athletico-paranaense/24-25-04-cinza",
+      "reason": "sufixo especial \"-cinza\""
+    }
+  ],
+  "seasons": [
+    {
+      "slug": "2017-2018",
+      "nome": "2017-2018",
+      "anoInicio": 2017,
+      "anoFim": 2018,
+      "existingId": null
+    },
+    {
+      "slug": "2023-2024",
+      "nome": "2023-2024",
+      "anoInicio": 2023,
+      "anoFim": 2024,
+      "existingId": null
+    },
+    {
+      "slug": "2024-2025",
+      "nome": "2024-2025",
+      "anoInicio": 2024,
+      "anoFim": 2025,
+      "existingId": null
+    },
+    {
+      "slug": "2025-2026",
+      "nome": "2025-2026",
+      "anoInicio": 2025,
+      "anoFim": 2026,
+      "existingId": null
+    }
+  ],
+  "categories": [
+    {
+      "slug": "camisas-retro",
+      "nome": "Camisas Retrô",
+      "existingId": 2,
+      "rule": "categoria \"retro\" ou nome contém \"Retrô\""
+    },
+    {
+      "slug": "camisas",
+      "nome": "Camisas",
+      "existingId": 1,
+      "rule": "categoria \"oficial\" e tipo \"masculino\""
+    },
+    {
+      "slug": "treino",
+      "nome": "Treino",
+      "existingId": 10,
+      "rule": "nome contém \"Treino\""
+    },
+    {
+      "slug": "pre-jogo",
+      "nome": "Pré-Jogo",
+      "existingId": null,
+      "rule": "nome contém \"Pré Jogo\""
+    }
+  ],
+  "summary": {
+    "folders": 16,
+    "toImport": 9,
+    "ignored": 7,
+    "conflicts": 0,
+    "blocked": 0,
+    "imagesToCopy": 42,
+    "seasonsToCreate": 4,
+    "categoriesToCreate": 1
+  },
+  "pendingDecisions": [
+    "Produtos criados com ativo=true e sem variantes: ficam sem disponibilidade de compra até o cadastro manual das variantes.",
+    "Campos sem fonte ficam vazios: descricao, descricaoCurta, sku, competitionId, supplierId, metaTitle, metaDescription."
+  ],
+  "execution": {
+    "startedAt": "2026-09-28T23:24:35.869Z",
+    "finishedAt": "2026-09-28T23:24:36.056Z",
+    "aborted": null,
+    "seasons": [
+      {
+        "id": 1,
+        "nome": "2017-2018",
+        "action": "criada"
+      },
+      {
+        "id": 2,
+        "nome": "2023-2024",
+        "action": "criada"
+      },
+      {
+        "id": 3,
+        "nome": "2024-2025",
+        "action": "criada"
+      },
+      {
+        "id": 4,
+        "nome": "2025-2026",
+        "action": "criada"
+      }
+    ],
+    "categories": [
+      {
+        "id": 2,
+        "nome": "Camisas Retrô",
+        "action": "reutilizada"
+      },
+      {
+        "id": 1,
+        "nome": "Camisas",
+        "action": "reutilizada"
+      },
+      {
+        "id": 10,
+        "nome": "Treino",
+        "action": "reutilizada"
+      },
+      {
+        "id": 13,
+        "nome": "Pré-Jogo",
+        "action": "criada"
+      }
+    ],
+    "created": [
+      {
+        "folder": "17-18-01",
+        "productId": 5,
+        "slug": "athletico-paranaense-1718-uniforme-1-retro",
+        "finalPath": "public/images/brasil/brasileirao-serie-a/athletico-paranaense/17-18-01",
+        "images": [
+          "00.jpg",
+          "01.jpg",
+          "02.jpg",
+          "03.jpg",
+          "04.jpg"
+        ]
+      },
+      {
+        "folder": "23-24-01",
+        "productId": 6,
+        "slug": "athletico-paranaense-2324-uniforme-1",
+        "finalPath": "public/images/brasil/brasileirao-serie-a/athletico-paranaense/23-24-01",
+        "images": [
+          "00.jpg",
+          "01.jpg",
+          "02.jpg",
+          "03.jpg",
+          "04.jpg"
+        ]
+      },
+      {
+        "folder": "23-24-02",
+        "productId": 7,
+        "slug": "athletico-paranaense-2324-uniforme-2",
+        "finalPath": "public/images/brasil/brasileirao-serie-a/athletico-paranaense/23-24-02",
+        "images": [
+          "00.jpg",
+          "01.jpg",
+          "02.jpg",
+          "03.jpg",
+          "04.jpg"
+        ]
+      },
+      {
+        "folder": "24-25-01",
+        "productId": 8,
+        "slug": "athletico-paranaense-2425-uniforme-1",
+        "finalPath": "public/images/brasil/brasileirao-serie-a/athletico-paranaense/24-25-01",
+        "images": [
+          "00.jpg",
+          "01.jpg",
+          "02.jpg",
+          "03.jpg",
+          "04.jpg"
+        ]
+      },
+      {
+        "folder": "24-25-03",
+        "productId": 9,
+        "slug": "athletico-paranaense-2425-uniforme-3",
+        "finalPath": "public/images/brasil/brasileirao-serie-a/athletico-paranaense/24-25-03",
+        "images": [
+          "00.jpg",
+          "01.jpg",
+          "02.jpg",
+          "03.jpg",
+          "04.jpg"
+        ]
+      },
+      {
+        "folder": "24-25-04",
+        "productId": 10,
+        "slug": "athletico-paranaense-2425-uniforme-de-treino-laranja",
+        "finalPath": "public/images/brasil/brasileirao-serie-a/athletico-paranaense/24-25-04",
+        "images": [
+          "00.jpg",
+          "01.jpg",
+          "02.jpg",
+          "03.jpg",
+          "04.jpg"
+        ]
+      },
+      {
+        "folder": "24-25-05",
+        "productId": 11,
+        "slug": "athletico-paranaense-2425-pre-jogo",
+        "finalPath": "public/images/brasil/brasileirao-serie-a/athletico-paranaense/24-25-05",
+        "images": [
+          "00.jpg",
+          "01.jpg",
+          "02.jpg",
+          "03.jpg",
+          "04.jpg"
+        ]
+      },
+      {
+        "folder": "25-26-01",
+        "productId": 12,
+        "slug": "athletico-paranaense-2526-uniforme-1",
+        "finalPath": "public/images/brasil/brasileirao-serie-a/athletico-paranaense/25-26-01",
+        "images": [
+          "00.jpg",
+          "01.jpg",
+          "02.jpg",
+          "03.jpg",
+          "04.jpg"
+        ]
+      },
+      {
+        "folder": "25-26-03",
+        "productId": 13,
+        "slug": "athletico-paranaense-2526-uniforme-3",
+        "finalPath": "public/images/brasil/brasileirao-serie-a/athletico-paranaense/25-26-03",
+        "images": [
+          "00.jpg",
+          "01.jpg"
+        ]
+      }
+    ],
+    "skipped": [],
+    "errors": [],
+    "imagesCopied": 42
+  }
+}

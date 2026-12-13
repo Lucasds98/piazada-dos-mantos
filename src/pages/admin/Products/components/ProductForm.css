@@ -1,0 +1,50 @@
+.product-form-page {
+  padding: 32px 0 60px;
+}
+
+.product-form-header {
+  display: flex;
+
+  /* Pouco espaço (tablet/celular): as ações descem para baixo do título */
+  flex-wrap: wrap;
+  gap: 16px;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  margin-bottom: 32px;
+}
+
+.product-form-header h1 {
+  margin: 0;
+
+  color: white;
+
+  font-size: 2rem;
+}
+
+.product-form-header p {
+  margin-top: 6px;
+
+  color: #8f8f8f;
+}
+
+.product-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 12px;
+}
+
+.product-form-body {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 24px;
+}
+
+.product-form-variants {
+  margin-top: 24px;
+}

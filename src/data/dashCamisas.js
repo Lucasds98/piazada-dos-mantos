@@ -15,6 +15,15 @@ const dashCamisas = [
       "/images/dashboard/Milan-26-27-04/uni3.jpg",
       "/images/dashboard/Milan-26-27-04/uni4.jpg",
     ],
+    preco: 299.9,
+    prontaEntrega: true,
+    tamanhos: ["P", "M", "G", "GG"],
+    estoque: {
+      P: 8,
+      M: 12,
+      G: 6,
+      GG: 2,
+    },
   },
   {
     id: "dash-1",

@@ -1,0 +1,5 @@
+.favoritos .favoritos-total {
+  margin: -12px 0 24px;
+
+  color: var(--text-secondary, #b6b6b6);
+}

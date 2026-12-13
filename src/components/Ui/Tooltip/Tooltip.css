@@ -1,0 +1,79 @@
+.mantos-tooltip-wrapper {
+  position: relative;
+
+  display: inline-flex;
+}
+
+.mantos-tooltip {
+  position: absolute;
+
+  background: #111;
+
+  color: #fff;
+
+  font-size: 0.8rem;
+
+  padding: 8px 12px;
+
+  border-radius: 8px;
+
+  white-space: nowrap;
+
+  opacity: 0;
+
+  visibility: hidden;
+
+  transition: 0.2s;
+
+  z-index: 999;
+
+  pointer-events: none;
+}
+
+/* Mostrar */
+
+.mantos-tooltip-wrapper:hover .mantos-tooltip {
+  opacity: 1;
+
+  visibility: visible;
+}
+
+/* Top */
+
+.mantos-tooltip--top {
+  bottom: calc(100% + 10px);
+
+  left: 50%;
+
+  transform: translateX(-50%);
+}
+
+/* Bottom */
+
+.mantos-tooltip--bottom {
+  top: calc(100% + 10px);
+
+  left: 50%;
+
+  transform: translateX(-50%);
+}
+
+/* Left */
+
+.mantos-tooltip--left {
+  right: calc(100% + 10px);
+
+  top: 50%;
+
+  transform: translateY(-50%);
+}
+
+/* Right */
+
+.mantos-tooltip--right {
+  left: calc(100% + 10px);
+
+  top: 50%;
+
+  transform: translateY(-50%);
+}

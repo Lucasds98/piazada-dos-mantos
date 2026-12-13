@@ -1,0 +1,78 @@
+.mantos-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  background: transparent;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+
+  color: #fff;
+}
+
+.mantos-icon-button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mantos-icon-button:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.mantos-icon-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Rounded */
+
+.mantos-icon-button--rounded {
+  border-radius: 999px;
+}
+
+/* Variants */
+
+.mantos-icon-button--default {
+  background: transparent;
+}
+
+.mantos-icon-button--filled {
+  background: #1d1d1d;
+}
+
+.mantos-icon-button--outlined {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Colors */
+
+.mantos-icon-button--primary {
+  color: #e31b23;
+}
+
+.mantos-icon-button--white {
+  color: #fff;
+}
+
+.mantos-icon-button--default {
+  color: #d8d8d8;
+}
+
+/* Sizes */
+
+.mantos-icon-button--sm {
+  width: 36px;
+  height: 36px;
+}
+
+.mantos-icon-button--md {
+  width: 44px;
+  height: 44px;
+}
+
+.mantos-icon-button--lg {
+  width: 52px;
+  height: 52px;
+}

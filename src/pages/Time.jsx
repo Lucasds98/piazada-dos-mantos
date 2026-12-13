@@ -1,113 +1,185 @@
-import { useState, useEffect } from "react";
-import { useParams, useLocation } from "react-router-dom";
-import camisas from "../data/camisas";
-import CardCamisa from "../components/CardCamisa/CardCamisa";
-import ModalCamisa from "../components/ModalCamisa/ModalCamisa";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+
+import { Button, EmptyState, Skeleton } from "../components/Ui";
+import ProductCard from "../components/ProductCard/ProductCard";
+
+import { getTeams } from "../api/teams";
+import { getProducts } from "../api/products";
+
+import toProductCard, { isPublicProduct } from "../utils/productCard";
+
+// Ordem e títulos de exibição das categorias conhecidas
+const CATEGORY_SECTIONS = [
+  { slug: "camisas", title: "Camisas Oficiais" },
+  { slug: "camisas-retro", title: "Camisas Retrô" },
+  { slug: "camisas-femininas", title: "Camisas Femininas" },
+  { slug: "treino", title: "Camisas de Treino" },
+  { slug: "pre-jogo", title: "Pré-Jogo" },
+];
+
+// Agrupa os produtos por Product.category: categorias conhecidas na ordem
+// fixa e, depois, as demais em ordem alfabética. Seções vazias não existem.
+function groupByCategory(products) {
+  const groups = new Map();
+
+  products.forEach((product) => {
+    const slug = product.category?.slug ?? "";
+
+    if (!groups.has(slug)) {
+      const known = CATEGORY_SECTIONS.find((section) => section.slug === slug);
+
+      groups.set(slug, {
+        slug,
+        title: known?.title ?? product.category?.nome ?? "Outros",
+        products: [],
+      });
+    }
+
+    groups.get(slug).products.push(product);
+  });
+
+  const order = (slug) => {
+    const index = CATEGORY_SECTIONS.findIndex(
+      (section) => section.slug === slug
+    );
+
+    return index === -1 ? CATEGORY_SECTIONS.length : index;
+  };
+
+  return [...groups.values()].sort(
+    (a, b) =>
+      order(a.slug) - order(b.slug) || a.title.localeCompare(b.title, "pt-BR")
+  );
+}
 
 export default function Time() {
   const { pais, liga, time } = useParams();
-  const location = useLocation();
-  const [camisaSelecionada, setCamisaSelecionada] = useState(null);
+
+  const navigate = useNavigate();
+
+  const [team, setTeam] = useState(null);
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    setCamisaSelecionada(null);
-  }, [location.pathname]);
+    let cancelled = false;
 
-  const camisasDoTime = camisas.filter(
-    (c) => c.pais === pais && c.liga === liga && c.time === time
-  );
+    async function loadTeamProducts() {
+      try {
+        setLoading(true);
+        setError(null);
+        setTeam(null);
+        setProducts([]);
 
-  const masculinas = camisasDoTime.filter(
-    (c) =>
-      c.tipo === "masculino" && !c.edicaoEspecial && c.categoria === "oficial"
-  );
+        const teams = await getTeams();
 
-  const jaquetas = camisasDoTime.filter(
-    (c) => c.categoria === "jaqueta" && !c.edicaoEspecial
-  );
+        const found = teams.find(
+          (item) =>
+            item.slug === time &&
+            item.league?.slug === liga &&
+            item.country?.slug === pais &&
+            item.ativo !== false &&
+            !item.deletedAt
+        );
 
-  const blusas = camisasDoTime.filter(
-    (c) => c.categoria === "blusa" && !c.edicaoEspecial
-  );
+        if (!found) return;
 
-  const regatas = camisasDoTime.filter(
-    (c) => c.categoria === "regata" && !c.edicaoEspecial
-  );
+        const data = await getProducts({ teamId: found.id });
 
-  const edicaoEspecial = camisasDoTime.filter((c) => c.edicaoEspecial);
+        if (cancelled) return;
 
-  const femininas = camisasDoTime.filter(
-    (c) => c.tipo === "feminino" && !c.edicaoEspecial
-  );
+        setTeam(found);
+        setProducts(data.filter(isPublicProduct).map(toProductCard));
+      } catch (err) {
+        console.error(err);
 
-  const renderGrid = (lista) => (
-    <div className="grid">
-      {lista.map((camisa) => (
-        <CardCamisa
-          key={`${camisa.time}-${camisa.id}`}
-          camisa={camisa}
-          onClick={setCamisaSelecionada}
+        if (!cancelled) setError(err);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    loadTeamProducts();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [pais, liga, time, reloadKey]);
+
+  if (loading) {
+    return (
+      <div className="container">
+        <Skeleton width={280} height={32} style={{ marginBottom: 30 }} />
+
+        <div className="grid">
+          {[1, 2, 3, 4].map((item) => (
+            <Skeleton key={item} variant="rect" height={320} radius={12} />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="container">
+        <EmptyState
+          title="Não foi possível carregar as camisas."
+          description="Verifique sua conexão e tente novamente."
+          action={
+            <Button onClick={() => setReloadKey((key) => key + 1)}>
+              Tentar novamente
+            </Button>
+          }
         />
-      ))}
-    </div>
-  );
+      </div>
+    );
+  }
+
+  if (!team) {
+    return (
+      <div className="container">
+        <EmptyState
+          title="Time não encontrado."
+          description="O time que você procura não existe ou não está disponível."
+          action={
+            <Button onClick={() => navigate("/")}>Ir para o início</Button>
+          }
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="container">
-      <h1 className="page-title">{time.replaceAll("-", " ")}</h1>
+      <h1 className="page-title">{team.nome}</h1>
 
-      {masculinas.length > 0 && (
-        <>
-          <h2 className="section-title">Camisas Masculinas</h2>
-          {renderGrid(masculinas)}
-        </>
-      )}
+      {products.length ? (
+        groupByCategory(products).map((section) => (
+          <section key={section.slug || "sem-categoria"}>
+            <h2 className="section-title">{section.title}</h2>
 
-      {edicaoEspecial.length > 0 && (
-        <>
-          <h2 className="section-title">Edição Especial</h2>
-          {renderGrid(edicaoEspecial)}
-        </>
-      )}
-
-      {jaquetas.length > 0 && (
-        <>
-          <h2 className="section-title">
-            {jaquetas.length === 1 ? "Jaqueta" : "Jaquetas"}
-          </h2>
-          {renderGrid(jaquetas)}
-        </>
-      )}
-
-      {blusas.length > 0 && (
-        <>
-          <h2 className="section-title">
-            {blusas.length === 1 ? "Blusa" : "Blusas"}
-          </h2>
-          {renderGrid(blusas)}
-        </>
-      )}
-      {regatas.length > 0 && (
-        <>
-          <h2 className="section-title">
-            {" "}
-            {regatas.length === 1 ? "Regata" : "Regatas"}
-          </h2>
-          {renderGrid(regatas)}
-        </>
-      )}
-
-      {femininas.length > 0 && (
-        <>
-          <h2 className="section-title">Camisas Femininas</h2>
-          {renderGrid(femininas)}
-        </>
-      )}
-
-      {camisaSelecionada && (
-        <ModalCamisa
-          camisa={camisaSelecionada}
-          onClose={() => setCamisaSelecionada(null)}
+            <div className="grid">
+              {section.products.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  camisa={product}
+                  onClick={() => navigate(`/produto/${product.id}`)}
+                />
+              ))}
+            </div>
+          </section>
+        ))
+      ) : (
+        <EmptyState
+          title="Nenhuma camisa disponível."
+          description={`No momento não há camisas disponíveis para ${team.nome}. Confira os outros times no menu ou volte em breve.`}
+          action={
+            <Button onClick={() => navigate("/")}>Ir para o início</Button>
+          }
         />
       )}
     </div>

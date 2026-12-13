@@ -1,0 +1,838 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id                   Int             @id @default(autoincrement())
+  nome                 String
+  email                String          @unique
+  senha                String?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+  ativo                Boolean         @default(true)
+  cpf                  String?
+  perfil               PerfilUsuario   @default(CUSTOMER)
+  provider             ProviderUsuario @default(LOCAL)
+  telefone             String?
+  ultimoLogin          DateTime?
+  resetPasswordExpires DateTime?
+  resetPasswordToken   String?
+  enderecos            Address[]
+  auditLogs            AuditLog[]
+  carrinhos            Cart[]
+  favoritos            Favorite[]
+  notifications        Notification[]
+  pedidos              Order[]
+
+  @@map("usuarios")
+}
+
+model Sport {
+  id        Int      @id @default(autoincrement())
+  nome      String   @unique
+  slug      String   @unique
+  ativo     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ligas     League[]
+
+  @@map("sports")
+}
+
+model Country {
+  id        Int       @id @default(autoincrement())
+  nome      String
+  codigo    String    @unique
+  slug      String    @unique
+  bandeira  String?
+  ativo     Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  ligas     League[]
+  times     Team[]
+
+  @@map("countries")
+}
+
+model League {
+  id           Int           @id @default(autoincrement())
+  nome         String
+  slug         String        @unique
+  logo         String?
+  ativo        Boolean       @default(true)
+  sportId      Int
+  countryId    Int
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  deletedAt    DateTime?
+  competitions Competition[]
+  country      Country       @relation(fields: [countryId], references: [id])
+  sport        Sport         @relation(fields: [sportId], references: [id])
+  times        Team[]
+
+  @@map("leagues")
+}
+
+model Team {
+  id        Int       @id @default(autoincrement())
+  nome      String
+  slug      String    @unique
+  logo      String?
+  leagueId  Int
+  countryId Int
+  ativo     Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  produtos  Product[]
+  country   Country   @relation(fields: [countryId], references: [id])
+  league    League    @relation(fields: [leagueId], references: [id])
+
+  @@map("teams")
+}
+
+model Brand {
+  id        Int       @id @default(autoincrement())
+  nome      String
+  slug      String    @unique
+  logo      String?
+  ativo     Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  produtos  Product[]
+
+  @@map("brands")
+}
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  nome      String
+  slug      String    @unique
+  descricao String?
+  imagem    String?
+  ativo     Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  produtos  Product[]
+
+  @@map("categories")
+}
+
+model Season {
+  id        Int       @id @default(autoincrement())
+  nome      String
+  anoInicio Int
+  anoFim    Int
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  slug      String    @unique
+
+  ativo    Boolean   @default(true)
+  produtos Product[]
+
+  @@map("seasons")
+}
+
+model Competition {
+  id        Int       @id @default(autoincrement())
+  nome      String
+  slug      String    @unique
+  logo      String?
+  leagueId  Int
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  league    League    @relation(fields: [leagueId], references: [id])
+  produtos  Product[]
+  ativo     Boolean   @default(true)
+
+  @@map("competitions")
+}
+
+model Product {
+  id Int @id @default(autoincrement())
+
+  nome String
+  slug String @unique
+
+  descricao      String?
+  descricaoCurta String?
+
+  sku        String?
+  folder     String
+  imageCount Int     @default(0)
+
+  ativo      Boolean @default(true)
+  destaque   Boolean @default(false)
+  lancamento Boolean @default(false)
+
+  metaTitle       String?
+  metaDescription String?
+  searchKeywords  String?
+
+  brandId    Int
+  categoryId Int
+  teamId     Int
+
+  seasonId      Int?
+  competitionId Int?
+  supplierId    Int?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  brand    Brand    @relation(fields: [brandId], references: [id])
+  category Category @relation(fields: [categoryId], references: [id])
+  team     Team     @relation(fields: [teamId], references: [id])
+
+  season      Season?      @relation(fields: [seasonId], references: [id])
+  competition Competition? @relation(fields: [competitionId], references: [id])
+  supplier    Supplier?    @relation(fields: [supplierId], references: [id])
+
+  variants ProductVariant[]
+  images   ProductImage[]
+
+  favorites  Favorite[]
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+  tags       ProductTag[]
+
+  @@unique([teamId, folder])
+  @@map("products")
+}
+
+model ProductTag {
+  id Int @id @default(autoincrement())
+
+  nome String
+
+  slug String @unique
+
+  produtos Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("product_tags")
+}
+
+enum ProductVariantModel {
+  TORCEDOR
+  JOGADOR
+  TORCEDOR_JOGADOR
+  RETRO
+}
+
+enum ProductAvailability {
+  PRONTA_ENTREGA
+  SOB_ENCOMENDA
+}
+
+model ProductVariant {
+  id        Int @id @default(autoincrement())
+  productId Int
+
+  nome String
+  sku  String? @unique
+
+  modelo ProductVariantModel
+
+  descricao String?
+  preco     Decimal? @db.Decimal(10, 2)
+
+  manga SleeveType @default(SHORT)
+
+  disponibilidade ProductAvailability @default(PRONTA_ENTREGA)
+  prazoDias       Int?
+
+  ativo Boolean @default(true)
+  ordem Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  sizes      ProductVariantSize[]
+  images     VariantImage[]
+  photos     ProductVariantPhoto[]
+  patches    ProductPatch[]
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@index([productId])
+  @@index([modelo])
+  @@index([ativo])
+  @@map("product_variants")
+}
+
+model VariantImage {
+  id Int @id @default(autoincrement())
+
+  variantId Int
+
+  url String
+
+  ordem Int @default(0)
+
+  principal Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@map("variant_images")
+}
+
+model ProductImage {
+  id Int @id @default(autoincrement())
+
+  productId Int
+
+  fileName String
+
+  ordem Int
+
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("product_images")
+}
+
+model ProductVariantPhoto {
+  id        Int            @id @default(autoincrement())
+  variantId Int
+  url       String
+  principal Boolean        @default(false)
+  ordem     Int            @default(0)
+  alt       String?
+  createdAt DateTime       @default(now())
+  variant   ProductVariant @relation(fields: [variantId], references: [id])
+
+  @@index([variantId])
+  @@map("product_variant_photos")
+}
+
+model ProductPatch {
+  id         Int            @id @default(autoincrement())
+  variantId  Int
+  nome       String
+  preco      Decimal        @default(0) @db.Decimal(10, 2)
+  ativo      Boolean        @default(true)
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  variant    ProductVariant @relation(fields: [variantId], references: [id])
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@map("product_patches")
+}
+
+model Size {
+  id               Int      @id @default(autoincrement())
+  nome             String   @unique
+  slug             String   @unique
+  codigoFornecedor String?
+  ordem            Int
+  ativo            Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  variantes ProductVariantSize[]
+
+  @@map("sizes")
+}
+
+model ProductVariantSize {
+  id Int @id @default(autoincrement())
+
+  variantId Int
+
+  sizeId Int
+
+  // SKU opcional; único somente dentro da mesma variante
+  sku String?
+
+  // Fornecedor aceita encomenda deste tamanho. Modo de venda calculado:
+  // disponível > 0 → pronta entrega; senão, com aceitaEncomenda → sob
+  // encomenda (prazo da versão); senão → esgotado
+  aceitaEncomenda Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+
+  size Size @relation(fields: [sizeId], references: [id])
+
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  estoque Stock?
+
+  CartItem CartItem[]
+
+  OrderItem OrderItem[]
+
+  @@unique([variantId, sizeId])
+  @@unique([variantId, sku])
+  @@map("product_variant_sizes")
+}
+
+model Stock {
+  id Int @id @default(autoincrement())
+
+  variantSizeId Int @unique
+
+  quantidade Int @default(0)
+
+  reservado Int @default(0)
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+
+  variantSize ProductVariantSize @relation(fields: [variantSizeId], references: [id], onDelete: Cascade)
+
+  movements StockMovement[]
+
+  @@map("stocks")
+}
+
+model StockMovement {
+  id               Int               @id @default(autoincrement())
+  stockId          Int
+  tipo             StockMovementType
+  quantidade       Int
+  quantidadeAntes  Int
+  quantidadeDepois Int
+  observacao       String?
+  referencia       String?
+  // E-mail de quem fez a movimentação manual (venda usa a referência do pedido)
+  registradoPor    String?
+  createdAt        DateTime          @default(now())
+  stock            Stock             @relation(fields: [stockId], references: [id], onDelete: Cascade)
+
+  @@index([stockId, createdAt])
+  @@map("stock_movements")
+}
+
+model Favorite {
+  id        Int      @id @default(autoincrement())
+  usuarioId Int
+  productId Int
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, productId])
+  @@index([usuarioId])
+  @@index([productId])
+  @@map("favorites")
+}
+
+model Cart {
+  id        Int        @id @default(autoincrement())
+  usuarioId Int        @unique
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  itens     CartItem[]
+  usuario   Usuario    @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@map("carts")
+}
+
+model CartItem {
+  id             Int                 @id @default(autoincrement())
+  cartId         Int
+  variantId      Int
+  productSizeId  Int
+  quantidade     Int                 @default(1)
+  patchNome      String?
+  patchNumero    String?
+  valorUnitario  Decimal             @db.Decimal(10, 2)
+  valorTotal     Decimal             @db.Decimal(10, 2)
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  productId      Int?
+  // Patch de competição (ProductPatch) da mesma variante; opcional
+  patchId        Int?
+  // Personalização explícita; patchNome/patchNumero só valem quando true
+  personalizacao Boolean             @default(false)
+  // Modo de venda da linha (faz parte da identidade da linha: o mesmo
+  // tamanho pode ter uma linha pronta entrega e outra sob encomenda)
+  modoVenda      ProductAvailability @default(PRONTA_ENTREGA)
+  cart           Cart                @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  patch          ProductPatch?       @relation(fields: [patchId], references: [id], onDelete: Restrict)
+  Product        Product?            @relation(fields: [productId], references: [id])
+  productSize    ProductVariantSize  @relation(fields: [productSizeId], references: [id])
+  variant        ProductVariant      @relation(fields: [variantId], references: [id])
+
+  @@map("cart_items")
+}
+
+model Address {
+  id           Int      @id @default(autoincrement())
+  usuarioId    Int
+  apelido      String?
+  destinatario String
+  cpf          String?
+  telefone     String?
+  cepFormatado String?
+  cep          String
+  endereco     String
+  numero       String
+  complemento  String?
+  bairro       String
+  cidade       String
+  estado       String
+  pais         String   @default("Brasil")
+  principal    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  usuario      Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  pedidos      Order[]
+
+  @@map("addresses")
+}
+
+model Order {
+  id              Int         @id @default(autoincrement())
+  codigo          String      @unique
+  usuarioId       Int
+  // Referência informativa: o endereço de entrega vale pelo snapshot abaixo
+  enderecoId      Int?
+  subtotal        Decimal     @db.Decimal(10, 2)
+  desconto        Decimal     @default(0) @db.Decimal(10, 2)
+  frete           Decimal     @default(0) @db.Decimal(10, 2)
+  total           Decimal     @db.Decimal(10, 2)
+  status          OrderStatus @default(PENDING)
+  observacao      String?
+  codigoRastreio  String?
+  transportadora  String?
+  previsaoEntrega DateTime?
+
+  // Acompanhamento Piazada (PIAZADA#XXXXXX); diferente do codigo PZM-... e
+  // do codigoRastreio da transportadora
+  codigoAcompanhamento String? @unique
+
+  // Snapshot do endereço de entrega no momento da compra
+  entregaDestinatario String?
+  entregaCpf          String?
+  entregaTelefone     String?
+  entregaCep          String?
+  entregaEndereco     String?
+  entregaNumero       String?
+  entregaComplemento  String?
+  entregaBairro       String?
+  entregaCidade       String?
+  entregaEstado       String?
+  entregaPais         String?
+
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  historico OrderHistory[]
+  itens     OrderItem[]
+  endereco  Address?       @relation(fields: [enderecoId], references: [id], onDelete: SetNull)
+  usuario   Usuario        @relation(fields: [usuarioId], references: [id])
+  pagamento Payment?
+
+  acompanhamento OrderTrackingEvent[]
+
+  @@index([usuarioId])
+  @@index([status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id             Int                 @id @default(autoincrement())
+  orderId        Int
+  variantId      Int
+  productSizeId  Int
+  nomeProduto    String
+  sku            String
+  imagem         String?
+  tamanho        String
+  variante       String
+  quantidade     Int
+  precoUnitario  Decimal             @db.Decimal(10, 2)
+  subtotal       Decimal             @db.Decimal(10, 2)
+  patchNome      String?
+  patchNumero    String?
+  productId      Int?
+  // Personalização explícita (nome/número em patchNome/patchNumero)
+  personalizacao Boolean             @default(false)
+  // Patch de competição: referência + snapshot do nome/preço na compra
+  patchId        Int?
+  nomePatch      String?
+  precoPatch     Decimal?            @db.Decimal(10, 2)
+  // Prazo da oferta sob encomenda no momento da compra
+  prazoDias      Int?
+  // Modo em que o item foi vendido: pronta entrega baixa estoque (SALE);
+  // sob encomenda não baixa estoque
+  modoVenda      ProductAvailability @default(PRONTA_ENTREGA)
+  order          Order               @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  patch          ProductPatch?       @relation(fields: [patchId], references: [id], onDelete: SetNull)
+  Product        Product?            @relation(fields: [productId], references: [id])
+  productSize    ProductVariantSize  @relation(fields: [productSizeId], references: [id])
+  variant        ProductVariant      @relation(fields: [variantId], references: [id])
+
+  @@map("order_items")
+}
+
+model Payment {
+  id            Int           @id @default(autoincrement())
+  orderId       Int           @unique
+  metodo        PaymentMethod
+  status        PaymentStatus @default(PENDING)
+  transactionId String?
+  gateway       String?
+  pixCode       String?
+  qrCode        String?
+  valor         Decimal       @db.Decimal(10, 2)
+  pagoEm        DateTime?
+  payload       Json?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  order         Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}
+
+// Timeline de acompanhamento mostrada ao cliente (separada do OrderHistory,
+// que registra o status interno). Cada evento aparece no máximo uma vez.
+model OrderTrackingEvent {
+  id            Int           @id @default(autoincrement())
+  orderId       Int
+  evento        TrackingEvent
+  observacao    String?
+  // E-mail de quem registrou (nunca enviado ao cliente)
+  registradoPor String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  order         Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, evento])
+  @@map("order_tracking_events")
+}
+
+model OrderHistory {
+  id        Int         @id @default(autoincrement())
+  orderId   Int
+  status    OrderStatus
+  descricao String
+  usuario   String?
+  createdAt DateTime    @default(now())
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("order_history")
+}
+
+model Supplier {
+  id         Int       @id @default(autoincrement())
+  nome       String
+  contato    String?
+  email      String?
+  telefone   String?
+  documento  String?
+  observacao String?
+  ativo      Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  produtos   Product[]
+  slug       String    @unique
+  deletedAt  DateTime?
+
+  @@map("suppliers")
+}
+
+model Banner {
+  id        Int       @id @default(autoincrement())
+  titulo    String
+  subtitulo String?
+  imagem    String
+  link      String?
+  ordem     Int       @default(0)
+  ativo     Boolean   @default(true)
+  inicio    DateTime?
+  fim       DateTime?
+  botao     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  slug      String?   @unique
+  deletedAt DateTime?
+
+  @@map("banners")
+}
+
+model Coupon {
+  id             Int        @id @default(autoincrement())
+  codigo         String     @unique
+  descricao      String?
+  percentual     Decimal?   @db.Decimal(5, 2)
+  valor          Decimal?   @db.Decimal(10, 2)
+  valorMinimo    Decimal?   @db.Decimal(10, 2)
+  quantidade     Int?
+  tipo           CouponType
+  utilizado      Int        @default(0)
+  ativo          Boolean    @default(true)
+  validadeInicio DateTime?
+  validadeFim    DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  slug           String?
+  deletedAt      DateTime?
+
+  @@map("coupons")
+}
+
+model Notification {
+  id        Int              @id @default(autoincrement())
+  usuarioId Int
+  titulo    String
+  mensagem  String
+  tipo      NotificationType
+  lida      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  usuario   Usuario          @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+model AuditLog {
+  id             Int         @id @default(autoincrement())
+  usuarioId      Int?
+  entidade       String
+  entidadeId     Int?
+  acao           AuditAction
+  valoresAntigos Json?
+  valoresNovos   Json?
+  ip             String?
+  userAgent      String?
+  createdAt      DateTime    @default(now())
+  usuario        Usuario?    @relation(fields: [usuarioId], references: [id])
+
+  @@map("audit_logs")
+}
+
+model Setting {
+  id        Int      @id @default(autoincrement())
+  chave     String   @unique
+  valor     String
+  descricao String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("settings")
+}
+
+enum PerfilUsuario {
+  ADMIN
+  CUSTOMER
+}
+
+enum ProviderUsuario {
+  LOCAL
+  GOOGLE
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  UNISEX
+}
+
+enum ProductType {
+  CLUB
+  NATIONAL_TEAM
+  RETRO
+  TRAINING
+  JACKET
+  SHORTS
+  ACCESSORY
+}
+
+enum SleeveType {
+  SHORT
+  LONG
+  SLEEVELESS
+}
+
+enum StockMovementType {
+  ENTRY
+  EXIT
+  ADJUSTMENT
+  SALE
+  RETURN
+  CANCELED_ORDER
+}
+
+enum OrderStatus {
+  PENDING
+  WAITING_PAYMENT
+  PAID
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELED
+  REFUNDED
+}
+
+// Catálogo fixo do acompanhamento, na ordem da timeline
+enum TrackingEvent {
+  COMPRA_CONFIRMADA
+  VALIDACAO_FORNECEDOR
+  VALIDACAO_FORNECEDOR_CONFIRMADA
+  EM_PRODUCAO
+  DESPACHADO
+  CHEGOU_BRASIL
+  EM_CURITIBA
+  SAIU_PARA_ENTREGA
+  ENTREGUE
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  PIX
+  CREDIT_CARD
+  DEBIT_CARD
+  BOLETO
+  CASH
+}
+
+enum NotificationType {
+  INFO
+  SUCCESS
+  WARNING
+  ERROR
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  LOGIN
+  LOGOUT
+}
+
+enum CouponType {
+  PERCENTAGE
+  FIXED
+}

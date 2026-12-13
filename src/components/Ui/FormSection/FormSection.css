@@ -1,0 +1,95 @@
+.mantos-form-section {
+  background: #1d1d1d;
+
+  border: 1px solid #2d2d2d;
+
+  border-radius: 14px;
+
+  padding: 24px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 22px;
+
+  transition: 0.2s;
+}
+
+.mantos-form-section:hover {
+  border-color: #3d3d3d;
+}
+
+.mantos-form-section-header {
+  padding-bottom: 18px;
+
+  border-bottom: 1px solid #2d2d2d;
+}
+
+.mantos-form-section-heading {
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 16px;
+}
+
+.mantos-form-section-icon {
+  width: 46px;
+
+  height: 46px;
+
+  border-radius: 12px;
+
+  background: rgba(227, 27, 35, 0.12);
+
+  color: #e31b23;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  font-size: 1.25rem;
+
+  flex-shrink: 0;
+}
+
+.mantos-form-section-text {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 6px;
+
+  flex: 1;
+}
+
+.mantos-form-section-title {
+  margin: 0;
+
+  color: #fff;
+
+  font-size: 1.15rem;
+
+  font-weight: 700;
+}
+
+.mantos-form-section-description {
+  margin: 0;
+
+  color: #9b9b9b;
+
+  font-size: 0.9rem;
+
+  line-height: 1.5;
+}
+
+.mantos-form-section-content {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 18px;
+}

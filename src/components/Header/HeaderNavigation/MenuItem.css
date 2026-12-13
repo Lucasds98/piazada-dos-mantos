@@ -1,0 +1,143 @@
+.menu-item {
+  position: relative;
+}
+
+.menu-link,
+.menu-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 0;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: 0.2s;
+}
+
+.menu-title {
+  width: 100%;
+
+  border: none;
+  background: none;
+
+  font: inherit;
+  text-align: left;
+}
+
+.menu-link:focus-visible,
+.menu-title:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.menu-link:hover,
+.menu-title:hover {
+  color: #22c55e;
+}
+
+.dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+
+  min-width: 230px;
+
+  background: #0f172a;
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  border-radius: 10px;
+
+  display: none;
+
+  padding: 8px 0;
+
+  z-index: 100;
+}
+
+.menu-item:hover > .dropdown,
+.menu-item:focus-within > .dropdown {
+  display: block;
+}
+
+.dropdown .menu-item {
+  width: 100%;
+}
+
+.dropdown .menu-link,
+.dropdown .menu-title {
+  padding: 10px 16px;
+}
+
+.dropdown .dropdown {
+  top: 0;
+  left: 100%;
+}
+
+/* País/liga: nome (link da listagem) e seta (abre/fecha o submenu) */
+.menu-row {
+  display: flex;
+  align-items: center;
+}
+
+.menu-row .menu-link {
+  flex: 1;
+}
+
+.menu-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  align-self: stretch;
+
+  padding: 0 12px;
+
+  border: none;
+  background: none;
+
+  color: #fff;
+
+  opacity: 0.6;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+.menu-toggle:hover {
+  color: #22c55e;
+
+  opacity: 1;
+}
+
+.menu-toggle svg {
+  transition: transform 0.2s ease;
+}
+
+.menu-item--split.open > .menu-row .menu-toggle {
+  opacity: 1;
+}
+
+.menu-item--split.open > .menu-row .menu-toggle svg {
+  transform: rotate(90deg);
+}
+
+.menu-toggle:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+.menu-item--split.open > .dropdown {
+  display: block;
+}
+
+/* Lista de times longa: rola dentro do dropdown */
+.dropdown .dropdown .dropdown {
+  max-height: min(420px, 70vh);
+
+  overflow-y: auto;
+}

@@ -1,0 +1,539 @@
+/* ===========================
+   VITRINE DA HOME (Hero)
+=========================== */
+
+.pdm-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #08111f;
+  min-height: 600px;
+  margin-bottom: 22px;
+  isolation: isolate;
+}
+
+.pdm-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(
+      circle at 15% 20%,
+      rgba(13, 110, 253, 0.18),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 85% 30%,
+      rgba(0, 174, 255, 0.14),
+      transparent 35%
+    ),
+    linear-gradient(135deg, #07111d 0%, #0a1627 55%, #08111f 100%);
+}
+
+.pdm-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.pdm-hero-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 32px;
+  align-items: center;
+  min-height: 520px;
+  padding: 56px 64px 24px;
+}
+
+/* ---------- Texto ---------- */
+
+.pdm-hero-left {
+  max-width: 520px;
+  min-width: 0;
+}
+
+.pdm-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(13, 110, 253, 0.15);
+  border: 1px solid rgba(13, 110, 253, 0.3);
+  color: #93c5fd;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.pdm-hero-title {
+  margin: 22px 0 12px;
+  color: #fff;
+  font-size: clamp(30px, 3.6vw, 52px);
+  line-height: 1.08;
+  font-weight: 900;
+  letter-spacing: -1px;
+  overflow-wrap: anywhere;
+}
+
+.pdm-hero-meta {
+  margin: 0 0 14px;
+  color: #93c5fd;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.pdm-hero-description {
+  margin: 0 0 32px;
+  color: #bcc9db;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.pdm-hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.pdm-hero-primary,
+.pdm-hero-secondary {
+  height: 54px;
+  padding: 0 28px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.pdm-hero-primary {
+  border: none;
+  background: #0d6efd;
+  color: #fff;
+}
+
+.pdm-hero-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 36px rgba(13, 110, 253, 0.35);
+}
+
+.pdm-hero-secondary {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.03);
+  color: #fff;
+}
+
+.pdm-hero-secondary:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- Palco das camisas ---------- */
+
+.pdm-hero-right {
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.pdm-hero-stage {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  aspect-ratio: 6 / 5;
+}
+
+.pdm-hero-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 70%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(13, 110, 253, 0.4),
+    rgba(13, 110, 253, 0.12) 55%,
+    transparent 72%
+  );
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.pdm-hero-main,
+.pdm-hero-side {
+  position: absolute;
+  top: 50%;
+  display: block;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  overflow: hidden;
+  background: #f3f4f6;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+}
+
+.pdm-hero-main img,
+.pdm-hero-side img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.pdm-hero-main {
+  left: 50%;
+  z-index: 3;
+  width: 56%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+
+.pdm-hero-main:hover img {
+  transform: scale(1.04);
+}
+
+.pdm-hero-main img {
+  transition: transform 0.4s ease;
+}
+
+.pdm-hero-side {
+  z-index: 2;
+  width: 36%;
+  aspect-ratio: 1;
+  opacity: 0.55;
+  cursor: pointer;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+
+.pdm-hero-side:hover {
+  opacity: 0.85;
+}
+
+.pdm-hero-side-left {
+  left: 0;
+  transform: translateY(-50%) rotate(-6deg);
+}
+
+.pdm-hero-side-right {
+  right: 0;
+  transform: translateY(-50%) rotate(6deg);
+}
+
+/* ---------- Transições ---------- */
+
+.pdm-hero-enter {
+  animation: heroTextIn 0.5s ease both;
+}
+
+.pdm-hero-enter-shirt {
+  animation: heroShirtIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes heroTextIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes heroShirtIn {
+  from {
+    opacity: 0;
+    transform: translate(-46%, -50%) scale(0.94);
+  }
+}
+
+/* ---------- Controles ---------- */
+
+.pdm-hero-bottom {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 24px 28px;
+}
+
+.pdm-hero-thumbs {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px;
+  scrollbar-width: none;
+}
+
+.pdm-hero-thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.pdm-hero-thumb {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #f3f4f6;
+  opacity: 0.55;
+  cursor: pointer;
+  transition:
+    opacity 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.pdm-hero-thumb img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.pdm-hero-thumb:hover {
+  opacity: 0.85;
+}
+
+.pdm-hero-thumb.active {
+  opacity: 1;
+  border-color: #3b82f6;
+}
+
+.pdm-hero-arrow {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.pdm-hero-arrow:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.pdm-hero-toggle {
+  margin-left: 8px;
+}
+
+.pdm-hero-progress {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  width: 120px;
+  height: 3px;
+  margin-left: -60px;
+  border-radius: 3px;
+  background: #3b82f6;
+  transform-origin: left center;
+  animation: heroProgress linear both;
+}
+
+@keyframes heroProgress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.pdm-hero a:focus-visible,
+.pdm-hero button:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+/* ---------- Carregando / vazio ---------- */
+
+.pdm-hero-skeleton {
+  display: block;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  animation: heroPulse 1.4s ease-in-out infinite;
+}
+
+.pdm-hero-skeleton-badge {
+  width: 140px;
+  height: 32px;
+  border-radius: 999px;
+}
+
+.pdm-hero-skeleton-title {
+  width: 90%;
+  height: 96px;
+  margin: 22px 0 16px;
+}
+
+.pdm-hero-skeleton-text {
+  width: 70%;
+  height: 22px;
+}
+
+.pdm-hero-skeleton-shirt {
+  width: 56%;
+  max-width: 340px;
+  aspect-ratio: 1;
+  border-radius: 24px;
+}
+
+@keyframes heroPulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.pdm-hero-empty {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+}
+
+.pdm-hero-empty-content {
+  max-width: 640px;
+  padding: 72px 64px;
+}
+
+.pdm-hero-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ===========================
+   RESPONSIVO
+=========================== */
+
+@media (max-width: 1200px) {
+  .pdm-hero-container {
+    padding: 44px 40px 16px;
+  }
+}
+
+@media (max-width: 900px) {
+  .pdm-hero {
+    border-radius: 22px;
+  }
+
+  .pdm-hero-container {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    min-height: 0;
+    padding: 32px 24px 8px;
+  }
+
+  .pdm-hero-left {
+    max-width: none;
+  }
+
+  .pdm-hero-right {
+    order: -1;
+  }
+
+  .pdm-hero-stage {
+    max-width: 440px;
+  }
+
+  .pdm-hero-description {
+    margin-bottom: 24px;
+  }
+
+  .pdm-hero-empty-content {
+    padding: 48px 24px;
+  }
+}
+
+@media (max-width: 520px) {
+  .pdm-hero {
+    border-radius: 18px;
+  }
+
+  .pdm-hero-container {
+    padding: 20px 16px 4px;
+  }
+
+  .pdm-hero-stage {
+    aspect-ratio: 4 / 3;
+  }
+
+  .pdm-hero-main {
+    width: 64%;
+  }
+
+  .pdm-hero-side {
+    width: 34%;
+  }
+
+  .pdm-hero-buttons {
+    flex-direction: column;
+  }
+
+  .pdm-hero-primary,
+  .pdm-hero-secondary {
+    width: 100%;
+  }
+
+  .pdm-hero-description {
+    font-size: 15px;
+  }
+
+  .pdm-hero-bottom {
+    gap: 8px;
+    padding: 4px 12px 24px;
+  }
+
+  .pdm-hero-thumb {
+    width: 44px;
+    height: 44px;
+  }
+
+  .pdm-hero-arrow {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdm-hero-enter,
+  .pdm-hero-enter-shirt,
+  .pdm-hero-skeleton,
+  .pdm-hero-progress {
+    animation: none;
+  }
+
+  .pdm-hero-main img,
+  .pdm-hero-side,
+  .pdm-hero-thumb,
+  .pdm-hero-primary,
+  .pdm-hero-secondary {
+    transition: none;
+  }
+
+  .pdm-hero-primary:hover {
+    transform: none;
+  }
+}

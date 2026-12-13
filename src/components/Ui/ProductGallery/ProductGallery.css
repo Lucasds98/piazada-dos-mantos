@@ -1,0 +1,69 @@
+.mantos-product-gallery {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 18px;
+}
+
+.mantos-product-gallery-thumbs {
+  display: flex;
+
+  gap: 12px;
+
+  overflow-x: auto;
+
+  padding-bottom: 4px;
+}
+
+.mantos-product-gallery-thumb {
+  width: 90px;
+
+  height: 90px;
+
+  border: 2px solid transparent;
+
+  border-radius: 12px;
+
+  background: #181818;
+
+  cursor: pointer;
+
+  overflow: hidden;
+
+  transition: 0.2s;
+
+  flex-shrink: 0;
+}
+
+.mantos-product-gallery-thumb:hover {
+  border-color: #444;
+}
+
+.mantos-product-gallery-thumb--active {
+  border-color: #e31b23;
+}
+
+.mantos-product-gallery-thumb img {
+  width: 100%;
+
+  height: 100%;
+
+  object-fit: contain;
+}
+
+.mantos-product-gallery-empty {
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  height: 300px;
+
+  background: #181818;
+
+  border-radius: 12px;
+
+  color: #888;
+}

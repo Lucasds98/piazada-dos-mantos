@@ -1,0 +1,130 @@
+/* Menu mobile/tablet (até 1024px). Classes próprias (header-mobile-*): as
+   regras antigas de .mobile-menu em styles.css não se aplicam aqui. */
+
+.header-mobile-backdrop {
+  position: fixed;
+  inset: 0;
+
+  background: rgba(2, 6, 23, 0.6);
+
+  z-index: 1100;
+
+  animation: headerMobileFade 0.2s ease;
+}
+
+.header-mobile-panel {
+  position: fixed;
+
+  top: 0;
+  right: 0;
+  bottom: 0;
+
+  width: min(340px, 100%);
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  padding: 16px 20px 24px;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+
+  background: #020617;
+
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.45);
+
+  /* Conteúdo maior que a tela rola dentro do painel, não a página */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+
+  z-index: 1101;
+
+  animation: headerMobileOpen 0.24s ease;
+}
+
+.header-mobile-top {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.header-mobile-close {
+  width: 44px;
+  height: 44px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 12px;
+
+  background: rgba(255, 255, 255, 0.08);
+
+  color: #fff;
+
+  cursor: pointer;
+}
+
+.header-mobile-close:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* A busca do header some até 1024px; dentro do painel ela é a busca do mobile */
+.header-mobile-panel .mantos-header-search {
+  display: flex;
+
+  flex: 0 0 auto;
+
+  max-width: none;
+
+  margin: 0;
+}
+
+.header-mobile-nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.header-mobile-group {
+  margin: 4px 0;
+  padding: 4px 0;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.header-mobile-status {
+  padding: 12px 8px;
+
+  color: #9ca3af;
+
+  font-size: 14px;
+}
+
+.header-mobile-close:focus-visible,
+.header-mobile-panel .mobile-title:focus-visible,
+.header-mobile-panel .mobile-link:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+@keyframes headerMobileFade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes headerMobileOpen {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-mobile-backdrop,
+  .header-mobile-panel {
+    animation: none;
+  }
+}

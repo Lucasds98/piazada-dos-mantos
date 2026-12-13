@@ -1,0 +1,31 @@
+.product-variants {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.product-variants-loading {
+  color: #8d8d8d;
+}
+
+.product-variants-legacy {
+  margin: 0;
+
+  padding: 12px 14px;
+
+  border: 1px solid #2d2d2d;
+
+  border-radius: 10px;
+
+  color: #bdbdbd;
+
+  font-size: 0.85rem;
+}
+
+.product-variants-note {
+  margin: 10px 0 0;
+
+  color: #8d8d8d;
+
+  font-size: 0.85rem;
+}

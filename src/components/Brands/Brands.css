@@ -1,0 +1,122 @@
+/* Mesmo padrão de título e alinhamento das seções de produtos; o espaçamento
+   vertical vem do "gap" do .dashboard */
+.brands-section {
+  margin: 0;
+}
+
+.brands-title {
+  margin: 0 0 20px;
+
+  color: #fff;
+
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.brands {
+  display: flex;
+  justify-content: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand-button {
+  padding: 12px 22px;
+
+  border: 1px solid var(--border);
+
+  border-radius: 999px;
+
+  background: #111827;
+
+  color: white;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: all 0.25s ease;
+}
+
+.brand-button:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+
+  transform: translateY(-2px);
+}
+
+/* Link da marca: logo real (quando carrega) + nome */
+.brand-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  text-decoration: none;
+}
+
+.brand-button-logo {
+  width: auto;
+  max-width: 64px;
+  height: 22px;
+
+  object-fit: contain;
+}
+
+.brand-button:focus-visible {
+  outline: 2px solid #0d6efd;
+  outline-offset: 2px;
+}
+
+.brands-message {
+  align-items: center;
+
+  color: var(--text-secondary);
+}
+
+.brands-message p {
+  margin: 0;
+}
+
+.brands-sr-only {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  overflow: hidden;
+
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* Celular: marcas em uma linha com rolagem horizontal */
+@media (max-width: 600px) {
+  .brands-title {
+    font-size: 1.375rem;
+  }
+
+  .brands {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+
+    overflow-x: auto;
+
+    padding-bottom: 4px;
+
+    scrollbar-width: none;
+  }
+
+  .brands::-webkit-scrollbar {
+    display: none;
+  }
+
+  .brands > * {
+    flex-shrink: 0;
+  }
+
+  .brands-message {
+    flex-wrap: wrap;
+  }
+}

@@ -1,0 +1,121 @@
+.mantos-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* ===========================
+   LINKS
+=========================== */
+
+.mantos-action-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ===========================
+   AÇÕES
+=========================== */
+
+.mantos-action {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: all 0.25s ease;
+}
+
+.mantos-action:hover {
+  transform: translateY(-2px);
+}
+
+/* Visual do antigo IconButton (md, default, rounded) aplicado direto no
+   link/botão da ação, sem aninhar outro <button> */
+.mantos-action-icon {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  border-radius: 999px;
+
+  color: #d8d8d8;
+
+  transition:
+    background 0.2s ease,
+    transform 0.25s ease;
+}
+
+.mantos-action-icon:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mantos-action-icon:active {
+  transform: scale(0.95);
+}
+
+.mantos-action-icon:focus-visible {
+  outline: 2px solid var(--primary-hover);
+  outline-offset: 2px;
+}
+
+/* ===========================
+   CARRINHO
+=========================== */
+
+.mantos-cart-button {
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* ===========================
+   BADGE
+=========================== */
+
+.mantos-action .mantos-badge,
+.mantos-action-icon .mantos-badge {
+  position: absolute;
+
+  top: -4px;
+  right: -4px;
+
+  min-width: 20px;
+  height: 20px;
+
+  padding: 0 6px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 2px solid #0f172a;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  animation: badgePop 0.25s ease;
+}
+
+@keyframes badgePop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+
+  70% {
+    transform: scale(1.15);
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

@@ -1,6 +1,9 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './styles.css';
+// Antes do App: o guarda de Voltar/Avançar precisa ser o primeiro ouvinte
+// de popstate, registrado antes do <BrowserRouter> (ver utils/historyGuard)
+import './utils/historyGuard';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 

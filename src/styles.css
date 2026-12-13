@@ -1,19 +1,9 @@
+@import "./styles/theme.css";
 /* RESET BÁSICO */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-}
-
-/* VARIÁVEIS */
-:root {
-  --bg: #0f172a;
-  --bg-light: #111827;
-  --primary: #22c55e;
-  --text: #e5e7eb;
-  --muted: #9ca3af;
-  --card: #1f2933;
-  --border: #2d3748;
 }
 
 /* BODY */
@@ -1014,13 +1004,13 @@ main {
   font-size: 16px;
 }
 
-.hero {
+/* .hero {
   position: relative;
   height: 420px;
   border-radius: 20px;
   overflow: hidden;
   background: #020617;
-}
+} */
 
 .hero::after {
   content: "";
@@ -1053,68 +1043,6 @@ main {
   border-radius: 10px;
   font-weight: 600;
   cursor: pointer;
-}
-
-.carousel {
-  display: flex;
-  gap: 20px;
-
-  overflow-x: auto;
-  overflow-y: hidden;
-
-  padding-bottom: 12px;
-}
-
-.carousel-wrapper {
-  position: relative;
-}
-
-.carousel-btn {
-  position: absolute;
-  top: 40%;
-  transform: translateY(-50%);
-  width: 40px;
-  height: 40px;
-
-  border-radius: 50%;
-  border: 1px solid var(--border);
-
-  background: #020617;
-  color: white;
-
-  cursor: pointer;
-  z-index: 10;
-}
-
-.carousel-btn.left {
-  left: -10px;
-}
-
-.carousel-btn.right {
-  right: -10px;
-}
-
-.carousel-btn:hover {
-  background: var(--primary);
-  color: #020617;
-}
-
-.carousel::-webkit-scrollbar {
-  height: 8px;
-}
-
-.carousel::-webkit-scrollbar-track {
-  background: #020617;
-}
-
-.carousel::-webkit-scrollbar-thumb {
-  background: #22c55e;
-  border-radius: 10px;
-}
-
-.carousel .card {
-  min-width: 220px;
-  scroll-snap-align: start;
 }
 
 .hero-dots {
@@ -1179,14 +1107,6 @@ main {
 
   main {
     padding: 20px 16px;
-  }
-
-  .carousel {
-    padding-left: 16px;
-  }
-
-  .carousel .card {
-    min-width: 70%;
   }
 
   .hero {

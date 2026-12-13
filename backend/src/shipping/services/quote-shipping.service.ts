@@ -1,0 +1,87 @@
+import {
+  BadRequestException,
+  ConflictException,
+  HttpException,
+  Injectable,
+} from '@nestjs/common';
+
+import { FindCartService } from '../../cart/services/find-cart.service';
+import { CartItemRulesValidator } from '../../cart/validators/cart-item-rules.validator';
+import { CalculateShippingService } from './calculate-shipping.service';
+
+const money = (value: number) => Number(value.toFixed(2));
+
+@Injectable()
+export class QuoteShippingService {
+  constructor(
+    private readonly findCartService: FindCartService,
+    private readonly rules: CartItemRulesValidator,
+    private readonly calculateShippingService: CalculateShippingService,
+  ) {}
+
+  /**
+   * Cotação a partir do carrinho do usuário: revalida os itens com as
+   * regras do carrinho (preço atual do servidor) e calcula o frete.
+   * Não grava nada; o pedido recalcula tudo de novo na confirmação.
+   */
+  async execute(usuarioId: number, cep: string) {
+    const cart = await this.findCartService.execute(usuarioId);
+
+    if (!cart.id || !cart.items.length) {
+      throw new BadRequestException('Seu carrinho está vazio.');
+    }
+
+    let subtotal = 0;
+
+    for (const item of cart.items) {
+      // ProductMapper é tipado como any: converte explicitamente
+      const nome: unknown = item.product?.nome;
+      const nomeProduto = typeof nome === 'string' ? nome : 'Produto';
+
+      if (item.productId === null) {
+        throw new ConflictException(
+          `${nomeProduto}: este produto não está mais disponível. Remova-o do carrinho.`,
+        );
+      }
+
+      try {
+        const { price } = await this.rules.resolve({
+          productId: item.productId,
+          variantId: item.variantId,
+          productSizeId: item.productSizeId,
+          patchId: item.patchId,
+          personalizacao: item.personalizacao,
+          patchNome: item.patchNome,
+          patchNumero: item.patchNumero,
+          modoVenda: item.modoVenda,
+        });
+
+        subtotal += this.rules.totalOf(price.total, item.quantidade);
+      } catch (error) {
+        // Mesmo formato de erro do pedido: "Produto: mensagem"
+        if (error instanceof HttpException) {
+          const response = error.getResponse();
+          const message =
+            typeof response === 'object' && 'message' in response
+              ? response.message
+              : response;
+
+          if (typeof message === 'string') {
+            throw new HttpException(
+              `${nomeProduto}: ${message}`,
+              error.getStatus(),
+            );
+          }
+        }
+
+        throw error;
+      }
+    }
+
+    return this.calculateShippingService.execute({
+      cep,
+      subtotal: money(subtotal),
+      itens: cart.items.reduce((sum, item) => sum + item.quantidade, 0),
+    });
+  }
+}

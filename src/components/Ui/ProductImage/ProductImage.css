@@ -1,0 +1,47 @@
+.mantos-product-image {
+  position: relative;
+
+  overflow: hidden;
+
+  background: #181818;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+}
+
+.mantos-product-image-img {
+  width: 100%;
+
+  height: 100%;
+
+  transition: 0.3s;
+}
+
+.mantos-product-image:hover .mantos-product-image-img {
+  transform: scale(1.04);
+}
+
+.mantos-product-image-hidden {
+  display: none;
+}
+
+.mantos-product-image-error {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  width: 100%;
+
+  height: 100%;
+
+  color: #888;
+
+  font-size: 0.9rem;
+
+  background: #202020;
+}

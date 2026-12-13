@@ -1,0 +1,65 @@
+.mantos-divider {
+  flex-shrink: 0;
+}
+
+/* ========================= */
+/* Horizontal / Vertical */
+/* ========================= */
+
+.mantos-divider--horizontal {
+  width: 100%;
+  height: 1px;
+}
+
+.mantos-divider--vertical {
+  width: 1px;
+  height: 100%;
+}
+
+/* ========================= */
+/* Colors */
+/* ========================= */
+
+.mantos-divider--default {
+  background: #2f2f2f;
+}
+
+.mantos-divider--light {
+  background: #4b4b4b;
+}
+
+.mantos-divider--primary {
+  background: #e31b23;
+}
+
+.mantos-divider--white {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* ========================= */
+/* Espaçamento */
+/* ========================= */
+
+.mantos-divider--sm {
+  margin: 10px 0;
+}
+
+.mantos-divider--md {
+  margin: 20px 0;
+}
+
+.mantos-divider--lg {
+  margin: 32px 0;
+}
+
+.mantos-divider--vertical.mantos-divider--sm {
+  margin: 0 10px;
+}
+
+.mantos-divider--vertical.mantos-divider--md {
+  margin: 0 20px;
+}
+
+.mantos-divider--vertical.mantos-divider--lg {
+  margin: 0 32px;
+}

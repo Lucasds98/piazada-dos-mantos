@@ -1,0 +1,137 @@
+.mantos-card {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  background: linear-gradient(180deg, #20242d 0%, #181c24 100%);
+
+  border: 1px solid #323846;
+
+  border-radius: 18px;
+
+  overflow: hidden;
+
+  transition:
+    transform 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.28s ease,
+    background 0.28s ease;
+
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+}
+
+/* ==================================== */
+
+.mantos-card::before {
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  right: 0;
+  top: 0;
+
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.1),
+    transparent
+  );
+}
+
+/* ==================================== */
+
+.mantos-card--hover:hover {
+  transform: translateY(-6px);
+
+  border-color: #454f63;
+
+  box-shadow: 0 22px 45px rgba(0, 0, 0, 0.35);
+}
+
+/* ==================================== */
+
+.mantos-card--clickable {
+  cursor: pointer;
+}
+
+.mantos-card--clickable:active {
+  transform: scale(0.99);
+}
+
+/* ==================================== */
+
+.mantos-card--sm {
+  padding: 16px;
+}
+
+.mantos-card--md {
+  padding: 22px;
+}
+
+.mantos-card--lg {
+  padding: 30px;
+}
+
+/* ==================================== */
+
+.mantos-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 16px;
+
+  margin-bottom: 20px;
+}
+
+/* ==================================== */
+
+.mantos-card-content {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 18px;
+
+  flex: 1;
+}
+
+/* ==================================== */
+
+.mantos-card-actions {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: flex-end;
+
+  gap: 12px;
+
+  margin-top: 26px;
+}
+
+/* ==================================== */
+
+.mantos-card-footer {
+  margin-top: 22px;
+
+  padding-top: 20px;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ==================================== */
+
+@media (max-width: 768px) {
+  .mantos-card {
+    border-radius: 16px;
+  }
+
+  .mantos-card--md {
+    padding: 18px;
+  }
+}

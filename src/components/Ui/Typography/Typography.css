@@ -1,0 +1,112 @@
+.mantos-typography {
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ========================= */
+/* Variants */
+/* ========================= */
+
+.mantos-typography--h1 {
+  font-size: 3rem;
+  font-weight: 700;
+}
+
+.mantos-typography--h2 {
+  font-size: 2.4rem;
+  font-weight: 700;
+}
+
+.mantos-typography--h3 {
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.mantos-typography--h4 {
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.mantos-typography--subtitle1 {
+  font-size: 1.2rem;
+}
+
+.mantos-typography--subtitle2 {
+  font-size: 1rem;
+}
+
+.mantos-typography--body1 {
+  font-size: 1rem;
+}
+
+.mantos-typography--body2 {
+  font-size: 0.9rem;
+}
+
+.mantos-typography--caption {
+  font-size: 0.75rem;
+}
+
+/* ========================= */
+/* Colors */
+/* ========================= */
+
+.mantos-typography--default {
+  color: #fff;
+}
+
+.mantos-typography--primary {
+  color: #e31b23;
+}
+
+.mantos-typography--secondary {
+  color: #bdbdbd;
+}
+
+.mantos-typography--success {
+  color: #22c55e;
+}
+
+.mantos-typography--warning {
+  color: #f59e0b;
+}
+
+.mantos-typography--danger {
+  color: #ef4444;
+}
+
+/* ========================= */
+/* Align */
+/* ========================= */
+
+.mantos-typography--left {
+  text-align: left;
+}
+
+.mantos-typography--center {
+  text-align: center;
+}
+
+.mantos-typography--right {
+  text-align: right;
+}
+
+/* ========================= */
+/* Weight */
+/* ========================= */
+
+.mantos-typography--light {
+  font-weight: 300;
+}
+
+.mantos-typography--normal {
+  font-weight: 400;
+}
+
+.mantos-typography--medium {
+  font-weight: 500;
+}
+
+.mantos-typography--bold {
+  font-weight: 700;
+}

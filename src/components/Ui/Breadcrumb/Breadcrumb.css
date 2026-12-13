@@ -1,0 +1,45 @@
+.mantos-breadcrumb {
+  display: flex;
+
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 6px;
+
+  font-size: 0.92rem;
+}
+
+.mantos-breadcrumb-item {
+  display: flex;
+
+  align-items: center;
+
+  gap: 6px;
+}
+
+.mantos-breadcrumb-link {
+  color: #9a9a9a;
+
+  text-decoration: none;
+
+  transition: 0.2s;
+}
+
+.mantos-breadcrumb-link:hover {
+  color: #fff;
+}
+
+.mantos-breadcrumb-current {
+  color: #fff;
+
+  font-weight: 600;
+}
+
+.mantos-breadcrumb-separator {
+  display: flex;
+
+  align-items: center;
+
+  color: #666;
+}

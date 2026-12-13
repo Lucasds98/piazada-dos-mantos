@@ -1,0 +1,17 @@
+.product-commercial {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 28px;
+}
+
+.product-commercial-switches {
+  display: flex;
+
+  gap: 32px;
+
+  flex-wrap: wrap;
+
+  align-items: center;
+}

@@ -1,0 +1,56 @@
+.mantos-empty-state {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  text-align: center;
+
+  padding: 64px 24px;
+}
+
+.mantos-empty-state__icon {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  width: 96px;
+  height: 96px;
+
+  border-radius: 50%;
+
+  background: #1d1d1d;
+
+  color: #777;
+
+  margin-bottom: 24px;
+}
+
+.mantos-empty-state__title {
+  margin: 0;
+
+  color: white;
+
+  font-size: 1.6rem;
+
+  font-weight: 700;
+}
+
+.mantos-empty-state__description {
+  margin-top: 12px;
+
+  max-width: 420px;
+
+  color: #9a9a9a;
+
+  line-height: 1.6;
+}
+
+.mantos-empty-state__action {
+  margin-top: 28px;
+}

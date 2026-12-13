@@ -1,0 +1,196 @@
+.mantos-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mantos-input-wrapper--full {
+  width: 100%;
+}
+
+/* ============================= */
+
+.mantos-input-label {
+  font-size: 0.92rem;
+  font-weight: 600;
+
+  color: #d7d7d7;
+
+  letter-spacing: 0.3px;
+}
+
+/* ============================= */
+
+.mantos-input-container {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  height: 54px;
+
+  background: #1b1f28;
+
+  border: 1px solid #343a46;
+
+  border-radius: 14px;
+
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.mantos-input-container:hover {
+  background: #202632;
+
+  border-color: #4b5563;
+}
+
+.mantos-input-container:focus-within {
+  border-color: var(--primary, #e31b23);
+
+  background: #202632;
+
+  box-shadow: 0 0 0 4px rgba(227, 27, 35, 0.18);
+}
+
+/* ============================= */
+
+.mantos-input {
+  width: 100%;
+
+  height: 100%;
+
+  border: none;
+
+  outline: none;
+
+  background: transparent;
+
+  color: #ffffff;
+
+  font-size: 0.96rem;
+
+  padding: 0 16px;
+
+  font-family: inherit;
+}
+
+.mantos-input::placeholder {
+  color: #6b7280;
+
+  transition: 0.2s;
+}
+
+.mantos-input:focus::placeholder {
+  color: #8b93a4;
+}
+
+/* ============================= */
+/* ÍCONES */
+/* ============================= */
+
+.mantos-input-icon {
+  position: absolute;
+
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  color: #8b93a4;
+
+  transition: 0.25s;
+
+  pointer-events: none;
+}
+
+.mantos-input-icon-left {
+  left: 16px;
+}
+
+.mantos-input-icon-right {
+  right: 16px;
+}
+
+.mantos-input-icon svg {
+  width: 18px;
+
+  height: 18px;
+}
+
+.mantos-input-container:focus-within .mantos-input-icon {
+  color: var(--primary, #e31b23);
+}
+
+/* Padding automático */
+
+.mantos-input--with-left-icon {
+  padding-left: 48px;
+}
+
+.mantos-input--with-right-icon {
+  padding-right: 48px;
+}
+
+/* ============================= */
+
+.mantos-input-container--error {
+  border-color: #dc2626;
+}
+
+.mantos-input-container--error:focus-within {
+  border-color: #dc2626;
+
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.18);
+}
+
+.mantos-input-container--error .mantos-input-icon {
+  color: #dc2626;
+}
+
+/* ============================= */
+
+.mantos-input-helper {
+  font-size: 0.78rem;
+
+  color: #9ca3af;
+
+  padding-left: 4px;
+}
+
+.mantos-input-helper--error {
+  color: #ef4444;
+
+  font-weight: 500;
+}
+
+/* ============================= */
+
+.mantos-input:disabled {
+  cursor: not-allowed;
+
+  opacity: 0.65;
+}
+
+.mantos-input:disabled::placeholder {
+  color: #555;
+}
+
+/* ============================= */
+
+@media (max-width: 768px) {
+  .mantos-input-container {
+    height: 50px;
+  }
+
+  .mantos-input {
+    font-size: 0.92rem;
+  }
+}

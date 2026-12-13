@@ -1,0 +1,76 @@
+.mantos-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  font-weight: 600;
+  border-radius: 999px;
+
+  white-space: nowrap;
+}
+
+/* ========================= */
+/* Variants */
+/* ========================= */
+
+.mantos-badge--filled {
+  color: #fff;
+}
+
+.mantos-badge--outlined {
+  background: transparent;
+  border: 1px solid currentColor;
+}
+
+/* ========================= */
+/* Colors */
+/* ========================= */
+
+.mantos-badge--primary.mantos-badge--filled {
+  background: #e31b23;
+}
+
+.mantos-badge--success.mantos-badge--filled {
+  background: #16a34a;
+}
+
+.mantos-badge--warning.mantos-badge--filled {
+  background: #f59e0b;
+}
+
+.mantos-badge--danger.mantos-badge--filled {
+  background: #dc2626;
+}
+
+.mantos-badge--secondary.mantos-badge--filled {
+  background: #2b2b2b;
+}
+
+.mantos-badge--outlined {
+  color: #d6d6d6;
+}
+
+/* ========================= */
+/* Sizes */
+/* ========================= */
+
+.mantos-badge--sm {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 6px;
+  font-size: 0.7rem;
+}
+
+.mantos-badge--md {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 8px;
+  font-size: 0.78rem;
+}
+
+.mantos-badge--lg {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 12px;
+  font-size: 0.9rem;
+}

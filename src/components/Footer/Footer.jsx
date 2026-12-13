@@ -1,42 +1,61 @@
-// components/Footer/Footer.jsx
+import { AtSign, MessageCircle } from "lucide-react";
+import { Link } from "react-router-dom";
+
+import "./Footer.css";
+
+// Classes próprias ("site-footer-*") para não herdar as regras globais
+// legadas de ".footer" em styles.css
+const INSTAGRAM_USER = "piazadadosmantos";
+const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_USER}/`;
+const WHATSAPP_URL = "https://wa.me/5541999716047";
+
 export default function Footer() {
+  const year = new Date().getFullYear();
+
   return (
-    <footer className="footer">
-      <div className="footer-content">
-        {/* MARCA */}
-        <div className="footer-brand">
-          <img src="/images/logo.jpg" alt="Piazada dos Mantos" />
-          <div className="footer-brand-text">
+    <footer className="site-footer">
+      <div className="site-footer-content">
+        <Link to="/" className="site-footer-brand">
+          <img src="/images/logo.png" alt="" />
+
+          <div className="site-footer-brand-text">
             <strong>Piazada dos Mantos</strong>
-            <span>Seu catálogo de camisas de futebol. ⚽🔥</span>
+            <span>Seu catálogo de camisas de futebol.</span>
           </div>
-        </div>
+        </Link>
 
-        {/* CONTATOS */}
-        <div className="footer-contact">
-          <h4>Contato</h4>
+        <div className="site-footer-contact">
+          <h2 className="site-footer-title">Contato</h2>
 
-          <div className="socials">
-            <a
-              href="https://instagram.com/piazadadosmantos"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <i className="fab fa-instagram"></i>
-            </a>
+          <ul className="site-footer-links">
+            <li>
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Instagram @${INSTAGRAM_USER} (abre em nova aba)`}
+              >
+                <AtSign size={18} aria-hidden="true" />
+                <span>@{INSTAGRAM_USER}</span>
+              </a>
+            </li>
 
-            <a
-              href="https://wa.me/5541999716047"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <i className="fab fa-whatsapp"></i>
-            </a>
-          </div>
+            <li>
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp (abre em nova aba)"
+              >
+                <MessageCircle size={18} aria-hidden="true" />
+                <span>WhatsApp</span>
+              </a>
+            </li>
+          </ul>
         </div>
       </div>
 
-      <span className="footer-copy">© 2026 Piazada dos Mantos</span>
+      <p className="site-footer-copy">© {year} Piazada dos Mantos</p>
     </footer>
   );
 }
