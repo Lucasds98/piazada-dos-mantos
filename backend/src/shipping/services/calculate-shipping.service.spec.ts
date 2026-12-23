@@ -7,7 +7,10 @@ import {
 
 import { SettingsService } from '../../settings/settings.service';
 import { CepLocation, CepLocationResolver } from '../cep-location.resolver';
-import { CalculateShippingService } from './calculate-shipping.service';
+import {
+  CalculateShippingService,
+  ENTREGA_LOCAL,
+} from './calculate-shipping.service';
 import { ShippingSettingsService } from './shipping-settings.service';
 
 const ORIGEM_CEP = '83321090';
@@ -185,6 +188,11 @@ describe('CalculateShippingService — distância e grátis', () => {
     expect(resolver.locate).toHaveBeenCalledWith(ORIGEM_CEP);
     expect(result).toEqual({
       cep: '80010000',
+      modalidade: {
+        codigo: 'ENTREGA_LOCAL',
+        nome: 'Entrega local',
+        prazoDiasUteis: null,
+      },
       subtotal: 120,
       frete: 10,
       total: 130,
@@ -203,6 +211,33 @@ describe('CalculateShippingService — distância e grátis', () => {
     });
 
     expect(result).toMatchObject({ frete: 12.5, total: 412.5 });
+  });
+});
+
+describe('CalculateShippingService — modalidade', () => {
+  it.each([
+    ['faixa', 120],
+    ['frete grátis', 400],
+  ])(
+    '%s → entrega local, prazo não configurado (null, nunca estimado)',
+    async (_caso, subtotal) => {
+      const result = await quote(resolverAt(5), subtotal);
+
+      expect(result.modalidade).toEqual({
+        codigo: 'ENTREGA_LOCAL',
+        nome: 'Entrega local',
+        prazoDiasUteis: null,
+      });
+    },
+  );
+
+  it('cada cotação recebe a sua cópia (a constante não é compartilhada)', async () => {
+    const primeira = await quote(resolverAt(5), 120);
+    const segunda = await quote(resolverAt(5), 120);
+
+    expect(primeira.modalidade).not.toBe(segunda.modalidade);
+    expect(ENTREGA_LOCAL.prazoDiasUteis).toBeNull();
+    expect(Object.isFrozen(ENTREGA_LOCAL)).toBe(true);
   });
 });
 

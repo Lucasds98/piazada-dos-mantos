@@ -2,7 +2,10 @@ import { OrderStatus, TrackingEvent } from '@prisma/client';
 
 import {
   ORDER_STATUS_TRANSITIONS,
+  PAYMENT_CONFIRMATION_ONLY_STATUSES,
+  allowedAdminStatusTransitions,
   allowedStatusTransitions,
+  canAdminChangeStatus,
   canChangeStatus,
 } from './order-status.rules';
 import { resolveTracking, trackingClosedReason } from './order-tracking';
@@ -12,8 +15,8 @@ const ALL = Object.values(OrderStatus);
 describe('máquina de estados do status interno', () => {
   it('transições aprovadas (e somente elas)', () => {
     expect(ORDER_STATUS_TRANSITIONS).toEqual({
-      PENDING: ['WAITING_PAYMENT', 'PAID'],
-      WAITING_PAYMENT: ['PAID'],
+      PENDING: ['WAITING_PAYMENT', 'PAID', 'CANCELED'],
+      WAITING_PAYMENT: ['PAID', 'CANCELED'],
       PAID: ['PROCESSING'],
       PROCESSING: ['SHIPPED'],
       SHIPPED: ['DELIVERED'],
@@ -30,11 +33,13 @@ describe('máquina de estados do status interno', () => {
     ['PAID', 'PROCESSING'],
     ['PROCESSING', 'SHIPPED'],
     ['SHIPPED', 'DELIVERED'],
+    ['PENDING', 'CANCELED'],
+    ['WAITING_PAYMENT', 'CANCELED'],
   ] as const)('%s → %s permitido', (from, to) => {
     expect(canChangeStatus(from, to)).toBe(true);
   });
 
-  it('nenhum retrocesso, salto extra, repetição ou cancelamento/reembolso', () => {
+  it('nenhum retrocesso, salto extra, repetição, reembolso ou cancelamento depois de pago', () => {
     const permitidas = new Set(
       ALL.flatMap((from) =>
         allowedStatusTransitions(from).map((to) => `${from}>${to}`),
@@ -43,15 +48,51 @@ describe('máquina de estados do status interno', () => {
 
     for (const from of ALL) {
       expect(canChangeStatus(from, from)).toBe(false);
-      expect(canChangeStatus(from, OrderStatus.CANCELED)).toBe(false);
       expect(canChangeStatus(from, OrderStatus.REFUNDED)).toBe(false);
+    }
+
+    // Cancelamento só antes do pagamento
+    for (const from of [
+      'PAID',
+      'PROCESSING',
+      'SHIPPED',
+      'DELIVERED',
+      'CANCELED',
+      'REFUNDED',
+    ] as const) {
+      expect(canChangeStatus(from, OrderStatus.CANCELED)).toBe(false);
     }
 
     expect(canChangeStatus('PAID', 'PENDING')).toBe(false);
     expect(canChangeStatus('PENDING', 'PROCESSING')).toBe(false);
     expect(canChangeStatus('WAITING_PAYMENT', 'SHIPPED')).toBe(false);
     expect(canChangeStatus('DELIVERED', 'SHIPPED')).toBe(false);
-    expect(permitidas.size).toBe(6);
+    expect(permitidas.size).toBe(8);
+  });
+});
+
+describe('transições do ADMIN (sem marcar pagamento manualmente)', () => {
+  it('"Pago" só pela confirmação do pagamento', () => {
+    expect(PAYMENT_CONFIRMATION_ONLY_STATUSES).toEqual(['PAID']);
+
+    for (const from of ALL) {
+      expect(canAdminChangeStatus(from, OrderStatus.PAID)).toBe(false);
+      expect(allowedAdminStatusTransitions(from)).not.toContain('PAID');
+    }
+  });
+
+  it('opções do ADMIN = máquina completa menos "Pago"', () => {
+    expect(allowedAdminStatusTransitions('PENDING')).toEqual([
+      'WAITING_PAYMENT',
+      'CANCELED',
+    ]);
+    expect(allowedAdminStatusTransitions('WAITING_PAYMENT')).toEqual([
+      'CANCELED',
+    ]);
+    expect(allowedAdminStatusTransitions('PAID')).toEqual(['PROCESSING']);
+    expect(allowedAdminStatusTransitions('PROCESSING')).toEqual(['SHIPPED']);
+    expect(allowedAdminStatusTransitions('SHIPPED')).toEqual(['DELIVERED']);
+    expect(allowedAdminStatusTransitions('CANCELED')).toEqual([]);
   });
 });
 

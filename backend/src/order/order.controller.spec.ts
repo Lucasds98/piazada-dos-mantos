@@ -10,6 +10,7 @@ import { JwtStrategy } from '../auth/jwt.strategy';
 import { UsersService } from '../users/users.service';
 
 import { OrderController } from './order.controller';
+import { CancelOrderService } from './services/cancel-order.service';
 import { CorrectTrackingEventService } from './services/correct-tracking-event.service';
 import { CreateOrderService } from './services/create-order.service';
 import { FindOrderService } from './services/find-order.service';
@@ -42,8 +43,9 @@ describe('POST /orders (HTTP)', () => {
   const correctTracking = jest.fn();
   const updateStatus = jest.fn();
   const updateCarrier = jest.fn();
-  const findAll = jest.fn();
+  const list = jest.fn();
   const findOne = jest.fn();
+  const cancel = jest.fn();
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -55,7 +57,7 @@ describe('POST /orders (HTTP)', () => {
       providers: [
         JwtStrategy,
         { provide: CreateOrderService, useValue: { execute } },
-        { provide: FindOrderService, useValue: { findAll, findOne } },
+        { provide: FindOrderService, useValue: { list, findOne } },
         {
           provide: RegisterTrackingEventService,
           useValue: { execute: registerTracking },
@@ -72,13 +74,18 @@ describe('POST /orders (HTTP)', () => {
           provide: UpdateCarrierTrackingService,
           useValue: { execute: updateCarrier },
         },
+        { provide: CancelOrderService, useValue: { execute: cancel } },
         {
           provide: UsersService,
           useValue: {
-            findByEmail: (email: string) =>
-              Promise.resolve(
-                [USER, ADMIN].find((user) => user.email === email) ?? null,
-              ),
+            // Usuário do token: ativo e com a versão de sessão do token (tv: 0)
+            findById: (id: number) => {
+              const user = [USER, ADMIN].find((u) => u.id === id);
+
+              return Promise.resolve(
+                user ? { ...user, ativo: true, tokenVersion: 0 } : null,
+              );
+            },
           },
         },
       ],
@@ -96,10 +103,13 @@ describe('POST /orders (HTTP)', () => {
 
     token = `Bearer ${moduleRef
       .get(JwtService)
-      .sign({ sub: USER.id, email: USER.email, perfil: USER.perfil })}`;
-    adminToken = `Bearer ${moduleRef
-      .get(JwtService)
-      .sign({ sub: ADMIN.id, email: ADMIN.email, perfil: ADMIN.perfil })}`;
+      .sign({ sub: USER.id, email: USER.email, perfil: USER.perfil, tv: 0 })}`;
+    adminToken = `Bearer ${moduleRef.get(JwtService).sign({
+      sub: ADMIN.id,
+      email: ADMIN.email,
+      perfil: ADMIN.perfil,
+      tv: 0,
+    })}`;
   });
 
   afterAll(async () => {
@@ -109,8 +119,8 @@ describe('POST /orders (HTTP)', () => {
   beforeEach(() => {
     execute.mockReset();
     execute.mockResolvedValue({ codigo: 'PZM-20261002-AAAA' });
-    findAll.mockReset();
-    findAll.mockResolvedValue({ items: [], total: 0 });
+    list.mockReset();
+    list.mockResolvedValue({ items: [], total: 0 });
     findOne.mockReset();
     findOne.mockResolvedValue({ id: 5 });
     registerTracking.mockReset();
@@ -121,6 +131,8 @@ describe('POST /orders (HTTP)', () => {
     updateStatus.mockResolvedValue({ id: 5 });
     updateCarrier.mockReset();
     updateCarrier.mockResolvedValue({ id: 5 });
+    cancel.mockReset();
+    cancel.mockResolvedValue({ id: 5, status: 'CANCELED' });
   });
 
   const post = (body: object, auth = token) =>
@@ -149,6 +161,15 @@ describe('POST /orders (HTTP)', () => {
     );
   });
 
+  it('cartão de crédito é aceito (Checkout Integrado InfinitePay)', async () => {
+    await post({ ...VALID, metodoPagamento: 'CREDIT_CARD' }).expect(201);
+
+    expect(execute).toHaveBeenCalledWith(
+      expect.objectContaining({ id: USER.id }),
+      expect.objectContaining({ metodoPagamento: 'CREDIT_CARD' }),
+    );
+  });
+
   it('totalEsperado (trava de confirmação) chega ao service', async () => {
     await post({ ...VALID, totalEsperado: 184.99 }).expect(201);
 
@@ -172,6 +193,10 @@ describe('POST /orders (HTTP)', () => {
     ['sem endereço', { metodoPagamento: 'PIX' }],
     ['sem forma de pagamento', { enderecoId: 1 }],
     ['forma de pagamento inválida', { ...VALID, metodoPagamento: 'BITCOIN' }],
+    // E7.7: somente Pix e cartão de crédito (Checkout Integrado InfinitePay)
+    ['boleto', { ...VALID, metodoPagamento: 'BOLETO' }],
+    ['dinheiro', { ...VALID, metodoPagamento: 'CASH' }],
+    ['cartão de débito', { ...VALID, metodoPagamento: 'DEBIT_CARD' }],
     ['enderecoId texto', { ...VALID, enderecoId: 'abc' }],
     ['observação longa', { ...VALID, observacao: 'A'.repeat(501) }],
   ])('%s → 400', async (_caso, body) => {
@@ -195,19 +220,66 @@ describe('POST /orders (HTTP)', () => {
   describe('GET /orders e /orders/:id (HTTP)', () => {
     it.each(['/orders', '/orders/5'])('%s sem token → 401', async (url) => {
       await request(app.getHttpServer()).get(url).expect(401);
-      expect(findAll).not.toHaveBeenCalled();
+      expect(list).not.toHaveBeenCalled();
       expect(findOne).not.toHaveBeenCalled();
     });
 
-    it('lista com o usuário do token (query não define o dono)', async () => {
+    it('lista com o usuário do token', async () => {
       await request(app.getHttpServer())
-        .get('/orders?usuarioId=99')
+        .get('/orders')
         .set('Authorization', token)
         .expect(200);
 
-      expect(findAll).toHaveBeenCalledWith(
+      expect(list).toHaveBeenCalledWith(
         expect.objectContaining({ id: 10, perfil: 'CUSTOMER' }),
+        {},
       );
+    });
+
+    it.each(['usuarioId=99', 'cliente=99', 'perfil=ADMIN'])(
+      'query não define o dono (%s → 400)',
+      async (query) => {
+        await request(app.getHttpServer())
+          .get(`/orders?${query}`)
+          .set('Authorization', token)
+          .expect(400);
+
+        expect(list).not.toHaveBeenCalled();
+      },
+    );
+
+    it('filtros e paginação convertidos e repassados', async () => {
+      await request(app.getHttpServer())
+        .get(
+          '/orders?pagina=2&porPagina=10&status=PENDING&etapa=COMPRA_CONFIRMADA&busca=%20PZM%20',
+        )
+        .set('Authorization', token)
+        .expect(200);
+
+      expect(list).toHaveBeenCalledWith(expect.objectContaining({ id: 10 }), {
+        pagina: 2,
+        porPagina: 10,
+        status: 'PENDING',
+        etapa: 'COMPRA_CONFIRMADA',
+        busca: 'PZM',
+      });
+    });
+
+    it.each([
+      ['pagina=0'],
+      ['pagina=abc'],
+      ['porPagina=101'],
+      ['porPagina=0'],
+      ['status=QUALQUER'],
+      ['etapa=QUALQUER'],
+      [`busca=${'x'.repeat(101)}`],
+    ])('query inválida (%s) → 400', async (query) => {
+      await request(app.getHttpServer())
+        .get(`/orders?${query}`)
+        .set('Authorization', token)
+        .expect(400);
+
+      expect(list).not.toHaveBeenCalled();
     });
 
     it('consulta por id numérico com o usuário do token', async () => {
@@ -387,6 +459,37 @@ describe('POST /orders (HTTP)', () => {
     ])('rastreio: %s → 400', async (_caso, body) => {
       await patch('/orders/5/rastreio', body).expect(400);
       expect(updateCarrier).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('cancelamento pelo cliente', () => {
+    it('sem token → 401', async () => {
+      await request(app.getHttpServer())
+        .post('/orders/5/cancelamento')
+        .expect(401);
+      expect(cancel).not.toHaveBeenCalled();
+    });
+
+    it('o dono vem do token (nunca do body) e responde 200 com o pedido', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/orders/5/cancelamento')
+        .set('Authorization', token)
+        .send({ usuarioId: ADMIN.id })
+        .expect(200);
+
+      expect(res.body).toEqual({ id: 5, status: 'CANCELED' });
+      expect(cancel).toHaveBeenCalledWith(
+        expect.objectContaining({ id: USER.id, email: USER.email }),
+        5,
+      );
+    });
+
+    it('id inválido → 400', async () => {
+      await request(app.getHttpServer())
+        .post('/orders/abc/cancelamento')
+        .set('Authorization', token)
+        .expect(400);
+      expect(cancel).not.toHaveBeenCalled();
     });
   });
 });

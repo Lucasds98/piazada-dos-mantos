@@ -19,8 +19,26 @@ import {
 } from '../shipping.rules';
 import { ShippingSettingsService } from './shipping-settings.service';
 
+/**
+ * Modalidade de entrega da cotação. Hoje existe só a entrega local da loja
+ * (sem transportadora). prazoDiasUteis = null: prazo de entrega ainda NÃO
+ * configurado (decisão comercial pendente); o frontend não deve estimá-lo.
+ */
+export interface ShippingModalidade {
+  codigo: 'ENTREGA_LOCAL';
+  nome: string;
+  prazoDiasUteis: number | null;
+}
+
+export const ENTREGA_LOCAL: Readonly<ShippingModalidade> = Object.freeze({
+  codigo: 'ENTREGA_LOCAL',
+  nome: 'Entrega local',
+  prazoDiasUteis: null,
+});
+
 export interface ShippingResult {
   cep: string;
+  modalidade: ShippingModalidade;
   subtotal: number;
   frete: number;
   total: number;
@@ -78,6 +96,7 @@ export class CalculateShippingService {
     const subtotal = money(params.subtotal);
     const result = {
       cep,
+      modalidade: { ...ENTREGA_LOCAL },
       subtotal,
       faltaParaFreteGratis: faltaParaFreteGratis(subtotal, config),
     };

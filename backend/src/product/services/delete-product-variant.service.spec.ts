@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 
+import { ImageUploadService } from '../../storage/image-upload.service';
 import { DeleteProductVariantService } from './delete-product-variant.service';
 import {
   PrismaMock,
@@ -13,6 +14,12 @@ import {
 describe('DeleteProductVariantService', () => {
   let prisma: PrismaMock;
   let service: DeleteProductVariantService;
+  let imageUpload: { deleteUnreferenced: jest.Mock };
+
+  const R2_URL =
+    'https://img.exemplo.com/variantes/7/imagens/0b6a2f3e-1c2d-4e5f-8a9b-0c1d2e3f4a5b.jpg';
+  const LEGADA =
+    '/images/pais-teste/liga-teste/time-teste/23-24-01/variants/7/00.jpg';
 
   // Estrutura temporária: {tmp}/backend (cwd) e {tmp}/public/images/...
   let tmpRoot: string;
@@ -23,6 +30,7 @@ describe('DeleteProductVariantService', () => {
   const variantWithProduct = {
     id: 7,
     productId: 6,
+    images: [{ url: R2_URL }, { url: LEGADA }],
     product: {
       folder: '23-24-01',
       team: {
@@ -75,7 +83,15 @@ describe('DeleteProductVariantService', () => {
     writeFile(otherVariantDir, '00.jpg');
 
     prisma = createPrismaMock();
-    service = new DeleteProductVariantService(asPrismaService(prisma));
+    imageUpload = {
+      deleteUnreferenced: jest
+        .fn()
+        .mockResolvedValue({ removidas: 1, mantidas: 0, falhas: 0 }),
+    };
+    service = new DeleteProductVariantService(
+      asPrismaService(prisma),
+      imageUpload as unknown as ImageUploadService,
+    );
 
     prisma.productVariant.findFirst.mockResolvedValue(variantWithProduct);
     prisma.productVariant.delete.mockResolvedValue({ id: 7 });
@@ -144,6 +160,37 @@ describe('DeleteProductVariantService', () => {
     expect(prisma.productVariant.delete).toHaveBeenCalled();
     expect(result.success).toBe(true);
     expect(result.filesRemoved).toBe(false);
+  });
+
+  it('depois da exclusão, pede a remoção das imagens da variante no R2', async () => {
+    await service.execute(6, 7);
+
+    // O serviço de imagens só remove URLs do bucket que nada mais referencia
+    expect(imageUpload.deleteUnreferenced).toHaveBeenCalledWith([
+      R2_URL,
+      LEGADA,
+    ]);
+    expect(
+      prisma.productVariant.delete.mock.invocationCallOrder[0],
+    ).toBeLessThan(imageUpload.deleteUnreferenced.mock.invocationCallOrder[0]);
+  });
+
+  it('não remove imagens do R2 quando a exclusão no banco falha', async () => {
+    prisma.productVariant.delete.mockRejectedValue(new Error('falha no banco'));
+
+    await expect(service.execute(6, 7)).rejects.toThrow('falha no banco');
+
+    expect(imageUpload.deleteUnreferenced).not.toHaveBeenCalled();
+  });
+
+  it('não remove imagens do R2 quando há dependentes (409)', async () => {
+    mockDependencies({ orderItems: 1 });
+
+    await expect(service.execute(6, 7)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+
+    expect(imageUpload.deleteUnreferenced).not.toHaveBeenCalled();
   });
 
   it('funciona quando a variante não tem pasta de arquivos', async () => {

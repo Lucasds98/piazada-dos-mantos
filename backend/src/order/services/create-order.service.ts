@@ -3,6 +3,7 @@ import {
   ConflictException,
   HttpException,
   Injectable,
+  Logger,
 } from '@nestjs/common';
 import {
   OrderStatus,
@@ -17,8 +18,10 @@ import {
 import { AddressMapper } from '../../address/address.mapper';
 import { FindAddressService } from '../../address/services/find-address.service';
 import { FindCartService } from '../../cart/services/find-cart.service';
+import { ExpireOrdersService } from '../../payment/services/expire-orders.service';
 import { CartItemRulesValidator } from '../../cart/validators/cart-item-rules.validator';
 import { PrismaService } from '../../prisma/prisma.service';
+import { isTransactionConflict } from '../../prisma/transaction-conflict';
 import { CalculateShippingService } from '../../shipping/services/calculate-shipping.service';
 import {
   ConversaoConfirmadaDto,
@@ -33,6 +36,11 @@ import {
   availableStock,
   prazoDoModo,
 } from '../../product-variant-size/sale-mode';
+import {
+  LIMITE_PEDIDOS_ABERTOS,
+  OPEN_ORDER_STATUSES,
+  paymentDeadline,
+} from '../order-payment-deadline';
 import { ORDER_INCLUDE, OrderMapper } from '../order.mapper';
 import { OrderCodeService } from './order-code.service';
 
@@ -49,13 +57,30 @@ type Line = ResolvedItem & {
   quantidade: number;
 };
 
-// Colisão do código (corrida entre a checagem e o insert): refaz tudo
+// Colisão do código (corrida entre a checagem e o insert) ou conflito de
+// concorrência abortado pelo PostgreSQL (deadlock/serialização): refaz tudo
 const MAX_TRANSACTION_ATTEMPTS = 3;
+
+export const CONCORRENCIA_PEDIDO =
+  'Muitas compras simultâneas destes itens agora. Nada foi cobrado nem reservado: tente finalizar novamente.';
+
+/** Espera curta e variável antes de repetir (evita repetir em sincronia). */
+const backoff = (attempt: number) =>
+  new Promise((resolve) =>
+    setTimeout(resolve, 20 * attempt + Math.floor(Math.random() * 30)),
+  );
 
 const money = (value: number) => Number(value.toFixed(2));
 
+/** pg_advisory_xact_lock(classe, usuarioId): compras do mesmo cliente em fila. */
+export const LOCK_CLIENTE_CLASSE = 74202;
+
+export const LIMITE_PEDIDOS_MENSAGEM = `Você já tem ${LIMITE_PEDIDOS_ABERTOS} pedidos aguardando pagamento. Pague ou cancele um deles em "Meus pedidos" para fazer um novo pedido.`;
+
 @Injectable()
 export class CreateOrderService {
+  private readonly logger = new Logger(CreateOrderService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly findCartService: FindCartService,
@@ -63,6 +88,7 @@ export class CreateOrderService {
     private readonly findAddressService: FindAddressService,
     private readonly orderCodeService: OrderCodeService,
     private readonly calculateShippingService: CalculateShippingService,
+    private readonly expireOrders: ExpireOrdersService,
   ) {}
 
   /**
@@ -158,6 +184,17 @@ export class CreateOrderService {
       (line) => line.item.valorUnitario !== line.price.total,
     );
 
+    // Pedidos vencidos do próprio cliente expiram antes (liberam estoque e
+    // vaga no limite). Falha aqui não impede a compra: o limite é conferido
+    // de novo dentro da transação.
+    try {
+      await this.expireOrders.expireOverdueForUser(usuario.id);
+    } catch (error) {
+      this.logger.warn(
+        `Expiração sob demanda (cliente ${usuario.id}) falhou: ${(error as Error)?.message ?? error}`,
+      );
+    }
+
     for (let attempt = 1; ; attempt++) {
       try {
         const order = await this.prisma.$transaction(
@@ -186,6 +223,18 @@ export class CreateOrderService {
 
         if (codeCollision && attempt < MAX_TRANSACTION_ATTEMPTS) continue;
 
+        // Deadlock/serialização: o PostgreSQL desfez esta transação inteira
+        // (estoque, pedido e carrinho intactos), então repetir é seguro. A
+        // repetição revalida tudo e pode terminar em 409 de estoque.
+        if (isTransactionConflict(error)) {
+          if (attempt < MAX_TRANSACTION_ATTEMPTS) {
+            await backoff(attempt);
+            continue;
+          }
+
+          throw new ConflictException(CONCORRENCIA_PEDIDO);
+        }
+
         throw error;
       }
     }
@@ -206,6 +255,11 @@ export class CreateOrderService {
     },
   ) {
     const { usuario, lines, address, data } = params;
+
+    // 0. Limite de pedidos abertos: compras do mesmo cliente entram em fila
+    //    (trava por cliente até o fim desta transação) e a contagem já vê os
+    //    pedidos criados pelas transações anteriores
+    await this.ensureOpenOrdersLimit(tx, usuario.id);
 
     // 1. O carrinho não pode ter mudado desde a validação
     await this.ensureCartUnchanged(tx, usuario.id, lines);
@@ -236,6 +290,8 @@ export class CreateOrderService {
         frete: params.frete,
         total: params.total,
         status: OrderStatus.PENDING,
+        // Prazo de pagamento (Pix 2 h, cartão 24 h) contado de agora
+        expiraEm: paymentDeadline(data.metodoPagamento, new Date()),
         observacao: data.observacao ?? null,
         itens: {
           create: finalLines.map((line) => this.toOrderItem(line)),
@@ -275,6 +331,38 @@ export class CreateOrderService {
     await this.clearOrderedItems(tx, usuario.id, lines);
 
     return order;
+  }
+
+  /**
+   * No máximo LIMITE_PEDIDOS_ABERTOS pedidos PENDING/WAITING_PAYMENT por
+   * cliente. A trava transacional por cliente (pg_advisory_xact_lock) vem
+   * antes de qualquer trava de estoque e só é disputada por compras do
+   * mesmo cliente: requisições simultâneas não passam do limite.
+   */
+  private async ensureOpenOrdersLimit(
+    tx: Prisma.TransactionClient,
+    usuarioId: number,
+  ) {
+    await tx.$executeRaw(
+      Prisma.sql`SELECT pg_advisory_xact_lock(${LOCK_CLIENTE_CLASSE}::int, ${usuarioId}::int)`,
+    );
+
+    const abertos = await tx.order.count({
+      where: {
+        usuarioId,
+        status: { in: [...OPEN_ORDER_STATUSES] },
+      },
+    });
+
+    if (abertos >= LIMITE_PEDIDOS_ABERTOS) {
+      throw new ConflictException({
+        statusCode: 409,
+        code: 'LIMITE_PEDIDOS_ABERTOS',
+        message: LIMITE_PEDIDOS_MENSAGEM,
+        limite: LIMITE_PEDIDOS_ABERTOS,
+        abertos,
+      });
+    }
   }
 
   /** Itens (id, quantidade, updatedAt) iguais aos validados. */
@@ -324,6 +412,11 @@ export class CreateOrderService {
    * Baixa condicional por tamanho: só altera a linha se ainda houver estoque
    * disponível (quantidade − reservado). Em pedidos simultâneos pela última
    * unidade, apenas uma transação consegue; a outra recebe 409.
+   *
+   * As linhas de estoque são travadas SEMPRE em ordem crescente de tamanho
+   * (variantSizeId), a mesma ordem da devolução no cancelamento: dois pedidos
+   * com os mesmos tamanhos em ordens diferentes no carrinho esperam um pelo
+   * outro em vez de entrar em deadlock.
    */
   private async decreaseStock(
     tx: Prisma.TransactionClient,
@@ -352,7 +445,9 @@ export class CreateOrderService {
 
     const movements: Prisma.StockMovementUncheckedCreateInput[] = [];
 
-    for (const [variantSizeId, entry] of bySize) {
+    const ordered = [...bySize].sort(([a], [b]) => a - b);
+
+    for (const [variantSizeId, entry] of ordered) {
       const { count } = await tx.stock.updateMany({
         where: {
           variantSizeId,

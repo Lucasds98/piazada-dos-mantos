@@ -2,10 +2,12 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   Param,
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -16,9 +18,11 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 import { CorrectTrackingEventDto } from './dto/correct-tracking-event.dto';
 import { CreateOrderDto } from './dto/create-order.dto';
+import { ListOrdersQueryDto } from './dto/list-orders-query.dto';
 import { RegisterTrackingEventDto } from './dto/register-tracking-event.dto';
 import { UpdateCarrierTrackingDto } from './dto/update-carrier-tracking.dto';
 import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
+import { CancelOrderService } from './services/cancel-order.service';
 import { CorrectTrackingEventService } from './services/correct-tracking-event.service';
 import { CreateOrderService } from './services/create-order.service';
 import { FindOrderService } from './services/find-order.service';
@@ -45,11 +49,16 @@ export class OrderController {
     private readonly correctTrackingEventService: CorrectTrackingEventService,
     private readonly updateOrderStatusService: UpdateOrderStatusService,
     private readonly updateCarrierTrackingService: UpdateCarrierTrackingService,
+    private readonly cancelOrderService: CancelOrderService,
   ) {}
 
+  /** Filtros e paginação opcionais; o escopo (dono) vem só do token. */
   @Get()
-  findAll(@Req() req: AuthenticatedRequest) {
-    return this.findOrderService.findAll(req.user);
+  findAll(
+    @Req() req: AuthenticatedRequest,
+    @Query() query: ListOrdersQueryDto,
+  ) {
+    return this.findOrderService.list(req.user, query);
   }
 
   @Get(':id')
@@ -65,7 +74,25 @@ export class OrderController {
     return this.createOrderService.execute(req.user, data);
   }
 
-  /** ADMIN: altera o status interno (máquina de estados do backend). */
+  /**
+   * Cliente: cancela o PRÓPRIO pedido, só antes do pagamento (Pendente ou
+   * Aguardando pagamento). Pedido de outra conta → 404. Devolve o pedido
+   * atualizado (visão do cliente). Não invalida link já emitido.
+   */
+  @Post(':id/cancelamento')
+  @HttpCode(200)
+  cancel(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.cancelOrderService.execute(req.user, id);
+  }
+
+  /**
+   * ADMIN: altera o status interno (máquina de estados do backend). "Pago"
+   * não é aceito (só a confirmação do pagamento o define); cancelamento
+   * exige motivo e devolve o estoque da venda.
+   */
   @UseGuards(AdminGuard)
   @Patch(':id/status')
   updateStatus(

@@ -1,5 +1,5 @@
 import { NotFoundException } from '@nestjs/common';
-import { PerfilUsuario, Prisma } from '@prisma/client';
+import { OrderStatus, PerfilUsuario, Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../prisma/prisma.service';
 import { FindOrderService } from './find-order.service';
@@ -19,6 +19,9 @@ function orderRow(overrides: Record<string, unknown> = {}) {
     frete: new Prisma.Decimal('0'),
     total: new Prisma.Decimal('320.00'),
     status: 'PENDING',
+    expiraEm: new Date('2026-10-02T14:00:00Z'),
+    canceladoEm: null,
+    motivoCancelamento: null,
     observacao: null,
     codigoRastreio: null,
     transportadora: null,
@@ -98,6 +101,7 @@ describe('FindOrderService', () => {
   let prisma: {
     order: { findMany: jest.Mock; count: jest.Mock; findFirst: jest.Mock };
     $transaction: jest.Mock;
+    $queryRaw: jest.Mock;
   };
   let service: FindOrderService;
 
@@ -110,6 +114,14 @@ describe('FindOrderService', () => {
       },
       $transaction: jest.fn((operations: Promise<unknown>[]) =>
         Promise.all(operations),
+      ),
+      // Pedidos com pagamento que exige atenção: ids 31 e 32
+      $queryRaw: jest.fn((sql: { sql: string }) =>
+        Promise.resolve(
+          sql.sql.includes('count(*)')
+            ? [{ total: 2 }]
+            : [{ id: 31 }, { id: 32 }],
+        ),
       ),
     };
 
@@ -181,6 +193,11 @@ describe('FindOrderService', () => {
             ],
             entrega: { cidade: 'Curitiba', estado: 'PR' },
             pagamento: { metodo: 'PIX', status: 'PENDING' },
+            // Prazo de pagamento e cancelamento pelo cliente
+            expiraEm: new Date('2026-10-02T14:00:00Z'),
+            canceladoEm: null,
+            motivoCancelamento: null,
+            podeCancelar: true,
             codigoAcompanhamento: 'PIAZADA#7K4M9X',
             acompanhamentoAtual: {
               evento: 'COMPRA_CONFIRMADA',
@@ -386,6 +403,248 @@ describe('FindOrderService', () => {
       const { items } = await service.findAll(ADMIN);
 
       expect(items[0]).toMatchObject({ temRastreio: true });
+    });
+  });
+
+  describe('filtros e paginação (GET /orders)', () => {
+    it('sem pagina/porPagina: lista completa, sem campos de paginação', async () => {
+      const result = await service.list(CUSTOMER, {});
+
+      expect(result).toEqual({
+        items: expect.any(Array) as unknown[],
+        total: 1,
+      });
+      expect(
+        (prisma.order.findMany.mock.calls[0] as [Record<string, unknown>])[0],
+      ).toMatchObject({ skip: undefined, take: undefined });
+    });
+
+    it('pagina/porPagina → skip/take e totais', async () => {
+      prisma.order.count.mockResolvedValue(45);
+
+      const result = await service.list(ADMIN, { pagina: 3, porPagina: 20 });
+
+      expect(
+        (prisma.order.findMany.mock.calls[0] as [Record<string, unknown>])[0],
+      ).toMatchObject({ skip: 40, take: 20 });
+      expect(result).toMatchObject({
+        total: 45,
+        pagina: 3,
+        porPagina: 20,
+        totalPaginas: 3,
+      });
+    });
+
+    it('paginada: opções dos filtros vêm do backend (status e etapas)', async () => {
+      const result = (await service.list(ADMIN, { pagina: 1 })) as {
+        filtros: {
+          status: { value: string; label: string }[];
+          etapas: { value: string; label: string }[];
+        };
+      };
+
+      expect(result.filtros.status).toContainEqual({
+        value: 'WAITING_PAYMENT',
+        label: 'Aguardando pagamento',
+      });
+      expect(result.filtros.status).toHaveLength(8);
+      expect(result.filtros.etapas[0]).toEqual({
+        value: 'COMPRA_CONFIRMADA',
+        label: 'Compra confirmada',
+      });
+      expect(result.filtros.etapas).toHaveLength(9);
+    });
+
+    it('ADMIN: atencaoPagamento filtra pelos pedidos que exigem tratamento manual', async () => {
+      await service.list(ADMIN, { pagina: 1, atencaoPagamento: true });
+
+      const sql = (prisma.$queryRaw.mock.calls[0] as [{ sql: string }])[0].sql;
+      // Mesmo critério do mapper: pago em cancelado ou alerta registrado
+      expect(sql).toContain(`o.status = 'CANCELED' AND p.status = 'PAID'`);
+      expect(sql).toContain(`jsonb_array_length(p.payload -> 'alertas') > 0`);
+      expect(whereOf(prisma.order.findMany)).toEqual({
+        AND: [{}, { id: { in: [31, 32] } }],
+      });
+    });
+
+    it('ADMIN paginado: total de pedidos que exigem atenção, independente dos filtros', async () => {
+      const result = await service.list(ADMIN, {
+        pagina: 1,
+        status: OrderStatus.PENDING,
+      });
+
+      expect(result).toMatchObject({ atencaoPagamentoTotal: 2 });
+      expect(whereOf(prisma.order.findMany)).toEqual({
+        AND: [{}, { status: OrderStatus.PENDING }],
+      });
+    });
+
+    it('CUSTOMER: filtro e total de atenção são ignorados (nada é consultado)', async () => {
+      const result = await service.list(CUSTOMER, {
+        pagina: 1,
+        atencaoPagamento: true,
+      });
+
+      expect(prisma.$queryRaw).not.toHaveBeenCalled();
+      expect(result).not.toHaveProperty('atencaoPagamentoTotal');
+      expect(whereOf(prisma.order.findMany)).toEqual({
+        usuarioId: CUSTOMER.id,
+      });
+    });
+
+    it('só pagina: 20 por página; total 0 → 1 página', async () => {
+      prisma.order.count.mockResolvedValue(0);
+      prisma.order.findMany.mockResolvedValue([]);
+
+      const result = await service.list(ADMIN, { pagina: 1 });
+
+      expect(result).toMatchObject({ porPagina: 20, totalPaginas: 1 });
+    });
+
+    it('CUSTOMER: filtros nunca afrouxam o escopo do dono', async () => {
+      await service.list(CUSTOMER, {
+        status: 'PENDING',
+        busca: 'lucas',
+      });
+
+      const where = whereOf(prisma.order.findMany) as {
+        AND: Record<string, unknown>[];
+      };
+
+      expect(where.AND[0]).toEqual({ usuarioId: 10 });
+      expect(where.AND).toContainEqual({ status: 'PENDING' });
+      // Busca do cliente: só códigos (nome/e-mail é coisa do ADMIN)
+      expect(JSON.stringify(where.AND[2])).not.toContain('usuario');
+      expect(whereOf(prisma.order.count)).toEqual(where);
+    });
+
+    it('ADMIN: busca em código, PIAZADA#, nome e e-mail (sem diferenciar maiúsculas)', async () => {
+      await service.list(ADMIN, { busca: 'Lucas' });
+
+      const contains = { contains: 'Lucas', mode: 'insensitive' };
+
+      expect(whereOf(prisma.order.findMany)).toEqual({
+        AND: [
+          {},
+          {
+            OR: [
+              { codigo: contains },
+              { codigoAcompanhamento: contains },
+              { usuario: { nome: contains } },
+              { usuario: { email: contains } },
+            ],
+          },
+        ],
+      });
+    });
+
+    it('etapa = evento atual: tem o evento e nenhum posterior', async () => {
+      await service.list(ADMIN, { etapa: 'EM_PRODUCAO' });
+
+      const where = whereOf(prisma.order.findMany) as {
+        AND: {
+          acompanhamento: { some: unknown; none: { evento: { in: string[] } } };
+        }[];
+      };
+      const filtro = where.AND[1].acompanhamento;
+
+      expect(filtro.some).toEqual({ evento: 'EM_PRODUCAO' });
+      expect(filtro.none.evento.in).toEqual([
+        'DESPACHADO',
+        'CHEGOU_BRASIL',
+        'EM_CURITIBA',
+        'SAIU_PARA_ENTREGA',
+        'ENTREGUE',
+      ]);
+    });
+
+    it('etapa final (ENTREGUE): sem lista de posteriores', async () => {
+      await service.list(ADMIN, { etapa: 'ENTREGUE' });
+
+      const where = whereOf(prisma.order.findMany) as {
+        AND: { acompanhamento: Record<string, unknown> }[];
+      };
+
+      expect(where.AND[1].acompanhamento).toEqual({
+        some: { evento: 'ENTREGUE' },
+      });
+    });
+  });
+
+  describe('histórico de status', () => {
+    const comHistorico = () =>
+      orderRow({
+        status: 'CANCELED',
+        historico: [
+          {
+            id: 1,
+            orderId: 1,
+            status: 'PENDING',
+            descricao: 'Pedido criado.',
+            usuario: 'lucas@teste.local',
+            createdAt: new Date('2026-10-02T12:00:00Z'),
+          },
+          {
+            id: 2,
+            orderId: 1,
+            status: 'CANCELED',
+            descricao:
+              'Status alterado de "Pendente" para "Cancelado". Cliente pediu por telefone (nota interna).',
+            usuario: 'admin@teste.local',
+            createdAt: new Date('2026-10-03T12:00:00Z'),
+          },
+        ],
+      });
+
+    it('ADMIN: descrição completa e quem alterou', async () => {
+      prisma.order.findFirst.mockResolvedValue(comHistorico());
+
+      const order = await service.findOne(ADMIN, 1);
+
+      expect(order.historico).toEqual([
+        expect.objectContaining({
+          status: 'PENDING',
+          descricao: 'Pedido criado.',
+          usuario: 'lucas@teste.local',
+        }),
+        expect.objectContaining({
+          status: 'CANCELED',
+          usuario: 'admin@teste.local',
+          descricao: expect.stringContaining('nota interna') as string,
+        }),
+      ]);
+    });
+
+    it('CUSTOMER: só o fato, sem observação interna nem responsável', async () => {
+      prisma.order.findFirst.mockResolvedValue(comHistorico());
+
+      const order = await service.findOne(CUSTOMER, 1);
+
+      expect(order.historico).toEqual([
+        {
+          id: 1,
+          status: 'PENDING',
+          descricao: 'Pedido criado.',
+          createdAt: new Date('2026-10-02T12:00:00Z'),
+        },
+        {
+          id: 2,
+          status: 'CANCELED',
+          descricao: 'Status alterado para "Cancelado".',
+          createdAt: new Date('2026-10-03T12:00:00Z'),
+        },
+      ]);
+      expect(JSON.stringify(order)).not.toContain('nota interna');
+      expect(JSON.stringify(order)).not.toContain('admin@teste.local');
+    });
+
+    it('ADMIN: ações sem "Pago" (só a confirmação do pagamento o define)', async () => {
+      const order = await service.findOne(ADMIN, 1);
+
+      expect(order.acoes?.statusPermitidos).toEqual([
+        'WAITING_PAYMENT',
+        'CANCELED',
+      ]);
     });
   });
 });

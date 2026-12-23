@@ -93,6 +93,19 @@ describe('rótulo, imagem e prazo do snapshot', () => {
     );
   });
 
+  it('imagem: URL absoluta do R2 é gravada no pedido sem alteração', () => {
+    const r2 =
+      'https://img.exemplo.com/variantes/7/imagens/0b6a2f3e-1c2d-4e5f-8a9b-0c1d2e3f4a5b.jpg';
+
+    // Fica no histórico do pedido; a limpeza do R2 nunca remove essa URL
+    expect(
+      orderItemImage({
+        variantImages: [{ url: r2, principal: true, ordem: 0 }],
+        product,
+      }),
+    ).toBe(r2);
+  });
+
   it('imagem: sem nenhuma imagem → null', () => {
     expect(
       orderItemImage({

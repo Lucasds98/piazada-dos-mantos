@@ -8,12 +8,16 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 import { PrismaService } from '../../prisma/prisma.service';
+import { ImageUploadService } from '../../storage/image-upload.service';
 
 @Injectable()
 export class DeleteProductVariantService {
   private readonly logger = new Logger(DeleteProductVariantService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly imageUpload: ImageUploadService,
+  ) {}
 
   async execute(productId: number, variantId: number) {
     const variant = await this.prisma.productVariant.findFirst({
@@ -25,6 +29,7 @@ export class DeleteProductVariantService {
         },
       },
       include: {
+        images: { select: { url: true } },
         product: {
           include: {
             team: {
@@ -99,6 +104,12 @@ export class DeleteProductVariantService {
 
     // Só depois da exclusão confirmada no banco: remove a pasta da variante
     const filesRemoved = await this.removeVariantFolder(variantDir, variantId);
+
+    // Imagens da variante no R2 (as do banco saíram em cascata); mantém as
+    // que ainda forem referenciadas por outro registro ou pedido
+    await this.imageUpload.deleteUnreferenced(
+      variant.images.map((image) => image.url),
+    );
 
     return {
       success: true,

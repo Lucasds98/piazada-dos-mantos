@@ -2,7 +2,7 @@ import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
-  IsEnum,
+  IsIn,
   IsInt,
   IsNumber,
   IsOptional,
@@ -14,6 +14,7 @@ import {
 import { PaymentMethod } from '@prisma/client';
 
 import { trimToNull } from '../../address/validators/address.validators';
+import { ONLINE_PAYMENT_METHODS } from '../../payment/services/create-checkout.service';
 
 /** Conversão para sob encomenda que o cliente revisou e confirmou. */
 export class ConversaoConfirmadaDto {
@@ -35,8 +36,8 @@ export class CreateOrderDto {
   @Min(1)
   enderecoId!: number;
 
-  // Payment.metodo é obrigatório no schema (sem gateway nesta fase)
-  @IsEnum(PaymentMethod, { message: 'Forma de pagamento inválida.' })
+  // Checkout Integrado InfinitePay: somente Pix e cartão de crédito
+  @IsIn(ONLINE_PAYMENT_METHODS, { message: 'Forma de pagamento inválida.' })
   metodoPagamento!: PaymentMethod;
 
   @IsOptional()
