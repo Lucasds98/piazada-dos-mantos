@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { SettingsModule } from '../settings/settings.module';
+import { StorageModule } from '../storage/storage.module';
 
 import { ProductVariantController } from './product-variant.controller';
 
@@ -24,7 +25,7 @@ import { ProductVariantRulesValidator } from './validators/product-variant-rules
 import { PriceCalculationService } from '../settings/price-calculation.service';
 
 @Module({
-  imports: [SettingsModule],
+  imports: [SettingsModule, StorageModule],
 
   controllers: [ProductVariantController],
 

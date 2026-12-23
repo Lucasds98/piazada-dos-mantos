@@ -1,13 +1,19 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
-import * as fs from 'fs';
-import * as path from 'path';
-
 import { PrismaService } from '../../prisma/prisma.service';
+import { ImageUploadService } from '../../storage/image-upload.service';
 
+/**
+ * Remove uma foto da variante: registro apagado e ordem reorganizada numa
+ * transação; depois do commit, o objeto sai do R2 só se nada mais o
+ * referencia. Caminhos antigos (/images) não são tocados.
+ */
 @Injectable()
 export class DeleteProductVariantPhotoService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly imageUpload: ImageUploadService,
+  ) {}
 
   async execute(productId: number, variantId: number, photoId: number) {
     const photo = await this.prisma.productVariantPhoto.findFirst({
@@ -27,107 +33,35 @@ export class DeleteProductVariantPhotoService {
       throw new NotFoundException('Foto não encontrada na variante.');
     }
 
-    const variant = await this.prisma.productVariant.findFirst({
-      where: {
-        id: variantId,
-        productId,
-        product: {
-          deletedAt: null,
+    await this.prisma.$transaction(async (tx) => {
+      await tx.productVariantPhoto.delete({
+        where: {
+          id: photoId,
         },
-      },
-      include: {
-        product: {
-          include: {
-            team: {
-              include: {
-                league: {
-                  include: {
-                    country: true,
-                  },
-                },
-              },
+      });
+
+      const restantes = await tx.productVariantPhoto.findMany({
+        where: {
+          variantId,
+        },
+        orderBy: [{ ordem: 'asc' }, { id: 'asc' }],
+      });
+
+      for (let index = 0; index < restantes.length; index++) {
+        if (restantes[index].ordem !== index) {
+          await tx.productVariantPhoto.update({
+            where: {
+              id: restantes[index].id,
             },
-          },
-        },
-      },
-    });
-
-    if (!variant) {
-      throw new NotFoundException('Variante não encontrada.');
-    }
-
-    const remainingPhotos = await this.prisma.productVariantPhoto.findMany({
-      where: {
-        variantId,
-        id: {
-          not: photoId,
-        },
-      },
-      orderBy: [{ ordem: 'asc' }, { id: 'asc' }],
-    });
-
-    const destination = path.resolve(
-      process.cwd(),
-      '..',
-      'public',
-      'images',
-      variant.product.team.league.country.slug,
-      variant.product.team.league.slug,
-      variant.product.team.slug,
-      variant.product.folder,
-      'variants',
-      String(variant.id),
-      'photos',
-    );
-
-    const fileName = path.basename(photo.url);
-
-    const filePath = path.join(destination, fileName);
-
-    console.log('====================================');
-    console.log('DELETE FOTO');
-    console.log('process.cwd():', process.cwd());
-    console.log('destination:', destination);
-    console.log('fileName:', fileName);
-    console.log('filePath:', filePath);
-    console.log('arquivo existe?:', fs.existsSync(filePath));
-    console.log('====================================');
-
-    if (fs.existsSync(filePath)) {
-      fs.unlinkSync(filePath);
-
-      console.log('Arquivo removido:', !fs.existsSync(filePath));
-    } else {
-      console.log('Arquivo não encontrado para remoção.');
-    }
-
-    await this.prisma.productVariantPhoto.delete({
-      where: {
-        id: photoId,
-      },
-    });
-
-    const photosAfterDelete = await this.prisma.productVariantPhoto.findMany({
-      where: {
-        variantId,
-      },
-      orderBy: [{ ordem: 'asc' }, { id: 'asc' }],
-    });
-
-    for (let index = 0; index < photosAfterDelete.length; index++) {
-      const currentPhoto = photosAfterDelete[index];
-
-      if (currentPhoto.ordem !== index) {
-        await this.prisma.productVariantPhoto.update({
-          where: {
-            id: currentPhoto.id,
-          },
-          data: {
-            ordem: index,
-          },
-        });
+            data: {
+              ordem: index,
+            },
+          });
+        }
       }
-    }
+    });
+
+    await this.imageUpload.deleteUnreferenced([photo.url]);
 
     return {
       success: true,

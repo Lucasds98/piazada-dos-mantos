@@ -1,20 +1,29 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-
-import * as fs from 'fs';
-import * as path from 'path';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { PrismaService } from '../../prisma/prisma.service';
-import { generateFileName } from '../../media/utils/file-name.util';
+import { ImageUploadService } from '../../storage/image-upload.service';
+import { UploadedImageFile } from '../../storage/image-upload.rules';
 
+/** Quantidade por envio (a mesma do FilesInterceptor do controller). */
+export const VARIANT_PHOTOS_MAX = 10;
+
+/**
+ * Substitui as fotos da variante, com a mesma ordem segura das imagens:
+ * envio ao R2 → troca dos registros em transação → remoção, depois do
+ * commit, só das fotos antigas que nada mais referencia.
+ */
 @Injectable()
 export class UploadProductVariantPhotosService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly imageUpload: ImageUploadService,
+  ) {}
 
-  async execute(productId: number, variantId: number, files: any[]) {
+  async execute(
+    productId: number,
+    variantId: number,
+    files: UploadedImageFile[],
+  ) {
     const variant = await this.prisma.productVariant.findFirst({
       where: {
         id: variantId,
@@ -23,129 +32,54 @@ export class UploadProductVariantPhotosService {
           deletedAt: null,
         },
       },
-      include: {
-        product: {
-          include: {
-            team: {
-              include: {
-                league: {
-                  include: {
-                    country: true,
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
+      select: { id: true },
     });
 
     if (!variant) {
       throw new NotFoundException('Variante não encontrada.');
     }
 
-    if (!files || files.length === 0) {
-      throw new BadRequestException('Nenhuma foto foi enviada.');
-    }
-
-    const product = variant.product;
-
-    const destination = path.resolve(
-      process.cwd(),
-      '..',
-      'public',
-      'images',
-      product.team.league.country.slug,
-      product.team.league.slug,
-      product.team.slug,
-      product.folder,
-      'variants',
-      String(variant.id),
-      'photos',
-    );
-
-    console.log('====================================');
-    console.log('1 - UPLOAD DE FOTOS DA VARIANTE');
-    console.log('Product ID:', productId);
-    console.log('Variant ID:', variantId);
-    console.log('Destination:', destination);
-    console.log('Files:', files.length);
-    console.log('====================================');
-
-    if (!fs.existsSync(destination)) {
-      fs.mkdirSync(destination, {
-        recursive: true,
-      });
-
-      console.log('2 - Pasta criada');
-    }
-
-    const oldFiles = fs.readdirSync(destination);
-
-    console.log('3 - Fotos antigas:', oldFiles);
-
-    for (const file of oldFiles) {
-      const filePath = path.join(destination, file);
-
-      if (fs.statSync(filePath).isFile()) {
-        fs.unlinkSync(filePath);
-      }
-    }
-
-    console.log('4 - Fotos antigas removidas');
-
-    await this.prisma.productVariantPhoto.deleteMany({
-      where: {
-        variantId,
-      },
+    const urls = await this.imageUpload.uploadAll(files, {
+      prefix: `variantes/${variantId}/fotos`,
+      maxCount: VARIANT_PHOTOS_MAX,
+      vazio: 'Nenhuma foto foi enviada.',
     });
 
-    console.log('5 - Registros antigos removidos');
+    let antigas: string[];
 
-    const uploaded: string[] = [];
+    try {
+      antigas = await this.prisma.$transaction(async (tx) => {
+        const atuais = await tx.productVariantPhoto.findMany({
+          where: { variantId },
+          select: { url: true },
+        });
 
-    for (let index = 0; index < files.length; index++) {
-      const file = files[index];
+        await tx.productVariantPhoto.deleteMany({ where: { variantId } });
 
-      const fileName = generateFileName(index, file.originalname);
+        await tx.productVariantPhoto.createMany({
+          data: urls.map((url, index) => ({
+            variantId,
+            url,
+            ordem: index,
+          })),
+        });
 
-      const fullPath = path.join(destination, fileName);
-
-      fs.writeFileSync(fullPath, file.buffer);
-
-      uploaded.push(fileName);
-
-      console.log(`6 - Foto ${index + 1} salva:`, fileName);
-    }
-
-    for (let index = 0; index < uploaded.length; index++) {
-      const fileName = uploaded[index];
-
-      const url =
-        `/images/${product.team.league.country.slug}` +
-        `/${product.team.league.slug}` +
-        `/${product.team.slug}` +
-        `/${product.folder}` +
-        `/variants/${variant.id}/photos/${fileName}`;
-
-      await this.prisma.productVariantPhoto.create({
-        data: {
-          variantId,
-          url,
-          ordem: index,
-        },
+        return atuais.map((foto) => foto.url);
       });
-
-      console.log(`7 - Registro ${index + 1} criado:`, url);
+    } catch (error) {
+      await this.imageUpload.discard(urls);
+      throw error;
     }
 
-    console.log('8 - Upload das fotos finalizado');
+    await this.imageUpload.deleteUnreferenced(
+      antigas.filter((url) => !urls.includes(url)),
+    );
 
     return {
       success: true,
       variantId,
-      total: uploaded.length,
-      files: uploaded,
+      total: urls.length,
+      files: urls,
     };
   }
 }

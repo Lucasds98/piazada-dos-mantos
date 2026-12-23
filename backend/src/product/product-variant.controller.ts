@@ -12,7 +12,10 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 
-import { FilesInterceptor } from '@nestjs/platform-express';
+import { ImageFilesInterceptor } from '../storage/image-files.interceptor';
+import type { UploadedImageFile } from '../storage/image-upload.rules';
+import { VARIANT_IMAGES_MAX } from '../product-variant/services/upload-product-variant-images.service';
+import { VARIANT_PHOTOS_MAX } from '../product-variant/services/upload-product-variant-photos.service';
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AdminGuard } from '../auth/guards/admin.guard';
@@ -118,11 +121,11 @@ export class ProductVariantController {
 
   @UseGuards(JwtAuthGuard, AdminGuard)
   @Post(':variantId/images')
-  @UseInterceptors(FilesInterceptor('files', 5))
+  @UseInterceptors(ImageFilesInterceptor(VARIANT_IMAGES_MAX))
   uploadImages(
     @Param('productId', ParseIntPipe) productId: number,
     @Param('variantId', ParseIntPipe) variantId: number,
-    @UploadedFiles() files: any[],
+    @UploadedFiles() files: UploadedImageFile[],
   ) {
     return this.uploadProductVariantImagesService.execute(
       productId,
@@ -161,11 +164,11 @@ export class ProductVariantController {
 
   @UseGuards(JwtAuthGuard, AdminGuard)
   @Post(':variantId/photos')
-  @UseInterceptors(FilesInterceptor('files', 10))
+  @UseInterceptors(ImageFilesInterceptor(VARIANT_PHOTOS_MAX))
   uploadPhotos(
     @Param('productId', ParseIntPipe) productId: number,
     @Param('variantId', ParseIntPipe) variantId: number,
-    @UploadedFiles() files: any[],
+    @UploadedFiles() files: UploadedImageFile[],
   ) {
     return this.uploadProductVariantPhotosService.execute(
       productId,

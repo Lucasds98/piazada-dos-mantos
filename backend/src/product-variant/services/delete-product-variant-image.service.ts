@@ -1,13 +1,20 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
-import * as fs from 'fs';
-import * as path from 'path';
-
 import { PrismaService } from '../../prisma/prisma.service';
+import { ImageUploadService } from '../../storage/image-upload.service';
 
+/**
+ * Remove uma imagem da variante: registro apagado e principal/ordem
+ * reorganizados numa transação; depois do commit, o objeto sai do R2 só se
+ * nada mais o referencia (pedidos guardam a URL no histórico). Caminhos
+ * antigos (/images) não são tocados.
+ */
 @Injectable()
 export class DeleteProductVariantImageService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly imageUpload: ImageUploadService,
+  ) {}
 
   async execute(productId: number, variantId: number, imageId: number) {
     const image = await this.prisma.variantImage.findFirst({
@@ -27,122 +34,43 @@ export class DeleteProductVariantImageService {
       throw new NotFoundException('Imagem não encontrada na variante.');
     }
 
-    const variant = await this.prisma.productVariant.findFirst({
-      where: {
-        id: variantId,
-        productId,
-        product: {
-          deletedAt: null,
-        },
-      },
-      include: {
-        product: {
-          include: {
-            team: {
-              include: {
-                league: {
-                  include: {
-                    country: true,
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
-    });
-
-    if (!variant) {
-      throw new NotFoundException('Variante não encontrada.');
-    }
-
-    const remainingImages = await this.prisma.variantImage.findMany({
-      where: {
-        variantId,
-        id: {
-          not: imageId,
-        },
-      },
-      orderBy: [
-        {
-          ordem: 'asc',
-        },
-        {
-          id: 'asc',
-        },
-      ],
-    });
-
-    // Remove o arquivo físico
-    const destination = path.resolve(
-      process.cwd(),
-      '..',
-      'public',
-      'images',
-      variant.product.team.league.country.slug,
-      variant.product.team.league.slug,
-      variant.product.team.slug,
-      variant.product.folder,
-      'variants',
-      String(variant.id),
-    );
-
-    const fileName = path.basename(image.url);
-    const filePath = path.join(destination, fileName);
-
-    if (fs.existsSync(filePath)) {
-      fs.unlinkSync(filePath);
-    }
-
-    // Remove o registro do banco
-    await this.prisma.variantImage.delete({
-      where: {
-        id: imageId,
-      },
-    });
-
-    // Se a imagem removida era a principal,
-    // define outra imagem como principal.
-    if (image.principal && remainingImages.length > 0) {
-      await this.prisma.variantImage.update({
+    await this.prisma.$transaction(async (tx) => {
+      await tx.variantImage.delete({
         where: {
-          id: remainingImages[0].id,
-        },
-        data: {
-          principal: true,
+          id: imageId,
         },
       });
-    }
 
-    // Reorganiza a ordem das imagens restantes
-    const imagesAfterDelete = await this.prisma.variantImage.findMany({
-      where: {
-        variantId,
-      },
-      orderBy: [
-        {
-          ordem: 'asc',
+      const restantes = await tx.variantImage.findMany({
+        where: {
+          variantId,
         },
-        {
-          id: 'asc',
-        },
-      ],
+        orderBy: [{ ordem: 'asc' }, { id: 'asc' }],
+      });
+
+      // Se a imagem removida era a principal, a primeira restante assume
+      const temPrincipal = restantes.some((item) => item.principal);
+
+      for (let index = 0; index < restantes.length; index++) {
+        const atual = restantes[index];
+        const principal =
+          atual.principal || (!temPrincipal && image.principal && index === 0);
+
+        if (atual.ordem !== index || atual.principal !== principal) {
+          await tx.variantImage.update({
+            where: {
+              id: atual.id,
+            },
+            data: {
+              ordem: index,
+              principal,
+            },
+          });
+        }
+      }
     });
 
-    for (let index = 0; index < imagesAfterDelete.length; index++) {
-      const currentImage = imagesAfterDelete[index];
-
-      if (currentImage.ordem !== index) {
-        await this.prisma.variantImage.update({
-          where: {
-            id: currentImage.id,
-          },
-          data: {
-            ordem: index,
-          },
-        });
-      }
-    }
+    await this.imageUpload.deleteUnreferenced([image.url]);
 
     return {
       success: true,

@@ -3,34 +3,26 @@ import {
   Controller,
   Delete,
   Get,
+  GoneException,
   Param,
   ParseIntPipe,
   Patch,
   Post,
   Query,
-  UploadedFiles,
-  UseInterceptors,
   UseGuards,
 } from '@nestjs/common';
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AdminGuard } from '../auth/guards/admin.guard';
 
-import { FilesInterceptor } from '@nestjs/platform-express';
-
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 
 import { ProductService } from './product.service';
 
-import { UploadProductImagesService } from './services/upload-product-images.service';
-
 @Controller('products')
 export class ProductController {
-  constructor(
-    private readonly productService: ProductService,
-    private readonly uploadProductImagesService: UploadProductImagesService,
-  ) {}
+  constructor(private readonly productService: ProductService) {}
 
   @Get()
   findAll(
@@ -61,12 +53,14 @@ export class ProductController {
 
   @UseGuards(JwtAuthGuard, AdminGuard)
   @Post(':id/images')
-  @UseInterceptors(FilesInterceptor('files', 5))
-  uploadImages(
-    @Param('id', ParseIntPipe) id: number,
-    @UploadedFiles() files: any[],
-  ) {
-    return this.uploadProductImagesService.execute(id, files);
+  uploadImages(): never {
+    // Upload legado (gravava em disco local e só guardava o nome do arquivo).
+    // As imagens agora são enviadas por versão: POST
+    // /products/:productId/variants/:variantId/images. Imagens antigas
+    // continuam sendo lidas; nada é apagado.
+    throw new GoneException(
+      'O envio de imagens do produto foi desativado. Envie as imagens pela versão (variante) do produto.',
+    );
   }
 
   @UseGuards(JwtAuthGuard, AdminGuard)
