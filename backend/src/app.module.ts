@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ScheduleModule } from '@nestjs/schedule';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -28,12 +29,18 @@ import { CartModule } from './cart/cart.module';
 import { AddressModule } from './address/address.module';
 import { OrderModule } from './order/order.module';
 import { ShippingModule } from './shipping/shipping.module';
+import { PaymentModule } from './payment/payment.module';
 
 import { AdminUsersModule } from './admin-users/admin-users.module';
 import { AdminSettingsModule } from './admin-settings/admin-settings.module';
 
+import { HealthModule } from './health/health.module';
+
 @Module({
   imports: [
+    // Tarefas periódicas (expiração automática de pedidos não pagos)
+    ScheduleModule.forRoot(),
+
     PrismaModule,
 
     UsersModule,
@@ -58,10 +65,13 @@ import { AdminSettingsModule } from './admin-settings/admin-settings.module';
     CartModule,
     AddressModule,
     OrderModule,
+    PaymentModule,
     ShippingModule,
 
     AdminUsersModule,
     AdminSettingsModule,
+
+    HealthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
