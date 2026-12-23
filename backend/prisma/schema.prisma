@@ -22,6 +22,9 @@ model Usuario {
   ultimoLogin          DateTime?
   resetPasswordExpires DateTime?
   resetPasswordToken   String?
+  // Versão das sessões: todo JWT carrega "tv"; incrementar invalida os tokens
+  // já emitidos (logout, troca e recuperação de senha)
+  tokenVersion         Int             @default(0)
   enderecos            Address[]
   auditLogs            AuditLog[]
   carrinhos            Cart[]
@@ -540,6 +543,12 @@ model Order {
   entregaEstado       String?
   entregaPais         String?
 
+  // Prazo de pagamento (Pix 2 h, cartão 24 h), contado da criação do pedido
+  expiraEm           DateTime?
+  // Cancelamento: quando e por quem (admin, cliente ou expiração automática)
+  canceladoEm        DateTime?
+  motivoCancelamento CancellationReason?
+
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
   historico OrderHistory[]
@@ -552,6 +561,7 @@ model Order {
 
   @@index([usuarioId])
   @@index([status])
+  @@index([status, expiraEm])
   @@map("orders")
 }
 
@@ -603,9 +613,20 @@ model Payment {
   valor         Decimal       @db.Decimal(10, 2)
   pagoEm        DateTime?
   payload       Json?
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
-  order         Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  // InfinitePay (Checkout Integrado). transactionId guarda o transaction_nsu
+  // confirmado pelo payment_check; gatewayOrderNsu é o order_nsu enviado
+  // (UUID aleatório, não previsível) e localiza o pagamento no webhook.
+  gatewayOrderNsu String?   @unique
+  checkoutUrl     String?
+  gatewaySlug     String?
+  comprovanteUrl  String?
+  // valid_until enviado à InfinitePay (o link deixa de aceitar pagamento)
+  linkValidoAte   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@map("payments")
 }
@@ -776,6 +797,13 @@ enum StockMovementType {
   SALE
   RETURN
   CANCELED_ORDER
+}
+
+// Origem do cancelamento do pedido
+enum CancellationReason {
+  MANUAL
+  CLIENTE
+  EXPIRACAO
 }
 
 enum OrderStatus {
