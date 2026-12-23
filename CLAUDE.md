@@ -131,7 +131,7 @@ As rotas ativas do frontend estão definidas em `src/App.jsx`.
 - Faça commit/push somente quando eu pedir.
 - **Nunca execute sem minha confirmação explícita**: `git reset --hard`, `git push --force` (ou `--force-with-lease`), `git clean`, `git checkout -- <arquivo>`/`git restore` que descarte alterações, remoção de branches, rebase ou reescrita de histórico.
 - Há muitas alterações não commitadas no repositório (incluindo imagens apagadas/renomeadas). Não as descarte, não as commite em lote e não as "arrume".
-- `backend/` possui um repositório git próprio. Não execute comandos git que alterem essa situação (ex.: `git add backend`, remover `backend/.git`) sem autorização.
+- `backend/` faz parte do repositório raiz (não há mais `backend/.git`); seus arquivos são rastreados pelo mesmo git do frontend. O `origin` só tem `main` (frontend antigo, sem o backend); `develop` existe apenas localmente. Não crie repositórios separados nem envie branches ao remoto sem autorização.
 - Nunca commite arquivos `.env` ou credenciais.
 - Mensagens de commit curtas e descritivas, em português.
 
