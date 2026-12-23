@@ -18,6 +18,7 @@ import { CEP_LOCATION_RESOLVER } from '../shipping/cep-location.resolver';
 import { ShippingSettingsService } from '../shipping/services/shipping-settings.service';
 import { freteByDistance } from '../shipping/shipping.rules';
 import { UsersService } from '../users/users.service';
+import { AuthTokenService } from '../auth/auth-token.service';
 
 import { AdminSettingsController } from './admin-settings.controller';
 import { FindAdminSettingsService } from './services/find-admin-settings.service';
@@ -66,11 +67,19 @@ function createDatabase() {
   }));
 
   const usuarios = [
-    { id: ADMIN, email: 'admin@teste.local', perfil: PerfilUsuario.ADMIN },
+    {
+      id: ADMIN,
+      email: 'admin@teste.local',
+      perfil: PerfilUsuario.ADMIN,
+      ativo: true,
+      tokenVersion: 0,
+    },
     {
       id: CLIENTE,
       email: 'cliente@teste.local',
       perfil: PerfilUsuario.CUSTOMER,
+      ativo: true,
+      tokenVersion: 0,
     },
   ];
 
@@ -117,8 +126,9 @@ function createDatabase() {
 
   const prisma = {
     usuario: {
-      findUnique: ({ where }: { where: { email: string } }) =>
-        Promise.resolve(usuarios.find((u) => u.email === where.email) ?? null),
+      // JwtStrategy busca o usuário do token pelo id (sub)
+      findUnique: ({ where }: { where: { id: number } }) =>
+        Promise.resolve(usuarios.find((u) => u.id === where.id) ?? null),
     },
     setting: {
       findMany: jest.fn(({ where }: { where: { chave: { in: string[] } } }) =>
@@ -168,7 +178,7 @@ describe('Configurações (/admin/settings)', () => {
   const tokenOf = (id: number) => {
     const user = id === ADMIN ? 'admin@teste.local' : 'cliente@teste.local';
 
-    return `Bearer ${jwt.sign({ sub: id, email: user })}`;
+    return `Bearer ${jwt.sign({ sub: id, email: user, tv: 0 })}`;
   };
 
   const server = () => request(app.getHttpServer());
@@ -204,6 +214,7 @@ describe('Configurações (/admin/settings)', () => {
       providers: [
         JwtStrategy,
         UsersService,
+        AuthTokenService,
         FindAdminSettingsService,
         UpdateAdminSettingsService,
         SettingsService,

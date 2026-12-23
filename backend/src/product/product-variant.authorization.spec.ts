@@ -45,8 +45,14 @@ describe('Autorização das rotas de escrita de variantes', () => {
         {
           provide: UsersService,
           useValue: {
-            findByEmail: (email: string) =>
-              Promise.resolve(USERS[email] ?? null),
+            // Usuário do token: ativo e com a versão de sessão do token (tv: 0)
+            findById: (id: number) => {
+              const user = Object.values(USERS).find((u) => u.id === id);
+
+              return Promise.resolve(
+                user ? { ...user, ativo: true, tokenVersion: 0 } : null,
+              );
+            },
           },
         },
       ],
@@ -56,6 +62,8 @@ describe('Autorização das rotas de escrita de variantes', () => {
         execute: jest.fn().mockResolvedValue({ ok: true }),
         findAll: jest.fn().mockResolvedValue([]),
         findOne: jest.fn().mockResolvedValue({ ok: true }),
+        // ImageUploadService (interceptor de upload): R2 "configurado"
+        assertAvailable: jest.fn(),
       }))
       .compile();
 
@@ -64,7 +72,7 @@ describe('Autorização das rotas de escrita de variantes', () => {
 
     const jwt = moduleRef.get(JwtService);
     const sign = (user: { id: number; email: string; perfil: string }) =>
-      jwt.sign({ sub: user.id, email: user.email, perfil: user.perfil });
+      jwt.sign({ sub: user.id, email: user.email, perfil: user.perfil, tv: 0 });
 
     adminToken = sign(USERS['admin@teste.local']);
     customerToken = sign(USERS['cliente@teste.local']);

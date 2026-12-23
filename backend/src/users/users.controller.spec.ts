@@ -11,6 +11,7 @@ import { JwtStrategy } from '../auth/jwt.strategy';
 import { PrismaService } from '../prisma/prisma.service';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
+import { AuthTokenService } from '../auth/auth-token.service';
 
 // Lido pelo JwtStrategy no construtor
 process.env.JWT_SECRET = 'segredo-de-teste';
@@ -30,6 +31,8 @@ type Row = {
   createdAt: Date;
   resetPasswordToken: string | null;
   resetPasswordExpires: Date | null;
+  ativo: boolean;
+  tokenVersion: number;
 };
 
 /** Prisma em memória: somente o que o UsersService usa. */
@@ -47,6 +50,8 @@ function createDatabase(hash: string) {
       createdAt: new Date('2026-10-01T12:00:00Z'),
       resetPasswordToken: 'hash-de-reset-pendente',
       resetPasswordExpires: new Date('2030-01-01T00:00:00Z'),
+      ativo: true,
+      tokenVersion: 0,
     },
     {
       id: 20,
@@ -60,6 +65,8 @@ function createDatabase(hash: string) {
       createdAt: new Date('2026-10-02T12:00:00Z'),
       resetPasswordToken: null,
       resetPasswordExpires: null,
+      ativo: true,
+      tokenVersion: 0,
     },
     {
       id: 30,
@@ -73,6 +80,8 @@ function createDatabase(hash: string) {
       createdAt: new Date('2026-10-03T12:00:00Z'),
       resetPasswordToken: null,
       resetPasswordExpires: null,
+      ativo: true,
+      tokenVersion: 0,
     },
   ];
 
@@ -104,12 +113,16 @@ function createDatabase(hash: string) {
         select,
       }: {
         where: { id: number };
-        data: Partial<Row>;
+        data: Partial<Omit<Row, 'tokenVersion'>> & {
+          tokenVersion?: { increment: number };
+        };
         select?: Record<string, boolean>;
       }) => {
         const row = usuarios.find((u) => u.id === where.id)!;
+        const { tokenVersion, ...campos } = data;
 
-        Object.assign(row, data);
+        Object.assign(row, campos);
+        if (tokenVersion) row.tokenVersion += tokenVersion.increment;
 
         return Promise.resolve(pick(row, select));
       },
@@ -128,7 +141,7 @@ describe('Minha Conta (/users/me)', () => {
   const tokenOf = (id: number) => {
     const user = db.usuarios.find((u) => u.id === id)!;
 
-    return `Bearer ${jwt.sign({ sub: user.id, email: user.email, perfil: user.perfil })}`;
+    return `Bearer ${jwt.sign({ sub: user.id, email: user.email, perfil: user.perfil, tv: user.tokenVersion })}`;
   };
 
   const server = () => request(app.getHttpServer());
@@ -161,6 +174,7 @@ describe('Minha Conta (/users/me)', () => {
       providers: [
         JwtStrategy,
         UsersService,
+        AuthTokenService,
         { provide: PrismaService, useValue: db.prisma },
       ],
     }).compile();
@@ -305,7 +319,10 @@ describe('Minha Conta (/users/me)', () => {
     it('troca a senha: grava hash (nunca texto puro) e invalida o reset pendente', async () => {
       const response = await patchSenha(10, valido).expect(200);
 
-      expect(response.body).toEqual({ message: 'Senha alterada com sucesso.' });
+      expect(response.body).toEqual({
+        message: 'Senha alterada com sucesso.',
+        access_token: expect.any(String) as string,
+      });
       const row = db.usuarios[0];
       expect(row.senha).not.toBe(NOVA_SENHA);
       expect(row.senha).toMatch(/^\$2[aby]\$/);
@@ -316,6 +333,30 @@ describe('Minha Conta (/users/me)', () => {
       expect(db.usuarios[1].senha).toBe(hashInicial);
     });
 
+    it('encerra as outras sessões e devolve um token novo que mantém a atual', async () => {
+      const tokenAntigo = tokenOf(10);
+
+      const response = await server()
+        .patch('/users/me/senha')
+        .set('Authorization', tokenAntigo)
+        .send(valido)
+        .expect(200);
+      const { access_token } = response.body as { access_token: string };
+
+      expect(db.usuarios[0].tokenVersion).toBe(1);
+      expect(jwt.decode(access_token)).toMatchObject({ sub: 10, tv: 1 });
+      await server()
+        .get('/users/me')
+        .set('Authorization', tokenAntigo)
+        .expect(401);
+      await server()
+        .get('/users/me')
+        .set('Authorization', `Bearer ${access_token}`)
+        .expect(200);
+      // Outro usuário não é afetado
+      expect(db.usuarios[1].tokenVersion).toBe(0);
+    });
+
     it('senha atual incorreta → 400 (não 401) e nada muda', async () => {
       const response = await patchSenha(10, {
         ...valido,
@@ -324,6 +365,7 @@ describe('Minha Conta (/users/me)', () => {
 
       expect(messageOf(response)).toBe('A senha atual está incorreta.');
       expect(db.usuarios[0].senha).toBe(hashInicial);
+      expect(db.usuarios[0].tokenVersion).toBe(0);
     });
 
     it('confirmação diferente → 400', async () => {

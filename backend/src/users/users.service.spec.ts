@@ -1,5 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 
+import { AuthTokenService } from '../auth/auth-token.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { UsersService } from './users.service';
 
@@ -9,9 +10,20 @@ describe('UsersService (Minha Conta)', () => {
       findUnique: jest.fn(),
       update: jest.fn(),
     },
+    $executeRaw: jest.fn(),
   };
+  const authTokenService = { sign: jest.fn() };
 
-  const service = new UsersService(prisma as unknown as PrismaService);
+  const service = new UsersService(
+    prisma as unknown as PrismaService,
+    authTokenService as unknown as AuthTokenService,
+  );
+
+  // SQL de uma chamada a $executeRaw (template), com os valores no lugar de ?
+  const sqlDe = (chamada: unknown[]) => ({
+    texto: (chamada[0] as string[]).join('?').replace(/\s+/g, ' ').trim(),
+    valores: chamada.slice(1),
+  });
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -72,5 +84,43 @@ describe('UsersService (Minha Conta)', () => {
       }),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(prisma.usuario.update).not.toHaveBeenCalled();
+  });
+
+  it('updatePassword incrementa tokenVersion (encerra as sessões) e descarta o reset', async () => {
+    prisma.usuario.update.mockResolvedValue({ id: 10 });
+
+    await service.updatePassword(10, 'hash');
+
+    expect(prisma.usuario.update).toHaveBeenCalledWith({
+      where: { id: 10 },
+      data: {
+        senha: 'hash',
+        resetPasswordToken: null,
+        resetPasswordExpires: null,
+        tokenVersion: { increment: 1 },
+      },
+    });
+  });
+
+  it('incrementTokenVersion usa SQL parametrizado (não altera updatedAt)', async () => {
+    await service.incrementTokenVersion(10);
+
+    expect(prisma.usuario.update).not.toHaveBeenCalled();
+    expect(sqlDe(prisma.$executeRaw.mock.calls[0] as unknown[])).toEqual({
+      texto:
+        'UPDATE "usuarios" SET "tokenVersion" = "tokenVersion" + 1 WHERE "id" = ?',
+      valores: [10],
+    });
+  });
+
+  it('registerLogin grava ultimoLogin em UTC por SQL parametrizado (não altera updatedAt)', async () => {
+    await service.registerLogin(10);
+
+    expect(prisma.usuario.update).not.toHaveBeenCalled();
+    expect(sqlDe(prisma.$executeRaw.mock.calls[0] as unknown[])).toEqual({
+      texto:
+        'UPDATE "usuarios" SET "ultimoLogin" = (now() AT TIME ZONE \'UTC\') WHERE "id" = ?',
+      valores: [10],
+    });
   });
 });

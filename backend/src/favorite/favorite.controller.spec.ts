@@ -172,7 +172,7 @@ describe('Favoritos (/favorites)', () => {
   const token = (email: string) => {
     const user = USERS[email];
 
-    return `Bearer ${jwt.sign({ sub: user.id, email, perfil: user.perfil })}`;
+    return `Bearer ${jwt.sign({ sub: user.id, email, perfil: user.perfil, tv: 0 })}`;
   };
 
   const CLIENTE = 'cliente@teste.local';
@@ -205,8 +205,14 @@ describe('Favoritos (/favorites)', () => {
         {
           provide: UsersService,
           useValue: {
-            findByEmail: (email: string) =>
-              Promise.resolve(USERS[email] ?? null),
+            // Usuário do token: ativo e com a versão de sessão do token (tv: 0)
+            findById: (id: number) => {
+              const user = Object.values(USERS).find((u) => u.id === id);
+
+              return Promise.resolve(
+                user ? { ...user, ativo: true, tokenVersion: 0 } : null,
+              );
+            },
           },
         },
       ],

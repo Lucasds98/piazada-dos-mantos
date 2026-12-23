@@ -9,6 +9,7 @@ import { App } from 'supertest/types';
 import { JwtStrategy } from '../auth/jwt.strategy';
 import { PrismaService } from '../prisma/prisma.service';
 import { UsersService } from '../users/users.service';
+import { AuthTokenService } from '../auth/auth-token.service';
 
 import { AdminUsersController } from './admin-users.controller';
 import { FindAdminUserService } from './services/find-admin-user.service';
@@ -32,6 +33,7 @@ type Row = {
   updatedAt: Date;
   resetPasswordToken: string | null;
   resetPasswordExpires: Date | null;
+  tokenVersion: number;
 };
 
 type Contains = { contains: string; mode?: 'insensitive' };
@@ -60,6 +62,7 @@ const row = (data: Partial<Row> & Pick<Row, 'id' | 'nome' | 'email'>): Row => ({
   updatedAt: new Date('2026-10-01T12:00:00Z'),
   resetPasswordToken: 'token-de-reset-secreto',
   resetPasswordExpires: new Date('2030-01-01T00:00:00Z'),
+  tokenVersion: 0,
   ...data,
 });
 
@@ -277,7 +280,7 @@ describe('Gestão de usuários (/admin/users)', () => {
   const tokenOf = (id: number) => {
     const user = db.usuarios.find((u) => u.id === id)!;
 
-    return `Bearer ${jwt.sign({ sub: user.id, email: user.email, perfil: user.perfil })}`;
+    return `Bearer ${jwt.sign({ sub: user.id, email: user.email, perfil: user.perfil, tv: user.tokenVersion })}`;
   };
 
   const server = () => request(app.getHttpServer());
@@ -309,6 +312,7 @@ describe('Gestão de usuários (/admin/users)', () => {
       providers: [
         JwtStrategy,
         UsersService,
+        AuthTokenService,
         FindAdminUsersService,
         FindAdminUserService,
         UpdateAdminUserService,
@@ -364,6 +368,7 @@ describe('Gestão de usuários (/admin/users)', () => {
         sub: cliente.id,
         email: cliente.email,
         perfil: PerfilUsuario.ADMIN,
+        tv: cliente.tokenVersion,
       });
 
       await server()

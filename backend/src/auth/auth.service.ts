@@ -1,18 +1,24 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 
 import { randomBytes, createHash } from 'crypto';
 import { MailService } from '../mail/mail.service';
 
 import { UsersService } from '../users/users.service';
+import { AuthTokenService } from './auth-token.service';
+import { toUsuarioPublico } from './usuario-publico';
 import { RegisterDto } from './dto/register.dto';
+
+const CREDENCIAIS_INVALIDAS = 'E-mail ou senha inválidos.';
+
+const MENSAGEM_RECUPERACAO =
+  'Se o e-mail existir em nossa base, enviaremos as instruções para recuperação de senha.';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly usersService: UsersService,
-    private readonly jwtService: JwtService,
+    private readonly authTokenService: AuthTokenService,
     private readonly mailService: MailService,
   ) {}
 
@@ -31,37 +37,31 @@ export class AuthService {
       senha: senhaHash,
     });
 
-    const { senha, ...resultado } = usuario;
-
-    return resultado;
+    return toUsuarioPublico(usuario);
   }
 
   async login(email: string, senha: string) {
     const usuario = await this.usersService.findByEmail(email);
 
     if (!usuario) {
-      throw new BadRequestException('E-mail ou senha inválidos.');
+      throw new BadRequestException(CREDENCIAIS_INVALIDAS);
     }
 
     const senhaCorreta = await bcrypt.compare(senha, usuario.senha!);
 
-    if (!senhaCorreta) {
-      throw new BadRequestException('E-mail ou senha inválidos.');
+    // Conta inativa: mesma resposta de credenciais inválidas (não revela o
+    // status da conta)
+    if (!senhaCorreta || !usuario.ativo) {
+      throw new BadRequestException(CREDENCIAIS_INVALIDAS);
     }
 
-    const payload = {
-      sub: usuario.id,
-      email: usuario.email,
-      perfil: usuario.perfil,
-    };
+    await this.usersService.registerLogin(usuario.id);
 
-    const access_token = await this.jwtService.signAsync(payload);
-
-    const { senha: _, ...usuarioSemSenha } = usuario;
+    const access_token = await this.authTokenService.sign(usuario);
 
     return {
       access_token,
-      usuario: usuarioSemSenha,
+      usuario: toUsuarioPublico(usuario),
     };
   }
 
@@ -69,12 +69,12 @@ export class AuthService {
     const usuario = await this.usersService.findByEmail(email);
 
     /**
-     * Nunca informar se o e-mail existe.
+     * Nunca informar se o e-mail existe nem se a conta está ativa: conta
+     * inativa recebe a mesma resposta, sem token e sem e-mail.
      */
-    if (!usuario) {
+    if (!usuario || !usuario.ativo) {
       return {
-        message:
-          'Se o e-mail existir em nossa base, enviaremos as instruções para recuperação de senha.',
+        message: MENSAGEM_RECUPERACAO,
       };
     }
 
@@ -97,8 +97,7 @@ export class AuthService {
     );
 
     return {
-      message:
-        'Se o e-mail existir em nossa base, enviaremos as instruções para recuperação de senha.',
+      message: MENSAGEM_RECUPERACAO,
     };
   }
 
@@ -107,7 +106,8 @@ export class AuthService {
 
     const usuario = await this.usersService.findByResetPasswordToken(tokenHash);
 
-    if (!usuario) {
+    // Conta desativada depois do pedido: o token deixa de valer
+    if (!usuario || !usuario.ativo) {
       throw new BadRequestException('Token de recuperação inválido.');
     }
 
@@ -120,10 +120,20 @@ export class AuthService {
 
     const senhaHash = await bcrypt.hash(password, 10);
 
+    // Também encerra todas as sessões abertas (tokenVersion)
     await this.usersService.updatePassword(usuario.id, senhaHash);
 
     return {
       message: 'Senha alterada com sucesso.',
+    };
+  }
+
+  /** Logout: invalida todos os JWTs do usuário (todas as sessões). */
+  async logout(usuarioId: number) {
+    await this.usersService.incrementTokenVersion(usuarioId);
+
+    return {
+      message: 'Sessão encerrada.',
     };
   }
 }

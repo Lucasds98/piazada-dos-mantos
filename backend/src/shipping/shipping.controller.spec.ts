@@ -44,8 +44,13 @@ describe('POST /shipping/quote (HTTP)', () => {
         {
           provide: UsersService,
           useValue: {
-            findByEmail: (email: string) =>
-              Promise.resolve(email === USER.email ? USER : null),
+            // Usuário do token: ativo e com a versão de sessão do token (tv: 0)
+            findById: (id: number) =>
+              Promise.resolve(
+                id === USER.id
+                  ? { ...USER, ativo: true, tokenVersion: 0 }
+                  : null,
+              ),
           },
         },
       ],
@@ -63,7 +68,7 @@ describe('POST /shipping/quote (HTTP)', () => {
 
     token = `Bearer ${moduleRef
       .get(JwtService)
-      .sign({ sub: USER.id, email: USER.email, perfil: USER.perfil })}`;
+      .sign({ sub: USER.id, email: USER.email, perfil: USER.perfil, tv: 0 })}`;
   });
 
   afterAll(async () => {

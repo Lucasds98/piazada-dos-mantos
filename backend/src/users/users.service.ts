@@ -8,6 +8,8 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma, Usuario } from '@prisma/client';
 
+import { AuthTokenService } from '../auth/auth-token.service';
+
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 
@@ -25,7 +27,10 @@ const PROFILE_SELECT = {
 
 @Injectable()
 export class UsersService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private readonly authTokenService: AuthTokenService,
+  ) {}
 
   async create(data: Prisma.UsuarioCreateInput): Promise<Usuario> {
     return this.prisma.usuario.create({
@@ -81,6 +86,10 @@ export class UsersService {
     });
   }
 
+  /**
+   * Grava a nova senha, descarta o token de recuperação e incrementa
+   * tokenVersion: todos os JWTs emitidos antes deixam de valer.
+   */
   async updatePassword(id: number, senha: string): Promise<Usuario> {
     return this.prisma.usuario.update({
       where: {
@@ -90,8 +99,29 @@ export class UsersService {
         senha,
         resetPasswordToken: null,
         resetPasswordExpires: null,
+        tokenVersion: { increment: 1 },
       },
     });
+  }
+
+  /*
+   * As duas gravações abaixo usam SQL (parametrizado) para não alterar
+   * updatedAt (@updatedAt), que o admin usa para detectar edição concorrente:
+   * login e logout não são edições do cadastro.
+   */
+
+  /** Invalida todos os JWTs do usuário (logout de todas as sessões). */
+  async incrementTokenVersion(id: number): Promise<void> {
+    await this.prisma.$executeRaw`
+      UPDATE "usuarios" SET "tokenVersion" = "tokenVersion" + 1 WHERE "id" = ${id}
+    `;
+  }
+
+  /** Registra o login bem-sucedido (UTC, como as demais datas do Prisma). */
+  async registerLogin(id: number): Promise<void> {
+    await this.prisma.$executeRaw`
+      UPDATE "usuarios" SET "ultimoLogin" = (now() AT TIME ZONE 'UTC') WHERE "id" = ${id}
+    `;
   }
 
   /**
@@ -136,7 +166,9 @@ export class UsersService {
   /**
    * Troca de senha com a senha atual. Erros são 400 (não 401: o frontend
    * encerra a sessão em qualquer 401). A nova senha é gravada como hash e os
-   * tokens de recuperação pendentes são invalidados (updatePassword).
+   * tokens de recuperação pendentes são invalidados (updatePassword). As
+   * demais sessões são encerradas (tokenVersion) e a atual continua com o
+   * token novo devolvido em access_token.
    */
   async changePassword(id: number, data: ChangePasswordDto) {
     if (data.novaSenha !== data.confirmacaoSenha) {
@@ -175,10 +207,11 @@ export class UsersService {
 
     const senhaHash = await bcrypt.hash(data.novaSenha, 10);
 
-    await this.updatePassword(id, senhaHash);
+    const atualizado = await this.updatePassword(id, senhaHash);
 
     return {
       message: 'Senha alterada com sucesso.',
+      access_token: await this.authTokenService.sign(atualizado),
     };
   }
 }

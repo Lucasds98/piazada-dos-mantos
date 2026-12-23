@@ -1,4 +1,4 @@
-import { INestApplication } from '@nestjs/common';
+import { HttpStatus, INestApplication } from '@nestjs/common';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { Test } from '@nestjs/testing';
@@ -128,8 +128,14 @@ describe('Autorização ADMIN das operações administrativas', () => {
         {
           provide: UsersService,
           useValue: {
-            findByEmail: (email: string) =>
-              Promise.resolve(USERS[email] ?? null),
+            // Usuário do token: ativo e com a versão de sessão do token (tv: 0)
+            findById: (id: number) => {
+              const user = Object.values(USERS).find((u) => u.id === id);
+
+              return Promise.resolve(
+                user ? { ...user, ativo: true, tokenVersion: 0 } : null,
+              );
+            },
           },
         },
       ],
@@ -142,6 +148,8 @@ describe('Autorização ADMIN das operações administrativas', () => {
           findAll: jest.fn(() => Promise.resolve([])),
           findOne: jest.fn(ok),
           findByKey: jest.fn(ok),
+          // ImageUploadService (interceptor de upload): R2 "configurado"
+          assertAvailable: jest.fn(),
           create: jest.fn(ok),
           update: jest.fn(ok),
           remove: jest.fn(ok),
@@ -154,7 +162,7 @@ describe('Autorização ADMIN das operações administrativas', () => {
 
     const jwt = moduleRef.get(JwtService);
     const sign = (user: User) =>
-      jwt.sign({ sub: user.id, email: user.email, perfil: user.perfil });
+      jwt.sign({ sub: user.id, email: user.email, perfil: user.perfil, tv: 0 });
 
     adminToken = sign(USERS['admin@teste.local']);
     customerToken = sign(USERS['cliente@teste.local']);
@@ -204,7 +212,12 @@ describe('Autorização ADMIN das operações administrativas', () => {
         [method](url)
         .set('Authorization', `Bearer ${adminToken}`);
 
-      expect([200, 201]).toContain(response.status);
+      // Upload legado de imagens do produto: desativado (410) depois da
+      // autorização; as demais rotas respondem com o mock (200/201)
+      const esperado =
+        url === '/products/6/images' ? [HttpStatus.GONE] : [200, 201];
+
+      expect(esperado).toContain(response.status);
     });
   });
 

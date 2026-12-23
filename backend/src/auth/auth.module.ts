@@ -1,28 +1,19 @@
 import { Module } from '@nestjs/common';
-import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { AuthTokenModule } from './auth-token.module';
 import { JwtStrategy } from './jwt.strategy';
 
 import { UsersModule } from '../users/users.module';
 import { MailModule } from '../mail/mail.module';
 
 @Module({
-  imports: [
-    UsersModule,
-    MailModule,
-    PassportModule,
-    JwtModule.register({
-      secret: process.env.JWT_SECRET!,
-      signOptions: {
-        expiresIn: '7d',
-      },
-    }),
-  ],
+  // JwtModule (segredo e validade) agora vem do AuthTokenModule
+  imports: [UsersModule, MailModule, PassportModule, AuthTokenModule],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy],
-  exports: [JwtModule, PassportModule],
+  exports: [AuthTokenModule, PassportModule],
 })
 export class AuthModule {}
