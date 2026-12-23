@@ -61,9 +61,19 @@ export function AuthProvider({ children }) {
     await login(email, senha);
   }
 
+  // Sai na hora (token apagado mesmo que a API falhe) e avisa o backend,
+  // que invalida todas as sessões do usuário
   function logout() {
+    const token = localStorage.getItem("token");
+
     localStorage.removeItem("token");
     setUser(null);
+
+    if (token) {
+      authApi.logout(token).catch((error) => {
+        console.error("Erro ao encerrar a sessão no servidor:", error);
+      });
+    }
   }
 
   const value = {

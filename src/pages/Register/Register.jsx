@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 
 import { FaCheckCircle, FaTimesCircle } from "react-icons/fa";
@@ -9,6 +9,8 @@ import { useAuthContext } from "../../contexts/AuthContext";
 import AuthLayout from "../../components/auth/AuthLayout";
 
 import { Card, Input, PasswordInput, Button } from "../../components/Ui";
+
+import { getSafeRedirect } from "../../utils/authRedirect";
 
 import "./Register.css";
 
@@ -33,6 +35,7 @@ function Rule({ ok, children }) {
 
 export default function Register() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const { register } = useAuthContext();
 
@@ -107,7 +110,8 @@ export default function Register() {
 
       toast.success("Conta criada com sucesso!");
 
-      navigate("/");
+      // O cadastro já entra na conta: volta para a página de origem
+      navigate(getSafeRedirect(location.state), { replace: true });
     } catch (err) {
       toast.error(
         err?.response?.data?.message ?? "Não foi possível criar sua conta."
@@ -225,7 +229,10 @@ export default function Register() {
         <div className="register-footer">
           <span>Já possui uma conta?</span>
 
-          <Link to="/login">Entrar agora</Link>
+          {/* Leva a origem adiante (voltar à página certa após entrar) */}
+          <Link to="/login" state={location.state}>
+            Entrar agora
+          </Link>
         </div>
       </Card>
     </AuthLayout>

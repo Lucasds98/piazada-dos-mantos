@@ -26,7 +26,9 @@ http.interceptors.request.use(
 http.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    // skipAuthRedirect: o logout trata o próprio 401 (token já invalidado);
+    // não redireciona nem apaga um token de um login feito logo depois
+    if (error.response?.status === 401 && !error.config?.skipAuthRedirect) {
       console.warn("Sessão expirada. Redirecionando para login...");
 
       localStorage.removeItem("token");

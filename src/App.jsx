@@ -8,6 +8,8 @@ import Time from "./pages/Time";
 import Liga from "./pages/Liga";
 import Marca from "./pages/Marca";
 import Busca from "./pages/Busca";
+import NotFound from "./pages/NotFound/NotFound";
+import Manutencao from "./pages/Manutencao/Manutencao";
 import Favoritos from "./pages/Favoritos/Favoritos";
 import Carrinho from "./pages/Carrinho/Carrinho";
 import Checkout from "./pages/Checkout/Checkout";
@@ -31,6 +33,8 @@ import ResetPassword from "./pages/ResetPassword/ResetPassword";
 import GuestRoute from "./components/auth/GuestRoute";
 import PrivateRoute from "./components/auth/PrivateRoute";
 import AdminRoute from "./components/auth/AdminRoute";
+
+import { MODO_MANUTENCAO } from "./config/maintenance";
 
 // Admin
 import AdminDashboard from "./pages/admin/Dashboard";
@@ -107,14 +111,17 @@ function App() {
                 }
               />
 
-              <Route
-                path="/register"
-                element={
-                  <GuestRoute>
-                    <Register />
-                  </GuestRoute>
-                }
-              />
+              {/* Cadastro público fora do ar durante a manutenção */}
+              {!MODO_MANUTENCAO && (
+                <Route
+                  path="/register"
+                  element={
+                    <GuestRoute>
+                      <Register />
+                    </GuestRoute>
+                  }
+                />
+              )}
 
               <Route
                 path="/forgot-password"
@@ -138,7 +145,13 @@ function App() {
               {/* Público */}
               {/* ========================= */}
 
-              <Route element={<PublicLayout />}>
+              {/* Em manutenção, todas as rotas públicas (e as desconhecidas,
+                  inclusive /register e /admin/inexistente) mostram a página
+                  temporária: ela não renderiza <Outlet />, então nenhuma
+                  página da loja é montada nem chama a API. */}
+              <Route
+                element={MODO_MANUTENCAO ? <Manutencao /> : <PublicLayout />}
+              >
                 <Route path="/" element={<Dashboard />} />
 
                 <Route path="/produto/:id" element={<Produto />} />
@@ -229,6 +242,9 @@ function App() {
                   path="/perfil"
                   element={<Navigate to="/minha-conta/dados" replace />}
                 />
+
+                {/* Rota desconhecida */}
+                <Route path="*" element={<NotFound />} />
               </Route>
 
               {/* ========================= */}

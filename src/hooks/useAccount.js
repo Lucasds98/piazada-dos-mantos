@@ -42,8 +42,16 @@ export default function useAccount() {
     return updated;
   }
 
-  function changePassword(payload) {
-    return changeMyPassword(payload);
+  // O backend encerra as outras sessões e devolve um token novo para manter
+  // esta
+  async function changePassword(payload) {
+    const result = await changeMyPassword(payload);
+
+    if (result?.access_token) {
+      localStorage.setItem("token", result.access_token);
+    }
+
+    return result;
   }
 
   return {

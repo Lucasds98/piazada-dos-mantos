@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 
 import "./Login.css";
 
 import useAuth from "../../hooks/useAuth";
+import { getSafeRedirect } from "../../utils/authRedirect";
+import { DESTINO_APOS_LOGIN, MODO_MANUTENCAO } from "../../config/maintenance";
 
 import AuthLayout from "../../components/auth/AuthLayout";
 
@@ -18,6 +20,7 @@ import {
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const { login } = useAuth();
 
@@ -77,7 +80,8 @@ export default function Login() {
 
       toast.success("Login realizado com sucesso!");
 
-      navigate("/", {
+      // Volta para a página que pediu o login (ou para o destino padrão)
+      navigate(getSafeRedirect(location.state, DESTINO_APOS_LOGIN), {
         replace: true,
       });
     } catch (err) {
@@ -142,11 +146,17 @@ export default function Login() {
           </Button>
         </form>
 
-        <div className="login-footer">
-          <span>Ainda não possui uma conta?</span>
+        {/* Cadastro público fora do ar durante a manutenção */}
+        {!MODO_MANUTENCAO && (
+          <div className="login-footer">
+            <span>Ainda não possui uma conta?</span>
 
-          <Link to="/register">Criar conta</Link>
-        </div>
+            {/* Leva a origem adiante (voltar à página certa após o cadastro) */}
+            <Link to="/register" state={location.state}>
+              Criar conta
+            </Link>
+          </div>
+        )}
       </Card>
     </AuthLayout>
   );

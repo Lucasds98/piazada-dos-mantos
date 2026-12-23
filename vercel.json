@@ -1,5 +1,31 @@
 {
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/" }
+  "routes": [
+    {
+      "src": "^/$",
+      "status": 404,
+      "dest": "/404.html",
+      "headers": {
+        "X-Robots-Tag": "noindex"
+      }
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "^/admin(/.*)?$",
+      "dest": "/index.html"
+    },
+    {
+      "src": "^/(login|forgot-password|reset-password)/?$",
+      "dest": "/index.html"
+    },
+    {
+      "src": "^/.*$",
+      "status": 404,
+      "dest": "/404.html",
+      "headers": {
+        "X-Robots-Tag": "noindex"
+      }
+    }
   ]
 }

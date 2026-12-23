@@ -1,0 +1,21 @@
+/* Aviso "Entre para salvar seus favoritos" (visual base: Ui/Modal) */
+
+.login-required-modal {
+  width: 440px;
+}
+
+.login-required-modal-texto {
+  margin: 0 0 22px;
+
+  color: var(--text-secondary);
+
+  line-height: 1.5;
+}
+
+.login-required-modal-acoes {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 10px;
+}
