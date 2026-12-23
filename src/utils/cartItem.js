@@ -3,6 +3,11 @@ import {
   VARIANT_MODEL_OPTIONS,
   labelOfOption,
 } from "../mappers/productVariant.mapper";
+import {
+  legacyProductImageUrl,
+  legacyProductThumbUrl,
+  resolveImageUrl,
+} from "./imageUrl";
 
 // Apresentação dos itens do carrinho (CartDrawer e página /carrinho)
 
@@ -13,23 +18,17 @@ export function formatMoney(value) {
   });
 }
 
-function buildProductImageUrl(product, fileName) {
-  const league = product?.team?.league;
-
-  if (!league?.country?.slug) return null;
-
-  return `/images/${league.country.slug}/${league.slug}/${product.team.slug}/${product.folder}/${fileName}`;
-}
-
 /**
  * Imagem do item: foto da versão (oferta) ou, na falta dela, a miniatura
  * do produto ({folder}/thumbs/{nome}.webp) com a original como reserva.
  */
 export function getCartItemImage(item) {
-  const variantImage =
+  const variantImage = resolveImageUrl(
     [...(item.variant?.images ?? [])].sort(
       (a, b) => Number(b.principal) - Number(a.principal)
-    )[0]?.url ?? null;
+    )[0]?.url,
+    null
+  );
 
   if (variantImage) return { src: variantImage, fallback: null };
 
@@ -37,11 +36,9 @@ export function getCartItemImage(item) {
 
   if (!fileName) return { src: null, fallback: null };
 
-  const thumbName = fileName.replace(/\.[^.]+$/, "");
-
   return {
-    src: buildProductImageUrl(item.product, `thumbs/${thumbName}.webp`),
-    fallback: buildProductImageUrl(item.product, fileName),
+    src: legacyProductThumbUrl(item.product, fileName),
+    fallback: legacyProductImageUrl(item.product, fileName),
   };
 }
 
@@ -71,35 +68,71 @@ export function getPersonalizationLabel(item) {
 }
 
 /**
- * Limite de quantidade da linha. Pronta entrega de tamanho sem encomenda:
- * o estoque disponível. Aceita encomenda: só o máximo por item (o backend
- * divide o excedente em uma linha sob encomenda).
+ * Unidades pronta entrega das OUTRAS linhas do carrinho no mesmo tamanho
+ * (ex.: com e sem patch). Elas consomem o mesmo estoque físico — mesma
+ * regra do backend (CartItemRulesValidator.allocate). Sem `items`: 0.
  */
-export function getCartItemLimit(item, maximo) {
-  if (item.estoqueDisponivel == null || item.aceitaEncomenda) return maximo;
+function outrasLinhasDoTamanho(item, items) {
+  if (!Array.isArray(items)) return 0;
 
-  return Math.min(maximo, item.estoqueDisponivel);
+  return items
+    .filter(
+      (outra) =>
+        outra.id !== item.id &&
+        outra.productSizeId === item.productSizeId &&
+        outra.modoVenda === "PRONTA_ENTREGA"
+    )
+    .reduce((total, outra) => total + (Number(outra.quantidade) || 0), 0);
 }
 
-// Linha pronta entrega com quantidade acima do estoque disponível
-const faltaEstoque = (item) =>
+/** Estoque livre para ESTA linha, descontadas as outras do mesmo tamanho. */
+function livreParaLinha(item, items) {
+  return Math.max(
+    0,
+    item.estoqueDisponivel - outrasLinhasDoTamanho(item, items)
+  );
+}
+
+/**
+ * Limite de quantidade da linha. Pronta entrega de tamanho sem encomenda:
+ * o estoque disponível menos o que as outras linhas do mesmo tamanho já
+ * usam (passe `items`, o carrinho inteiro). Aceita encomenda: só o máximo
+ * por item (o backend divide o excedente em uma linha sob encomenda).
+ * O backend continua sendo a validação final.
+ */
+export function getCartItemLimit(item, maximo, items) {
+  if (item.estoqueDisponivel == null || item.aceitaEncomenda) return maximo;
+
+  return Math.min(maximo, livreParaLinha(item, items));
+}
+
+// Linha pronta entrega que, somada às outras do mesmo tamanho, passa do
+// estoque disponível
+const faltaEstoque = (item, items) =>
   item.estoqueDisponivel !== null &&
   item.estoqueDisponivel !== undefined &&
-  item.quantidade > item.estoqueDisponivel;
+  item.quantidade + outrasLinhasDoTamanho(item, items) > item.estoqueDisponivel;
+
+// "… deste tamanho (somando as outras linhas do carrinho)" quando há outras
+const somandoOutras = (item, items) =>
+  outrasLinhasDoTamanho(item, items) > 0
+    ? " deste tamanho, somando as outras linhas do carrinho"
+    : "";
 
 /**
  * Aviso BLOQUEANTE quando o item mudou depois de ir para o carrinho
- * (impede seguir para a finalização até ser resolvido).
+ * (impede seguir para a finalização até ser resolvido). Passe `items` (o
+ * carrinho inteiro) para considerar as outras linhas do mesmo tamanho.
  */
-export function getCartItemWarning(item) {
+export function getCartItemWarning(item, items) {
   if (item.indisponivel) {
     return "Este item não está mais disponível. Remova-o para continuar.";
   }
 
   // Tamanho que aceita encomenda não bloqueia: ver getCartItemNotice
-  if (faltaEstoque(item) && !item.aceitaEncomenda) {
+  if (faltaEstoque(item, items) && !item.aceitaEncomenda) {
     return item.estoqueDisponivel > 0
-      ? `Restam apenas ${item.estoqueDisponivel} em estoque. Ajuste a quantidade.`
+      ? `Restam apenas ${item.estoqueDisponivel} em estoque${somandoOutras(item, items)}. Ajuste a quantidade.`
       : "Este tamanho esgotou. Remova o item para continuar.";
   }
 
@@ -111,13 +144,17 @@ export function getCartItemWarning(item) {
  * encomenda. A conversão para sob encomenda é oferecida e confirmada na
  * finalização (409 MODO_ALTERADO); nada muda sem a confirmação do cliente.
  */
-export function getCartItemNotice(item) {
-  if (item.indisponivel || !faltaEstoque(item) || !item.aceitaEncomenda) {
+export function getCartItemNotice(item, items) {
+  if (
+    item.indisponivel ||
+    !faltaEstoque(item, items) ||
+    !item.aceitaEncomenda
+  ) {
     return "";
   }
 
   return item.estoqueDisponivel > 0
-    ? `Restam ${item.estoqueDisponivel} em pronta entrega. O restante poderá seguir sob encomenda — você confirma na finalização.`
+    ? `Restam ${item.estoqueDisponivel} em pronta entrega${somandoOutras(item, items)}. O restante poderá seguir sob encomenda — você confirma na finalização.`
     : "O estoque deste tamanho acabou. Ele poderá seguir sob encomenda — você confirma na finalização.";
 }
 

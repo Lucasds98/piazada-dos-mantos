@@ -6,16 +6,24 @@ import { Badge, Button, EmptyState, Skeleton } from "../../components/Ui";
 import useOrder from "../../hooks/useOrder";
 import { maskCep } from "../../mappers/address.mapper";
 import { formatMoney, getPersonalizationLabel } from "../../utils/cartItem";
+import { resolveImageUrl } from "../../utils/imageUrl";
 import { saleModeLabel } from "../../utils/saleMode";
 import {
   formatOrderDate,
+  formatOrderDateTime,
+  getCancellationLabel,
+  getOrderBadgeLabel,
   getOrderLoadError,
   getOrderStatusColor,
+  getOrderSituation,
   getOrderStatusLabel,
   getPaymentMethodLabel,
   getPaymentStatusLabel,
 } from "../../utils/order";
 
+import { podePagarOnline } from "../PedidoConfirmado/components/PagamentoPedido";
+
+import CancelarPedido from "./components/CancelarPedido";
 import OrderTracking from "./components/OrderTracking";
 
 import "./PedidoDetalhe.css";
@@ -58,7 +66,7 @@ function PedidoNaoEncontrado() {
 }
 
 function PedidoDetalheConteudo({ id }) {
-  const { order, loading, error, reload } = useOrder(id);
+  const { order, loading, error, reload, setOrder } = useOrder(id);
 
   if (loading) {
     return (
@@ -89,6 +97,13 @@ function PedidoDetalheConteudo({ id }) {
 
   const entrega = order.entrega ?? {};
   const historico = order.historico ?? [];
+  const aguardandoPagamento = ["PENDING", "WAITING_PAYMENT"].includes(
+    order.status
+  );
+  const cancelamento =
+    order.status === "CANCELED"
+      ? getCancellationLabel(order.motivoCancelamento)
+      : null;
 
   return (
     <>
@@ -101,12 +116,13 @@ function PedidoDetalheConteudo({ id }) {
         </div>
 
         <Badge color={getOrderStatusColor(order.status)} variant="outlined">
-          {getOrderStatusLabel(order.status)}
+          {getOrderBadgeLabel(order)}
         </Badge>
       </header>
 
       {/* 1–4: código, etapa atual, timeline e rastreio da transportadora */}
       <OrderTracking
+        situacao={getOrderSituation(order)}
         acompanhamento={order.acompanhamento}
         transportadora={order.transportadora}
         codigoRastreio={order.codigoRastreio}
@@ -128,9 +144,9 @@ function PedidoDetalheConteudo({ id }) {
               return (
                 <li key={item.id} className="pedido-detalhe-item">
                   <div className="pedido-detalhe-item-imagem">
-                    {item.imagem ? (
+                    {resolveImageUrl(item.imagem, null) ? (
                       <img
-                        src={item.imagem}
+                        src={resolveImageUrl(item.imagem, null)}
                         alt=""
                         loading="lazy"
                         onError={(event) => {
@@ -228,12 +244,52 @@ function PedidoDetalheConteudo({ id }) {
                   <dt>Status</dt>
                   <dd>{getPaymentStatusLabel(order.pagamento.status)}</dd>
                 </div>
+
+                {aguardandoPagamento && order.expiraEm && (
+                  <div>
+                    <dt>Pagar até</dt>
+                    <dd data-testid="pedido-detalhe-prazo">
+                      {formatOrderDateTime(order.expiraEm)}
+                    </dd>
+                  </div>
+                )}
+
+                {cancelamento && (
+                  <div>
+                    <dt>Cancelamento</dt>
+                    <dd data-testid="pedido-detalhe-cancelamento">
+                      {cancelamento}
+                      {order.canceladoEm
+                        ? ` em ${formatOrderDateTime(order.canceladoEm)}`
+                        : ""}
+                    </dd>
+                  </div>
+                )}
               </dl>
             ) : (
               <p className="pedido-detalhe-vazio">
                 Nenhum pagamento registrado.
               </p>
             )}
+
+            {/* Pagamento online ainda possível: segue para a página do
+                pedido, que abre o checkout da InfinitePay */}
+            {podePagarOnline(order) && (
+              <Link
+                to={`/pedido-confirmado/${order.id}`}
+                state={{ iniciarPagamento: true }}
+                className="pedido-detalhe-pagar"
+              >
+                Pagar agora
+              </Link>
+            )}
+
+            {/* Só antes do pagamento (o backend decide: podeCancelar) */}
+            <CancelarPedido
+              order={order}
+              setOrder={setOrder}
+              onAtualizar={reload}
+            />
           </section>
 
           <section

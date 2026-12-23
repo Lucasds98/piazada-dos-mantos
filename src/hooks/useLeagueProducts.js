@@ -73,9 +73,17 @@ export default function useLeagueProducts(pais, liga) {
           (item) => item.slug === pais && isAvailable(item)
         );
 
-        const league = liga
-          ? leagues.find((item) => item.slug === liga && isAvailable(item))
-          : null;
+        // A liga precisa pertencer ao país da URL
+        // (/futebol/brasil/premier-league não existe)
+        const league =
+          liga && country
+            ? leagues.find(
+                (item) =>
+                  item.slug === liga &&
+                  item.countryId === country.id &&
+                  isAvailable(item)
+              )
+            : null;
 
         if (!country || (liga && !league)) {
           setError(null);

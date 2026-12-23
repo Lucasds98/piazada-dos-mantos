@@ -30,11 +30,18 @@ import {
   ESGOTADO,
   PRONTA_ENTREGA,
   SOB_ENCOMENDA,
+  availableForCart,
   getDefaultSize,
   getSizeSaleState,
   prazoLabel,
+  quantityInCart,
   splitQuantity,
 } from "../utils/saleMode";
+import {
+  legacyProductImageUrl,
+  legacyProductThumbUrl,
+  resolveImageUrl,
+} from "../utils/imageUrl";
 
 import "./Produto.css";
 
@@ -51,13 +58,6 @@ function formatMoney(value) {
   });
 }
 
-function getEstoqueDisponivel(variantSize) {
-  const quantidade = variantSize.estoque?.quantidade ?? 0;
-  const reservado = variantSize.estoque?.reservado ?? 0;
-
-  return Math.max(0, quantidade - reservado);
-}
-
 const prazoAte = (prazoDias) =>
   prazoDias > 0 ? `Prazo de até ${prazoDias} dias` : "";
 
@@ -72,6 +72,7 @@ function getSaleInfo({
   quantidade,
   personalizacao,
   prazoDias,
+  noCarrinho = 0,
 }) {
   const prazo = prazoAte(prazoDias);
   const comPrazo = (texto) => [texto, prazo].filter(Boolean).join(" · ");
@@ -86,10 +87,24 @@ function getSaleInfo({
         };
   }
 
+  // Sem encomenda e com todo o estoque livre já no carrinho: nada a vender
+  if (
+    !tamanho.aceitaEncomenda &&
+    noCarrinho > 0 &&
+    availableForCart(tamanho, noCarrinho) === 0
+  ) {
+    return {
+      tipo: "esgotado",
+      titulo: "Todas as unidades já estão no carrinho",
+      descricao: `Você já tem ${unidadesTexto(noCarrinho)} deste tamanho no carrinho, todo o estoque disponível.`,
+    };
+  }
+
   const { prontaEntrega, sobEncomenda } = splitQuantity(
     tamanho,
     quantidade,
-    personalizacao
+    personalizacao,
+    noCarrinho
   );
 
   if (prontaEntrega && sobEncomenda) {
@@ -125,8 +140,15 @@ function getSaleInfo({
   };
 }
 
-/** Texto auxiliar da quantidade conforme o modo do tamanho escolhido. */
-function getQuantityHint(tamanho, personalizacao) {
+function unidadesTexto(quantidade) {
+  return `${quantidade} ${quantidade === 1 ? "unidade" : "unidades"}`;
+}
+
+/**
+ * Texto auxiliar da quantidade conforme o modo do tamanho escolhido.
+ * noCarrinho: unidades pronta entrega deste tamanho já no carrinho.
+ */
+function getQuantityHint(tamanho, personalizacao, noCarrinho = 0) {
   if (!tamanho) return "";
 
   const estado = getSizeSaleState(tamanho);
@@ -136,12 +158,21 @@ function getQuantityHint(tamanho, personalizacao) {
   }
   if (estado !== PRONTA_ENTREGA) return "";
 
-  const disponivel = getEstoqueDisponivel(tamanho);
+  const disponivel = availableForCart(tamanho, noCarrinho);
+  const jaNoCarrinho =
+    noCarrinho > 0 ? ` (${unidadesTexto(noCarrinho)} já no carrinho)` : "";
+
+  if (disponivel === 0) {
+    return tamanho.aceitaEncomenda
+      ? `Todo o estoque já está no carrinho${jaNoCarrinho} · novas unidades seguem sob encomenda`
+      : `Você já tem no carrinho todo o estoque deste tamanho (${unidadesTexto(noCarrinho)})`;
+  }
+
   const unidades = `${disponivel} ${disponivel === 1 ? "unidade disponível" : "unidades disponíveis"}`;
 
   return tamanho.aceitaEncomenda
-    ? `${unidades} em estoque · acima disso, sob encomenda`
-    : `Até ${unidades}`;
+    ? `${unidades} em estoque${jaNoCarrinho} · acima disso, sob encomenda`
+    : `Até ${unidades}${jaNoCarrinho}`;
 }
 
 /** Rótulo acessível do botão de tamanho (o estado é anunciado). */
@@ -225,37 +256,22 @@ function usePresenca(visivel) {
   return { montado: montado || visivel, saindo: !visivel && saindo };
 }
 
-function buildProductImageUrl(product, fileName) {
-  const league = product.team?.league;
-
-  if (!league?.country?.slug) return null;
-
-  return `/images/${league.country.slug}/${league.slug}/${product.team.slug}/${product.folder}/${fileName}`;
-}
-
-// Miniatura gerada em {folder}/thumbs/{nome}.webp
-function buildThumbnailUrl(product, fileName) {
-  const name = fileName.replace(/\.[^.]+$/, "");
-
-  return buildProductImageUrl(product, `thumbs/${name}.webp`);
-}
-
 // Imagens da versão → fotos da versão → imagens do produto (só como fallback)
 function getGalleryImages(product, variant) {
   const variantImages = [...(variant?.images ?? [])]
     .sort((a, b) => Number(b.principal) - Number(a.principal))
-    .map((image) => ({ src: image.url, thumb: null }));
+    .map((image) => ({ src: resolveImageUrl(image.url, null), thumb: null }));
 
   const variantPhotos = [...(variant?.photos ?? [])]
     .sort((a, b) => Number(b.principal) - Number(a.principal))
-    .map((photo) => ({ src: photo.url, thumb: null }));
+    .map((photo) => ({ src: resolveImageUrl(photo.url, null), thumb: null }));
 
   let images = [...variantImages, ...variantPhotos];
 
   if (!images.length) {
     images = (product?.images ?? []).map((image) => ({
-      src: buildProductImageUrl(product, image.fileName),
-      thumb: buildThumbnailUrl(product, image.fileName),
+      src: legacyProductImageUrl(product, image.fileName),
+      thumb: legacyProductThumbUrl(product, image.fileName),
     }));
   }
 
@@ -352,7 +368,7 @@ export default function Produto() {
 
   const { isFavorite, toggleFavorite } = useFavorites();
 
-  const { addItem, openDrawer } = useCart();
+  const { items: cartItems, addItem, openDrawer } = useCart();
 
   const [adicionando, setAdicionando] = useState(false);
 
@@ -403,12 +419,24 @@ export default function Produto() {
     : sizes.some((variantSize) => variantSize.aceitaEncomenda);
   const personalizacaoAtiva = permitePersonalizacao && personalizacao;
 
+  // Unidades pronta entrega deste tamanho já no carrinho (mesma conta do
+  // backend). O servidor continua sendo a autoridade: isto só antecipa.
+  const noCarrinho = tamanho ? quantityInCart(cartItems, tamanho.id) : 0;
+  const livre = tamanho ? availableForCart(tamanho, noCarrinho) : 0;
+
+  // Sem encomenda e com todo o estoque livre no carrinho: não há o que vender
+  const semSaldoNoCarrinho =
+    !!tamanho && !tamanho.aceitaEncomenda && noCarrinho > 0 && livre === 0;
+
   // Tamanho que aceita encomenda não é limitado pelo estoque (o excedente
-  // vira sob encomenda); sem encomenda, o limite é o estoque disponível
+  // vira sob encomenda); sem encomenda, o limite é o estoque ainda livre
   const maxQuantidade =
-    tamanho && !tamanho.aceitaEncomenda
-      ? Math.max(1, getEstoqueDisponivel(tamanho))
-      : MAX_QUANTIDADE;
+    tamanho && !tamanho.aceitaEncomenda ? Math.max(1, livre) : MAX_QUANTIDADE;
+
+  // O limite pode cair depois de adicionar ao carrinho: ajusta a quantidade
+  useEffect(() => {
+    setQuantidade((atual) => Math.min(atual, maxQuantidade));
+  }, [maxQuantidade]);
 
   const saleInfo = getSaleInfo({
     sizes,
@@ -416,12 +444,17 @@ export default function Produto() {
     quantidade,
     personalizacao: personalizacaoAtiva,
     prazoDias: variant?.prazoDias,
+    noCarrinho,
   });
   // A animação só acompanha a mudança de condição (não cada clique de +/−)
   const saleInfoChave = `${saleInfo.tipo}:${saleInfo.titulo}`;
   const saleInfoSaindo = useSaidaAnimada(saleInfo, saleInfoChave, !!tamanho);
 
-  const quantityHint = getQuantityHint(tamanho, personalizacaoAtiva);
+  const quantityHint = getQuantityHint(
+    tamanho,
+    personalizacaoAtiva,
+    noCarrinho
+  );
 
   // Nenhum tamanho pode ser comprado (sem estoque e sem encomenda)
   const esgotadoTotal = !sizes.some(
@@ -473,6 +506,13 @@ export default function Produto() {
       return;
     }
 
+    if (semSaldoNoCarrinho) {
+      toast.error(
+        "Você já tem no carrinho todo o estoque disponível deste tamanho."
+      );
+      return;
+    }
+
     // productSizeId é o id de ProductVariantSize (não o Size.id)
     const payload = {
       productId: product.id,
@@ -503,7 +543,10 @@ export default function Produto() {
     setTamanhoSelecionado(variantSize.id);
 
     if (!variantSize.aceitaEncomenda) {
-      const disponivel = Math.max(1, getEstoqueDisponivel(variantSize));
+      const disponivel = Math.max(
+        1,
+        availableForCart(variantSize, quantityInCart(cartItems, variantSize.id))
+      );
 
       setQuantidade((atual) => Math.min(atual, disponivel));
 
@@ -595,7 +638,8 @@ export default function Produto() {
   }
 
   if (error || !product) {
-    const notFound = !error || error.response?.status === 404;
+    // 400 = id recusado pela API; tratado como produto inexistente
+    const notFound = !error || [400, 404].includes(error.response?.status);
 
     return (
       <div className="produto">
@@ -1004,7 +1048,12 @@ export default function Produto() {
                 <button
                   type="button"
                   className="comprar"
-                  disabled={adicionando || precoBase == null || esgotadoTotal}
+                  disabled={
+                    adicionando ||
+                    precoBase == null ||
+                    esgotadoTotal ||
+                    semSaldoNoCarrinho
+                  }
                   aria-busy={adicionando}
                   onClick={() => handleAddToCart("carrinho")}
                 >
@@ -1014,7 +1063,12 @@ export default function Produto() {
                 <button
                   type="button"
                   className="carrinho"
-                  disabled={adicionando || precoBase == null || esgotadoTotal}
+                  disabled={
+                    adicionando ||
+                    precoBase == null ||
+                    esgotadoTotal ||
+                    semSaldoNoCarrinho
+                  }
                   aria-busy={adicionando}
                   onClick={() => handleAddToCart("drawer")}
                 >

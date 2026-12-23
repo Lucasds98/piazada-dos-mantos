@@ -67,3 +67,17 @@
 
   color: #888;
 }
+
+.mantos-product-gallery-label {
+  font-weight: 600;
+
+  color: var(--text);
+}
+
+.mantos-product-gallery-note {
+  margin: 0;
+
+  color: var(--text-secondary);
+
+  font-size: 0.875rem;
+}

@@ -1,5 +1,5 @@
-// Formas de pagamento aceitas pelo backend (enum PaymentMethod). Sem gateway:
-// o pedido é registrado com o pagamento pendente.
+// Rótulos de todas as formas do enum PaymentMethod (pedidos antigos podem
+// ter qualquer uma). Novos pedidos usam só ONLINE_PAYMENT_METHODS.
 export const PAYMENT_METHODS = [
   { value: "PIX", label: "Pix" },
   { value: "CREDIT_CARD", label: "Cartão de crédito" },
@@ -7,6 +7,12 @@ export const PAYMENT_METHODS = [
   { value: "BOLETO", label: "Boleto" },
   { value: "CASH", label: "Dinheiro" },
 ];
+
+// Checkout Integrado InfinitePay: Pix e cartão de crédito (o backend recusa
+// as demais formas na criação do pedido)
+export const ONLINE_PAYMENT_METHODS = PAYMENT_METHODS.filter((method) =>
+  ["PIX", "CREDIT_CARD"].includes(method.value)
+);
 
 const ORDER_STATUS_LABELS = {
   PENDING: "Pendente",
@@ -52,6 +58,109 @@ const ORDER_STATUS_COLORS = {
 
 export function getOrderStatusColor(status) {
   return ORDER_STATUS_COLORS[status] ?? "secondary";
+}
+
+// Prazo de pagamento (regra do backend: Pix 2 h, cartão 24 h a partir do
+// pedido). Só informativo: quem expira o pedido é o backend.
+export const PAYMENT_DEADLINE_HINTS = {
+  PIX: "Pague em até 2 horas",
+  CREDIT_CARD: "Pague em até 24 horas",
+};
+
+// Origem do cancelamento (motivoCancelamento do backend)
+const CANCELLATION_LABELS = {
+  EXPIRACAO: "Expirado (prazo de pagamento encerrado)",
+  CLIENTE: "Cancelado por você",
+  MANUAL: "Cancelado pela loja",
+};
+
+const ADMIN_CANCELLATION_LABELS = {
+  EXPIRACAO: "Expiração automática (prazo de pagamento)",
+  CLIENTE: "Cancelado pelo cliente",
+  MANUAL: "Cancelado pelo admin",
+};
+
+export function getCancellationLabel(motivo, { admin = false } = {}) {
+  const labels = admin ? ADMIN_CANCELLATION_LABELS : CANCELLATION_LABELS;
+
+  return labels[motivo] ?? null;
+}
+
+const SITUACAO_CANCELAMENTO = {
+  EXPIRACAO: {
+    tipo: "expirado",
+    rotulo: "Prazo de pagamento encerrado",
+    titulo: "Pedido expirado",
+    descricao:
+      "O prazo de pagamento terminou sem pagamento confirmado e os itens voltaram ao estoque.",
+  },
+  CLIENTE: {
+    tipo: "cancelado",
+    rotulo: "Cancelado por você",
+    titulo: "Pedido cancelado por você",
+    descricao: "Este pedido foi cancelado e os itens voltaram ao estoque.",
+  },
+  MANUAL: {
+    tipo: "cancelado",
+    rotulo: "Cancelado pela loja",
+    titulo: "Pedido cancelado pela loja",
+    descricao: "Este pedido foi cancelado pela loja.",
+  },
+};
+
+const SITUACAO_CANCELADO = {
+  tipo: "cancelado",
+  rotulo: "Pedido cancelado",
+  titulo: "Pedido cancelado",
+  descricao: "Este pedido foi cancelado.",
+};
+
+const SITUACAO_AGUARDANDO = {
+  tipo: "aguardando",
+  rotulo: "Aguardando pagamento",
+  titulo: "Aguardando a confirmação do pagamento",
+  descricao:
+    "O acompanhamento da compra começa depois que o pagamento for confirmado.",
+};
+
+/**
+ * Situação do pedido quando o acompanhamento Piazada ainda não vale (antes
+ * do pagamento) ou foi encerrado (cancelado). Só apresentação, a partir de
+ * status e motivoCancelamento do backend; null = usar o acompanhamento.
+ */
+export function getOrderSituation(order) {
+  if (["PENDING", "WAITING_PAYMENT"].includes(order?.status)) {
+    return SITUACAO_AGUARDANDO;
+  }
+
+  if (order?.status === "CANCELED") {
+    return (
+      SITUACAO_CANCELAMENTO[order.motivoCancelamento] ?? SITUACAO_CANCELADO
+    );
+  }
+
+  return null;
+}
+
+/** Selo do pedido: expirado se distingue de cancelado (status é o mesmo). */
+export function getOrderBadgeLabel(order) {
+  if (
+    order?.status === "CANCELED" &&
+    order.motivoCancelamento === "EXPIRACAO"
+  ) {
+    return "Expirado";
+  }
+
+  return getOrderStatusLabel(order?.status);
+}
+
+/** Prazo de pagamento já passou (o backend recusa novo pagamento). */
+export function isPaymentDeadlinePast(order, agora = Date.now()) {
+  if (!order?.expiraEm) return false;
+
+  const prazo = new Date(order.expiraEm).getTime();
+
+  return Number.isFinite(prazo) && prazo <= agora;
 }
 
 export function formatOrderDate(value, { withTime = false } = {}) {

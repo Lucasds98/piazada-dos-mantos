@@ -5,11 +5,13 @@ import { Badge, Button, EmptyState, Skeleton } from "../../components/Ui";
 
 import useOrders from "../../hooks/useOrders";
 import { formatMoney } from "../../utils/cartItem";
+import { resolveImageUrl } from "../../utils/imageUrl";
 import {
   formatOrderDate,
+  getOrderBadgeLabel,
   getOrderLoadError,
+  getOrderSituation,
   getOrderStatusColor,
-  getOrderStatusLabel,
   getPaymentMethodLabel,
   getPaymentStatusLabel,
 } from "../../utils/order";
@@ -62,15 +64,21 @@ export default function Pedidos() {
         {orders.map((pedido) => {
           const itens = pedido.itens ?? [];
           const extras = itens.length - MAX_THUMBS;
+          const selo = getOrderBadgeLabel(pedido);
+          // Antes do pagamento ou cancelado: estado real em vez da etapa
+          const situacao = getOrderSituation(pedido);
+          const etapa = situacao
+            ? situacao.rotulo
+            : pedido.acompanhamentoAtual?.rotulo;
 
           return (
             <li key={pedido.id}>
               <Link
                 to={`/pedidos/${pedido.id}`}
                 className="pedidos-card"
-                aria-label={`Pedido ${pedido.codigo}, ${getOrderStatusLabel(
-                  pedido.status
-                )}, ${formatMoney(pedido.total)}`}
+                aria-label={`Pedido ${pedido.codigo}, ${selo}, ${formatMoney(
+                  pedido.total
+                )}`}
               >
                 <div className="pedidos-card-topo">
                   <div className="pedidos-card-id">
@@ -87,7 +95,7 @@ export default function Pedidos() {
                     variant="outlined"
                     size="sm"
                   >
-                    {getOrderStatusLabel(pedido.status)}
+                    {selo}
                   </Badge>
                 </div>
 
@@ -98,13 +106,20 @@ export default function Pedidos() {
                       {pedido.codigoAcompanhamento}
                     </span>
 
-                    {pedido.acompanhamentoAtual && (
-                      <span className="pedidos-card-etapa">
+                    {etapa && (
+                      <span
+                        className={`pedidos-card-etapa${
+                          situacao
+                            ? ` pedidos-card-etapa--${situacao.tipo}`
+                            : ""
+                        }`}
+                        data-testid="pedidos-card-etapa"
+                      >
                         <span
                           className="pedidos-card-etapa-ponto"
                           aria-hidden="true"
                         />
-                        {pedido.acompanhamentoAtual.rotulo}
+                        {etapa}
                       </span>
                     )}
                   </div>
@@ -115,9 +130,9 @@ export default function Pedidos() {
                     <div className="pedidos-card-thumbs" aria-hidden="true">
                       {itens.slice(0, MAX_THUMBS).map((item) => (
                         <span key={item.id} className="pedidos-card-thumb">
-                          {item.imagem ? (
+                          {resolveImageUrl(item.imagem, null) ? (
                             <img
-                              src={item.imagem}
+                              src={resolveImageUrl(item.imagem, null)}
                               alt=""
                               loading="lazy"
                               onError={(event) => {

@@ -1,17 +1,8 @@
-function buildProductImageUrl(product, fileName) {
-  const league = product.team?.league;
-
-  if (!league?.country?.slug) return null;
-
-  return `/images/${league.country.slug}/${league.slug}/${product.team.slug}/${product.folder}/${fileName}`;
-}
-
-// Miniatura gerada em {folder}/thumbs/{nome}.webp
-function buildThumbnailUrl(product, fileName) {
-  const name = fileName.replace(/\.[^.]+$/, "");
-
-  return buildProductImageUrl(product, `thumbs/${name}.webp`);
-}
+import {
+  legacyProductImageUrl,
+  legacyProductThumbUrl,
+  resolveImageUrl,
+} from "./imageUrl";
 
 // Registro ativo e não excluído (time, liga, país, categoria, marca...)
 export function isAvailable(item) {
@@ -45,7 +36,10 @@ function getCardPrice(variants = []) {
 // ProductCard. Capa: imagem principal da primeira versão; sem ela, as imagens
 // antigas do produto (ProductImage, legado)
 export default function toProductCard(product) {
-  const variantImage = product.variants?.[0]?.images?.[0]?.url;
+  const variantImage = resolveImageUrl(
+    product.variants?.[0]?.images?.[0]?.url,
+    null
+  );
   const firstImage = product.images?.[0];
 
   return {
@@ -55,11 +49,11 @@ export default function toProductCard(product) {
     imagens: variantImage
       ? [variantImage]
       : (product.images ?? [])
-          .map((image) => buildProductImageUrl(product, image.fileName))
+          .map((image) => legacyProductImageUrl(product, image.fileName))
           .filter(Boolean),
     thumbnail:
       !variantImage && firstImage
-        ? buildThumbnailUrl(product, firstImage.fileName)
+        ? legacyProductThumbUrl(product, firstImage.fileName)
         : null,
     ...getCardPrice(product.variants),
     category: product.category

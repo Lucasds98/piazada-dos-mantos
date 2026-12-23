@@ -76,6 +76,18 @@ function orderError(error) {
     };
   }
 
+  // Limite de pedidos aguardando pagamento: o cliente paga ou cancela um
+  if (status === 409 && data?.code === "LIMITE_PEDIDOS_ABERTOS") {
+    return {
+      status,
+      code: "LIMITE_PEDIDOS_ABERTOS",
+      mensagem: getApiErrorMessage(
+        error,
+        "Você já tem pedidos demais aguardando pagamento."
+      ),
+    };
+  }
+
   const fallback =
     {
       400: "Confira os dados do pedido e tente novamente.",

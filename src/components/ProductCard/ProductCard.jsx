@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { FavoriteButton, Price } from "../Ui";
 import useFavorites from "../../hooks/useFavorites";
+import { resolveImageUrl } from "../../utils/imageUrl";
 
 import "./ProductCard.css";
 
@@ -14,7 +15,7 @@ export default function ProductCard({ camisa, onClick, favoritavel = true }) {
 
   if (!camisa) return null;
 
-  const imagem = camisa.imagens?.[0] ?? camisa.imagem ?? "/images/no-image.png";
+  const imagem = resolveImageUrl(camisa.imagens?.[0] ?? camisa.imagem);
 
   // Usa a miniatura quando existir; se falhar ao carregar, volta ao original
   const src = camisa.thumbnail && !thumbnailFailed ? camisa.thumbnail : imagem;

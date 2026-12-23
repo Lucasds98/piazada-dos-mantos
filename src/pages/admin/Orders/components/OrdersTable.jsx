@@ -84,6 +84,11 @@ export default function OrdersTable({ orders }) {
                       order.pagamento.metodo
                     )} · ${getPaymentStatusLabel(order.pagamento.status)}`
                   : "—"}
+                {order.atencaoPagamento && (
+                  <Badge color="danger" variant="filled" size="sm">
+                    Requer atenção
+                  </Badge>
+                )}
               </td>
 
               <td>

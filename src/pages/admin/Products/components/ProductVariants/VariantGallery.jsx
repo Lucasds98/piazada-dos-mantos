@@ -6,6 +6,7 @@ import { Badge, Button } from "../../../../../components/Ui";
 import UploadGallery from "../../../../../components/Ui/UploadGallery/UploadGallery";
 
 import getApiErrorMessage from "../../../../../utils/getApiErrorMessage";
+import { resolveImageUrl } from "../../../../../utils/imageUrl";
 
 import "./VariantGallery.css";
 
@@ -88,7 +89,10 @@ export default function VariantGallery({ variant, api, legacyImages = 0 }) {
               key={image.id}
               className={`variant-gallery-item ${image.principal ? "principal" : ""}`}
             >
-              <img src={image.url} alt={`${variant.nome} ${image.ordem + 1}`} />
+              <img
+                src={resolveImageUrl(image.url)}
+                alt={`${variant.nome} ${image.ordem + 1}`}
+              />
 
               {image.principal && (
                 <Badge

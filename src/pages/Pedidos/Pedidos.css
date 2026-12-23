@@ -125,6 +125,29 @@
   box-shadow: 0 0 0 3px rgba(214, 31, 38, 0.2);
 }
 
+/* Antes do pagamento ou cancelado: estado real, sem etapa de compra */
+.pedidos-card-etapa--aguardando {
+  color: var(--warning);
+}
+
+.pedidos-card-etapa--aguardando .pedidos-card-etapa-ponto {
+  background: var(--warning);
+
+  box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.2);
+}
+
+.pedidos-card-etapa--expirado,
+.pedidos-card-etapa--cancelado {
+  color: #bdbdbd;
+}
+
+.pedidos-card-etapa--expirado .pedidos-card-etapa-ponto,
+.pedidos-card-etapa--cancelado .pedidos-card-etapa-ponto {
+  background: var(--danger);
+
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.2);
+}
+
 .pedidos-card-corpo {
   display: flex;
   flex-wrap: wrap;

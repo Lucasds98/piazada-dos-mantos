@@ -16,6 +16,8 @@ import {
 /**
  * Status interno. As opções são exatamente `acoes.statusPermitidos`,
  * calculadas pelo backend (a máquina de estados não existe no React).
+ * "Pago" nunca aparece: só a confirmação do pagamento o define.
+ * Cancelamento exige motivo (o backend também exige).
  */
 export default function StatusPanel({ order, pending, error, onChange }) {
   const [novo, setNovo] = useState("");
@@ -24,6 +26,8 @@ export default function StatusPanel({ order, pending, error, onChange }) {
 
   const permitidos = order.acoes?.statusPermitidos ?? [];
   const salvando = pending === "status";
+  const cancelando = novo === "CANCELED";
+  const faltaMotivo = cancelando && !observacao.trim();
 
   async function confirmar() {
     const ok = await onChange({ status: novo, observacao: observacao.trim() });
@@ -63,8 +67,17 @@ export default function StatusPanel({ order, pending, error, onChange }) {
             />
 
             <Textarea
-              aria-label="Observação interna (opcional)"
-              placeholder="Observação interna (opcional)"
+              aria-label={
+                cancelando
+                  ? "Motivo do cancelamento (obrigatório)"
+                  : "Observação interna (opcional)"
+              }
+              placeholder={
+                cancelando
+                  ? "Motivo do cancelamento (obrigatório)"
+                  : "Observação interna (opcional)"
+              }
+              required={cancelando}
               rows={2}
               maxLength={500}
               value={observacao}
@@ -74,17 +87,27 @@ export default function StatusPanel({ order, pending, error, onChange }) {
 
             <Button
               onClick={() => setConfirmando(true)}
-              disabled={!novo || Boolean(pending)}
+              disabled={!novo || faltaMotivo || Boolean(pending)}
               loading={salvando}
             >
               Alterar status
             </Button>
+
+            {faltaMotivo && (
+              <p className="admin-order-nota">
+                Informe o motivo para cancelar o pedido.
+              </p>
+            )}
           </div>
         ) : (
           <p className="admin-order-nota">
             Nenhuma alteração de status disponível para este pedido.
           </p>
         )}
+
+        <p className="admin-order-nota">
+          O status "Pago" é definido somente pela confirmação do pagamento.
+        </p>
 
         {error?.action === "status" && (
           <p className="admin-order-erro" role="alert">
@@ -105,9 +128,10 @@ export default function StatusPanel({ order, pending, error, onChange }) {
           <strong>{getOrderStatusLabel(novo)}</strong>?
         </p>
 
-        {novo === "PAID" && (
+        {cancelando && (
           <p className="admin-order-nota">
-            O pagamento também será registrado como pago.
+            Os itens de pronta entrega voltam ao estoque. O cancelamento não
+            pode ser desfeito e o pagamento não é alterado.
           </p>
         )}
 
@@ -119,7 +143,11 @@ export default function StatusPanel({ order, pending, error, onChange }) {
           >
             Cancelar
           </Button>
-          <Button onClick={confirmar} loading={salvando} disabled={salvando}>
+          <Button
+            onClick={confirmar}
+            loading={salvando}
+            disabled={salvando || faltaMotivo}
+          >
             Confirmar
           </Button>
         </div>

@@ -54,3 +54,23 @@ test("nome longo continua completo no texto, na dica e no alt da imagem", () => 
   expect(heading).toHaveAttribute("title", nome);
   expect(screen.getByRole("img", { name: nome })).toBeInTheDocument();
 });
+
+test("imagem do R2 é usada como veio da API", () => {
+  const r2 = "https://img.exemplo.com/variantes/1/imagens/a.webp";
+
+  render(<ProductCard camisa={{ ...camisa, imagens: [r2] }} />);
+
+  expect(screen.getByRole("img", { name: "Camisa Teste" })).toHaveAttribute(
+    "src",
+    r2
+  );
+});
+
+test("produto sem imagem mostra o placeholder real da loja", () => {
+  render(<ProductCard camisa={{ ...camisa, imagens: [] }} />);
+
+  expect(screen.getByRole("img", { name: "Camisa Teste" })).toHaveAttribute(
+    "src",
+    "/images/logo.png"
+  );
+});

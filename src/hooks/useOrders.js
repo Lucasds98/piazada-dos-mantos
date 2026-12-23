@@ -4,25 +4,46 @@ import { getOrders } from "../api/orders";
 
 /**
  * Pedidos do usuário autenticado, na ordem devolvida pelo backend
- * (mais recentes primeiro). Sem paginação: o endpoint não a expõe.
+ * (mais recentes primeiro). Sem `params`, lista completa (área do cliente).
+ * Com `params` ({ pagina, porPagina, status, etapa, busca }), filtros e
+ * paginação são feitos no backend, que devolve também `pagina`,
+ * `totalPaginas` e as opções dos filtros.
  */
-export default function useOrders() {
+export default function useOrders(params) {
   const [orders, setOrders] = useState([]);
   const [total, setTotal] = useState(0);
+  const [pagina, setPagina] = useState(1);
+  const [totalPaginas, setTotalPaginas] = useState(1);
+  const [filtros, setFiltros] = useState(null);
+  // ADMIN: pedidos cujo pagamento exige tratamento manual (todos, sem filtro)
+  const [atencaoPagamentoTotal, setAtencaoPagamentoTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  // Mesma consulta = mesma chave (o objeto params muda a cada render)
+  const chave = params ? JSON.stringify(params) : "";
 
   const loadOrders = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
 
-      const data = await getOrders();
+      const data = await getOrders(chave ? JSON.parse(chave) : undefined);
 
       const items = Array.isArray(data?.items) ? data.items : [];
 
       setOrders(items);
       setTotal(Number.isFinite(data?.total) ? data.total : items.length);
+      setPagina(Number.isFinite(data?.pagina) ? data.pagina : 1);
+      setTotalPaginas(
+        Number.isFinite(data?.totalPaginas) ? data.totalPaginas : 1
+      );
+      if (data?.filtros) setFiltros(data.filtros);
+      setAtencaoPagamentoTotal(
+        Number.isFinite(data?.atencaoPagamentoTotal)
+          ? data.atencaoPagamentoTotal
+          : 0
+      );
     } catch (err) {
       console.error(err);
 
@@ -30,11 +51,21 @@ export default function useOrders() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [chave]);
 
   useEffect(() => {
     loadOrders();
   }, [loadOrders]);
 
-  return { orders, total, loading, error, reload: loadOrders };
+  return {
+    orders,
+    total,
+    pagina,
+    totalPaginas,
+    filtros,
+    atencaoPagamentoTotal,
+    loading,
+    error,
+    reload: loadOrders,
+  };
 }

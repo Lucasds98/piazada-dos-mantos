@@ -68,13 +68,20 @@ export default function AddressManager({ selectedAddressId = null, onSelect }) {
     } catch (err) {
       console.error(err);
 
+      // Erros de validação do DTO chegam em lista; aqui só há campos do
+      // formulário, então as mensagens (CPF/CEP/telefone inválido) são
+      // amigáveis — mesmo tratamento de MinhaConta/DadosPessoais
+      const message = err?.response?.data?.message;
+
       toast.error(
-        getApiErrorMessage(
-          err,
-          original
-            ? "Não foi possível atualizar o endereço."
-            : "Não foi possível cadastrar o endereço. Verifique os dados."
-        )
+        Array.isArray(message) && message.length
+          ? message.join(" ")
+          : getApiErrorMessage(
+              err,
+              original
+                ? "Não foi possível atualizar o endereço."
+                : "Não foi possível cadastrar o endereço. Verifique os dados."
+            )
       );
     } finally {
       setSubmitting(false);

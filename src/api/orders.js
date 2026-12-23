@@ -34,14 +34,55 @@ export async function createOrder({
 }
 
 // Pedidos do usuário (o backend já ordena do mais recente ao mais antigo).
-// Resposta: { items: [...resumos], total }
-export async function getOrders() {
-  const { data } = await http.get("/orders");
+// Sem parâmetros: { items: [...resumos], total } (lista completa).
+// Com { pagina, porPagina, status, etapa, busca } (todos opcionais; vazios
+// não são enviados): também { pagina, porPagina, totalPaginas, filtros }.
+// O dono nunca vai na query: o escopo vem do token.
+export async function getOrders(params = {}) {
+  const query = Object.fromEntries(
+    Object.entries(params).filter(
+      ([, value]) => value !== undefined && value !== null && value !== ""
+    )
+  );
+
+  const { data } = await http.get("/orders", { params: query });
   return data;
 }
 
 export async function getOrder(id) {
   const { data } = await http.get(`/orders/${id}`);
+  return data;
+}
+
+// Pagamento online (InfinitePay) do pedido do próprio cliente.
+// Devolve { checkoutUrl, reaproveitado }: o backend gera o checkout uma única
+// vez (valores do pedido, nunca do navegador) e depois o reaproveita.
+export async function createPaymentCheckout(orderId) {
+  const { data } = await http.post(`/orders/${orderId}/pagamento/checkout`);
+  return data;
+}
+
+// Cancelamento do PRÓPRIO pedido pelo cliente (só antes do pagamento; o
+// backend confere dono, status e pagamento). Devolve o pedido atualizado.
+// 409 com { code }: PEDIDO_JA_PAGO, PEDIDO_JA_CANCELADO,
+// PAGAMENTO_EM_VERIFICACAO ou CANCELAMENTO_CONCORRENTE.
+export async function cancelOrder(orderId) {
+  const { data } = await http.post(`/orders/${orderId}/cancelamento`);
+  return data;
+}
+
+// Retorno do checkout: envia só os identificadores recebidos na URL; quem
+// confirma é o backend, consultando a InfinitePay. Devolve
+// { resultado, pedido } (pedido na visão do cliente).
+export async function verifyOrderPayment(
+  orderId,
+  { orderNsu, transactionNsu, slug }
+) {
+  const { data } = await http.post(`/orders/${orderId}/pagamento/verificar`, {
+    ...(orderNsu && { order_nsu: orderNsu }),
+    transaction_nsu: transactionNsu,
+    slug,
+  });
   return data;
 }
 

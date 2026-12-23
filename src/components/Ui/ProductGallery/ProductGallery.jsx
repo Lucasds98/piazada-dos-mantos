@@ -1,39 +1,42 @@
-import { useState } from "react";
-import toast from "react-hot-toast";
+import { legacyProductImageUrl } from "../../../utils/imageUrl";
 
-import UploadGallery from "../UploadGallery/UploadGallery";
-import http from "../../../api/http";
+import "./ProductGallery.css";
 
+// Imagens antigas do produto (ProductImage), só para consulta. O envio por
+// produto (POST /products/:id/images) foi desativado (410): as imagens agora
+// são enviadas por versão, na galeria de cada versão do produto.
 export default function ProductGallery({ product }) {
-  const [images, setImages] = useState([]);
-
-  async function upload(files) {
-    setImages(files);
-
-    if (!product?.id) return;
-
-    const formData = new FormData();
-
-    files.forEach(({ file }) => {
-      formData.append("files", file);
-    });
-
-    try {
-      await http.post(`/products/${product.id}/images`, formData);
-
-      toast.success("Imagens enviadas com sucesso.");
-    } catch (error) {
-      console.error(error);
-
-      toast.error("Erro ao enviar imagens.");
-    }
-  }
+  const images = (product?.images ?? [])
+    .map((image) => ({
+      id: image.id ?? image.fileName,
+      src: legacyProductImageUrl(product, image.fileName),
+    }))
+    .filter((image) => image.src);
 
   return (
-    <UploadGallery
-      label="Galeria do Produto"
-      value={images}
-      onChange={upload}
-    />
+    <div className="mantos-product-gallery">
+      <span className="mantos-product-gallery-label">Galeria do Produto</span>
+
+      <p className="mantos-product-gallery-note">
+        As imagens agora são enviadas em cada versão do produto.
+      </p>
+
+      {images.length ? (
+        <div className="mantos-product-gallery-thumbs">
+          {images.map((image, index) => (
+            <div key={image.id} className="mantos-product-gallery-thumb">
+              <img
+                src={image.src}
+                alt={`${product?.nome ?? "Produto"} ${index + 1}`}
+              />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="mantos-product-gallery-empty">
+          Nenhuma imagem antiga neste produto.
+        </div>
+      )}
+    </div>
   );
 }

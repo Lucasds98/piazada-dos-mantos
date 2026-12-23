@@ -109,6 +109,30 @@
   font-variant-numeric: tabular-nums;
 }
 
+.checkout-frete-opcao {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  min-width: 0;
+}
+
+.checkout-frete-modalidade {
+  margin: 0;
+
+  color: white;
+
+  font-weight: 700;
+}
+
+.checkout-frete-prazo {
+  margin: 0;
+
+  color: #bdbdbd;
+
+  font-size: 14px;
+}
+
 .checkout-frete-gratis {
   padding: 2px 10px;
 
@@ -225,6 +249,23 @@
   border-color: var(--primary);
 
   background: rgba(214, 31, 38, 0.08);
+}
+
+.checkout-pagamento-opcao-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.checkout-pagamento-prazo {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.checkout-pedido-erro-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
 }
 
 .checkout-pagamento-opcao input {

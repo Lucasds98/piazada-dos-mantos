@@ -19,9 +19,25 @@ import {
   handleCartImageError,
 } from "../../utils/cartItem";
 import { saleModeLabel } from "../../utils/saleMode";
-import { PAYMENT_METHODS, getPaymentMethodLabel } from "../../utils/order";
+import {
+  ONLINE_PAYMENT_METHODS,
+  PAYMENT_DEADLINE_HINTS,
+  getPaymentMethodLabel,
+} from "../../utils/order";
 
 import "./Checkout.css";
+
+// Prazo de entrega da modalidade cotada. Sem prazo configurado no backend
+// (prazoDiasUteis null), não estima: informa que será confirmado.
+function getPrazoEntregaLabel(modalidade) {
+  const dias = modalidade?.prazoDiasUteis;
+
+  if (Number.isInteger(dias) && dias > 0) {
+    return `Prazo de entrega: até ${dias} ${dias === 1 ? "dia útil" : "dias úteis"}`;
+  }
+
+  return "Prazo de entrega: a confirmar pela loja";
+}
 
 /**
  * Checkout: carrinho (CartContext), endereço de entrega (AddressManager em
@@ -140,7 +156,10 @@ export default function Checkout() {
     );
   }
 
-  const itensComProblema = items.filter((item) => getCartItemWarning(item));
+  const itensComProblema = items.filter((item) =>
+    getCartItemWarning(item, items)
+  );
+  const temEncomenda = items.some((item) => item.modoVenda === "SOB_ENCOMENDA");
   const endereco = selectedAddress ? formatAddress(selectedAddress) : null;
 
   // Pré-condições da finalização (a cotação já é inválida se o endereço,
@@ -221,12 +240,16 @@ export default function Checkout() {
     }
 
     if (result.order) {
-      toast.success("Pedido criado com sucesso!", { id: "order-created" });
+      toast.success("Pedido criado! Abrindo o pagamento…", {
+        id: "order-created",
+      });
 
-      // replace: voltar não reabre o checkout de um pedido já criado
+      // replace: voltar não reabre o checkout de um pedido já criado.
+      // A página do pedido abre o pagamento (uma vez) e mostra o estado real;
+      // se a InfinitePay falhar, o pedido continua lá para nova tentativa.
       navigate(`/pedido-confirmado/${result.order.id}`, {
         replace: true,
-        state: { order: result.order },
+        state: { order: result.order, iniciarPagamento: true },
       });
 
       // O backend já removeu os itens comprados do carrinho
@@ -311,17 +334,36 @@ export default function Checkout() {
 
                 <div className="checkout-frete-cotacao">
                   {cotacao && (
-                    <p
-                      className="checkout-frete-valor"
-                      data-testid="checkout-frete-valor"
-                    >
-                      Frete: <strong>{formatMoney(cotacao.frete)}</strong>
-                      {cotacao.freteGratis && (
-                        <span className="checkout-frete-gratis">
-                          Frete grátis
-                        </span>
+                    <div className="checkout-frete-opcao">
+                      {cotacao.modalidade?.nome && (
+                        <p
+                          className="checkout-frete-modalidade"
+                          data-testid="checkout-frete-modalidade"
+                        >
+                          {cotacao.modalidade.nome}
+                        </p>
                       )}
-                    </p>
+
+                      <p
+                        className="checkout-frete-valor"
+                        data-testid="checkout-frete-valor"
+                      >
+                        Frete: <strong>{formatMoney(cotacao.frete)}</strong>
+                        {cotacao.freteGratis && (
+                          <span className="checkout-frete-gratis">
+                            Frete grátis
+                          </span>
+                        )}
+                      </p>
+
+                      {/* Prazo só quando o backend informa; nunca estimado */}
+                      <p
+                        className="checkout-frete-prazo"
+                        data-testid="checkout-frete-prazo"
+                      >
+                        {getPrazoEntregaLabel(cotacao.modalidade)}
+                      </p>
+                    </div>
                   )}
 
                   <button
@@ -355,6 +397,13 @@ export default function Checkout() {
                     </p>
                   ) : null}
                 </div>
+
+                {cotacao && temEncomenda && (
+                  <p className="checkout-frete-mensagem">
+                    Itens sob encomenda são enviados após o prazo de produção
+                    indicado em cada item.
+                  </p>
+                )}
               </>
             ) : (
               <p className="checkout-frete-info" data-testid="checkout-frete">
@@ -378,7 +427,7 @@ export default function Checkout() {
               </legend>
 
               <div className="checkout-pagamento-opcoes">
-                {PAYMENT_METHODS.map((method) => (
+                {ONLINE_PAYMENT_METHODS.map((method) => (
                   <label
                     key={method.value}
                     className={`checkout-pagamento-opcao${
@@ -391,17 +440,34 @@ export default function Checkout() {
                       value={method.value}
                       checked={metodoPagamento === method.value}
                       onChange={() => setMetodoPagamento(method.value)}
+                      aria-label={method.label}
+                      aria-describedby={
+                        PAYMENT_DEADLINE_HINTS[method.value]
+                          ? `checkout-pagamento-prazo-${method.value}`
+                          : undefined
+                      }
                     />
 
-                    <span>{method.label}</span>
+                    <span className="checkout-pagamento-opcao-texto">
+                      <span>{method.label}</span>
+                      {PAYMENT_DEADLINE_HINTS[method.value] && (
+                        <small
+                          id={`checkout-pagamento-prazo-${method.value}`}
+                          className="checkout-pagamento-prazo"
+                        >
+                          {PAYMENT_DEADLINE_HINTS[method.value]}
+                        </small>
+                      )}
+                    </span>
                   </label>
                 ))}
               </div>
             </fieldset>
 
             <p className="checkout-pagamento-nota">
-              Nenhuma cobrança é feita agora: o pedido é registrado com o
-              pagamento pendente.
+              Ao finalizar, você será levado ao ambiente seguro da InfinitePay
+              para pagar. O pedido só é considerado pago após a confirmação do
+              pagamento.
             </p>
           </section>
         </div>
@@ -445,7 +511,7 @@ export default function Checkout() {
               const image = getCartItemImage(item);
               const nome = item.product?.nome ?? "Produto indisponível";
               const personalizacao = getPersonalizationLabel(item);
-              const aviso = getCartItemWarning(item);
+              const aviso = getCartItemWarning(item, items);
 
               return (
                 <li key={item.id} className="checkout-item">
@@ -469,6 +535,16 @@ export default function Checkout() {
                       {getVariantLabel(item.variant)} · Tam.{" "}
                       {item.tamanho?.nome} · {item.quantidade}{" "}
                       {item.quantidade === 1 ? "unidade" : "unidades"}
+                    </span>
+
+                    <span
+                      className="checkout-item-detalhe"
+                      data-testid="checkout-item-unitario"
+                    >
+                      {item.quantidade} ×{" "}
+                      {formatMoney(
+                        item.valorUnitarioAtual ?? item.valorUnitario
+                      )}
                     </span>
 
                     {item.patch && (
@@ -499,9 +575,9 @@ export default function Checkout() {
                       </span>
                     )}
 
-                    {getCartItemNotice(item) && (
+                    {getCartItemNotice(item, items) && (
                       <span className="checkout-item-detalhe">
-                        {getCartItemNotice(item)}
+                        {getCartItemNotice(item, items)}
                       </span>
                     )}
 
@@ -637,6 +713,14 @@ export default function Checkout() {
             !pedido.submitting && (
               <p className="checkout-pedido-erro" role="alert">
                 {pedido.error.mensagem}
+                {pedido.error.code === "LIMITE_PEDIDOS_ABERTOS" && (
+                  <>
+                    {" "}
+                    <Link to="/pedidos" className="checkout-pedido-erro-link">
+                      Ver meus pedidos
+                    </Link>
+                  </>
+                )}
               </p>
             )}
 

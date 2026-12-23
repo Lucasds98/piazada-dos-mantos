@@ -104,7 +104,7 @@ export default function Carrinho() {
     );
   }
 
-  const precisaAtencao = items.some((item) => getCartItemWarning(item));
+  const precisaAtencao = items.some((item) => getCartItemWarning(item, items));
 
   return (
     <div className="container carrinho-pagina">
@@ -123,13 +123,13 @@ export default function Carrinho() {
             {items.map((item) => {
               const image = getCartItemImage(item);
               const pending = isItemPending(item.id);
-              const warning = getCartItemWarning(item);
-              const notice = getCartItemNotice(item);
+              const warning = getCartItemWarning(item, items);
+              const notice = getCartItemNotice(item, items);
               const personalizacao = getPersonalizationLabel(item);
               const nome = item.product?.nome ?? "Produto indisponível";
               const max = item.indisponivel
                 ? item.quantidade
-                : getCartItemLimit(item, MAX_QUANTIDADE);
+                : getCartItemLimit(item, MAX_QUANTIDADE, items);
 
               return (
                 <li

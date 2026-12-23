@@ -3,6 +3,7 @@ import {
   Check,
   ClipboardCheck,
   ClipboardList,
+  Clock,
   Copy,
   CopyCheck,
   MapPin,
@@ -12,6 +13,7 @@ import {
   Shirt,
   ShoppingBag,
   Truck,
+  XCircle,
 } from "lucide-react";
 
 import { formatOrderDate, formatOrderDateTime } from "../../../utils/order";
@@ -31,6 +33,13 @@ const ICONS = {
   ENTREGUE: PackageCheck,
 };
 
+// Ícone da situação fora do acompanhamento (aguardando, expirado, cancelado)
+const SITUACAO_ICONS = {
+  aguardando: Clock,
+  expirado: Clock,
+  cancelado: XCircle,
+};
+
 const ESTADO_TEXTO = {
   concluida: "Etapa concluída",
   atual: "Etapa atual",
@@ -48,8 +57,11 @@ function prefersReducedMotion() {
 /**
  * Acompanhamento Piazada: código, destaque da etapa atual, timeline (já
  * resolvida pelo backend) e rastreio da transportadora, quando existir.
+ * Com `situacao` (aguardando pagamento ou cancelado), o destaque mostra o
+ * estado real do pedido e a timeline não aparece.
  */
 export default function OrderTracking({
+  situacao = null,
   acompanhamento,
   transportadora,
   codigoRastreio,
@@ -80,10 +92,13 @@ export default function OrderTracking({
   }
 
   const IconeAtual = (atual && ICONS[atual.evento]) || Package;
+  const IconeSituacao = situacao ? SITUACAO_ICONS[situacao.tipo] : null;
 
   return (
     <section
-      className="order-tracking"
+      className={`order-tracking${
+        situacao ? " order-tracking--sem-timeline" : ""
+      }`}
       aria-labelledby="order-tracking-titulo"
       data-motion={animar ? "animated" : "reduced"}
     >
@@ -123,7 +138,21 @@ export default function OrderTracking({
           </div>
         )}
 
-        {atual ? (
+        {situacao ? (
+          <div
+            className={`order-tracking-destaque order-tracking-destaque--${situacao.tipo}`}
+            data-testid="order-tracking-situacao"
+          >
+            <span className="order-tracking-destaque-icone" aria-hidden="true">
+              {IconeSituacao && <IconeSituacao size={26} />}
+            </span>
+
+            <div className="order-tracking-destaque-texto">
+              <p className="order-tracking-frase">{situacao.titulo}</p>
+              <p className="order-tracking-atualizado">{situacao.descricao}</p>
+            </div>
+          </div>
+        ) : atual ? (
           <div
             className="order-tracking-destaque"
             data-testid="order-tracking-destaque"
@@ -154,7 +183,7 @@ export default function OrderTracking({
           </p>
         )}
 
-        {atual && etapas.length > 0 && (
+        {!situacao && atual && etapas.length > 0 && (
           <ol
             className="order-tracking-timeline"
             aria-label="Etapas do acompanhamento"

@@ -114,11 +114,15 @@ export default function CartDrawer() {
             items.map((item) => {
               const image = getCartItemImage(item);
               const pending = isItemPending(item.id);
-              const warning = getCartItemWarning(item);
-              const notice = getCartItemNotice(item);
+              const warning = getCartItemWarning(item, items);
+              const notice = getCartItemNotice(item, items);
               const personalizacao = getPersonalizationLabel(item);
               const nome = item.product?.nome ?? "Produto indisponível";
-              const limite = getCartItemLimit(item, Number.POSITIVE_INFINITY);
+              const limite = getCartItemLimit(
+                item,
+                Number.POSITIVE_INFINITY,
+                items
+              );
 
               return (
                 <div
@@ -248,7 +252,7 @@ export default function CartDrawer() {
             </Link>
 
             {/* Itens com aviso bloqueiam o checkout (revisar em /carrinho) */}
-            {items.some((item) => getCartItemWarning(item)) ? (
+            {items.some((item) => getCartItemWarning(item, items)) ? (
               <button
                 type="button"
                 className="cart-button primary"

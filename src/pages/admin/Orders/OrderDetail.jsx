@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { ArrowLeft, Pencil } from "lucide-react";
+import { ArrowLeft, CircleAlert, Pencil } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 
@@ -15,9 +15,12 @@ import useAdminOrderActions from "../../../hooks/useAdminOrderActions";
 import useOrder from "../../../hooks/useOrder";
 import { maskCep } from "../../../mappers/address.mapper";
 import { formatMoney, getPersonalizationLabel } from "../../../utils/cartItem";
+import { resolveImageUrl } from "../../../utils/imageUrl";
 import { saleModeLabel } from "../../../utils/saleMode";
 import {
   formatOrderDate,
+  formatOrderDateTime,
+  getCancellationLabel,
   getOrderLoadError,
   getOrderStatusColor,
   getOrderStatusLabel,
@@ -133,12 +136,53 @@ function OrderDetailContent({ id }) {
             )}
             Realizado em {formatOrderDate(order.createdAt, { withTime: true })}
           </p>
+          {["PENDING", "WAITING_PAYMENT"].includes(order.status) &&
+            order.expiraEm && (
+              <p data-testid="admin-order-prazo">
+                Prazo de pagamento: {formatOrderDateTime(order.expiraEm)}{" "}
+                (expira automaticamente)
+              </p>
+            )}
+          {order.status === "CANCELED" && order.motivoCancelamento && (
+            <p data-testid="admin-order-cancelamento">
+              {getCancellationLabel(order.motivoCancelamento, { admin: true })}
+              {order.canceladoEm
+                ? ` em ${formatOrderDateTime(order.canceladoEm)}`
+                : ""}
+            </p>
+          )}
         </div>
 
         <Badge color={getOrderStatusColor(order.status)} variant="outlined">
           {getOrderStatusLabel(order.status)}
         </Badge>
       </header>
+
+      {/* Pagamento que exige ação manual (ex.: pago em pedido cancelado,
+          valor divergente, pagamento em dobro): detalhes no histórico */}
+      {order.atencaoPagamento && (
+        <div
+          className="admin-order-atencao"
+          role="alert"
+          data-testid="admin-order-atencao-pagamento"
+        >
+          <CircleAlert size={18} aria-hidden="true" />
+          <div>
+            <p>
+              <strong>Pagamento requer tratamento manual.</strong> Veja o
+              histórico do pedido e confira a transação no aplicativo ou na
+              Conta Web da InfinitePay (estornos são feitos por lá).
+            </p>
+            {order.motivosAtencaoPagamento?.length > 0 && (
+              <ul className="admin-order-atencao-motivos">
+                {order.motivosAtencaoPagamento.map((motivo) => (
+                  <li key={motivo.codigo}>{motivo.descricao}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="admin-order-layout">
         <div className="admin-order-principal">
@@ -161,9 +205,9 @@ function OrderDetailContent({ id }) {
                   return (
                     <li key={item.id} className="admin-order-item">
                       <div className="admin-order-item-imagem">
-                        {item.imagem ? (
+                        {resolveImageUrl(item.imagem, null) ? (
                           <img
-                            src={item.imagem}
+                            src={resolveImageUrl(item.imagem, null)}
                             alt=""
                             loading="lazy"
                             onError={(event) => {
@@ -229,6 +273,11 @@ function OrderDetailContent({ id }) {
                         </time>
                       </div>
                       {entrada.descricao && <p>{entrada.descricao}</p>}
+                      {entrada.usuario && (
+                        <p className="admin-order-historico-usuario">
+                          Por: {entrada.usuario}
+                        </p>
+                      )}
                     </li>
                   ))}
                 </ol>
@@ -325,6 +374,69 @@ function OrderDetailContent({ id }) {
                       : "—"}
                   </dd>
                 </div>
+                {/* Dados confirmados pela InfinitePay (payment_check) */}
+                {order.pagamento?.gateway && (
+                  <>
+                    <div>
+                      <dt>Gateway</dt>
+                      <dd>InfinitePay</dd>
+                    </div>
+                    {order.pagamento.pagoEm && (
+                      <div>
+                        <dt>Confirmado em</dt>
+                        <dd>
+                          {formatOrderDate(order.pagamento.pagoEm, {
+                            withTime: true,
+                          })}
+                        </dd>
+                      </div>
+                    )}
+                    {order.pagamento.transacao && (
+                      <div>
+                        <dt>Transação</dt>
+                        <dd className="admin-order-transacao">
+                          {order.pagamento.transacao}
+                        </dd>
+                      </div>
+                    )}
+                    {order.pagamento.parcelas > 1 && (
+                      <div>
+                        <dt>Parcelas</dt>
+                        <dd>{order.pagamento.parcelas}x</dd>
+                      </div>
+                    )}
+                    {order.pagamento.valorPago !== null &&
+                      order.pagamento.valorPago !== undefined && (
+                        <div>
+                          <dt>Valor pago pelo cliente</dt>
+                          <dd>
+                            {formatMoney(order.pagamento.valorPago)}
+                            {order.pagamento.valorPago >
+                              order.pagamento.valorCobrado && (
+                              <span className="admin-orders-sub">
+                                {" "}
+                                (inclui juros do parcelamento)
+                              </span>
+                            )}
+                          </dd>
+                        </div>
+                      )}
+                    {order.pagamento.comprovanteUrl && (
+                      <div>
+                        <dt>Comprovante</dt>
+                        <dd>
+                          <a
+                            href={order.pagamento.comprovanteUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Abrir na InfinitePay
+                          </a>
+                        </dd>
+                      </div>
+                    )}
+                  </>
+                )}
               </dl>
             </Card.Content>
           </Card>

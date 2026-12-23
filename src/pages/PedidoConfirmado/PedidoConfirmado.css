@@ -32,6 +32,16 @@
   color: var(--success, #2ecc71);
 }
 
+/* Pedido cancelado ou expirado: nunca o ícone verde de sucesso */
+.pedido-confirmado-icone--encerrado {
+  color: var(--danger, #e74c3c);
+}
+
+/* Estornado: neutro (nem sucesso nem cancelamento) */
+.pedido-confirmado-icone--estornado {
+  color: #bdbdbd;
+}
+
 .pedido-confirmado-card h1 {
   margin: 0;
 
@@ -63,6 +73,95 @@
   color: var(--warning, #f39c12);
 
   font-size: 14px;
+}
+
+/* Estado do pagamento (InfinitePay). Aviso por padrão; sucesso só quando
+   o backend devolve o pagamento confirmado. */
+.pedido-pagamento {
+  width: 100%;
+  padding: 12px 14px;
+
+  border: 1px solid rgba(243, 156, 18, 0.4);
+  border-radius: 10px;
+
+  background: rgba(243, 156, 18, 0.1);
+  color: var(--warning, #f39c12);
+
+  font-size: 14px;
+}
+
+.pedido-pagamento--confirmado {
+  border-color: rgba(46, 204, 113, 0.45);
+
+  background: rgba(46, 204, 113, 0.1);
+  color: var(--success, #2ecc71);
+}
+
+.pedido-pagamento--cancelado,
+.pedido-pagamento--cancelado-cliente,
+.pedido-pagamento--expirado,
+.pedido-pagamento--nao-aprovado,
+.pedido-pagamento--pago-cancelado {
+  border-color: rgba(231, 76, 60, 0.45);
+
+  background: rgba(231, 76, 60, 0.1);
+  color: var(--danger, #e74c3c);
+}
+
+.pedido-pagamento--estornado {
+  border-color: #3a3a3a;
+
+  background: rgba(255, 255, 255, 0.04);
+  color: #e6e6e6;
+}
+
+.pedido-pagamento-cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pedido-pagamento--confirmando .pedido-pagamento-cabecalho svg {
+  animation: pedido-pagamento-giro 1s linear infinite;
+}
+
+@keyframes pedido-pagamento-giro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pedido-pagamento--confirmando .pedido-pagamento-cabecalho svg {
+    animation: none;
+  }
+}
+
+.pedido-pagamento p {
+  margin: 4px 0 0;
+
+  color: #e0e0e0;
+}
+
+.pedido-pagamento .pedido-pagamento-erro {
+  color: var(--danger, #e74c3c);
+}
+
+/* Prazo de pagamento (Pix 2 h, cartão 24 h) */
+.pedido-pagamento .pedido-pagamento-prazo {
+  margin-top: 8px;
+}
+
+.pedido-pagamento .pedido-pagamento-prazo strong {
+  color: var(--warning, #f39c12);
+}
+
+.pedido-pagamento-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  margin-top: 12px;
 }
 
 .pedido-confirmado-dados,

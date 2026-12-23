@@ -176,6 +176,35 @@
   box-shadow: 0 8px 24px rgba(214, 31, 38, 0.35);
 }
 
+/* Situação fora do acompanhamento: aguardando pagamento ou cancelado */
+
+.order-tracking-destaque--aguardando {
+  border-color: rgba(243, 156, 18, 0.4);
+
+  background: rgba(243, 156, 18, 0.08);
+}
+
+.order-tracking-destaque--aguardando .order-tracking-destaque-icone {
+  background: var(--warning);
+
+  box-shadow: none;
+}
+
+.order-tracking-destaque--expirado,
+.order-tracking-destaque--cancelado {
+  border-color: rgba(231, 76, 60, 0.35);
+
+  background: rgba(231, 76, 60, 0.08);
+}
+
+.order-tracking-destaque--expirado .order-tracking-destaque-icone,
+.order-tracking-destaque--cancelado .order-tracking-destaque-icone {
+  background: rgba(231, 76, 60, 0.18);
+  color: var(--danger);
+
+  box-shadow: none;
+}
+
 .order-tracking-destaque-texto {
   display: flex;
   flex-direction: column;
@@ -551,6 +580,16 @@
 
   .order-tracking-transportadora {
     align-self: start;
+  }
+
+  /* Sem timeline (aguardando pagamento ou cancelado): uma coluna só */
+  .order-tracking--sem-timeline .order-tracking-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "codigo"
+      "destaque"
+      "transportadora";
+    grid-template-rows: auto;
   }
 }
 

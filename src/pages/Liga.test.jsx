@@ -170,6 +170,9 @@ test.each([
   ["/futebol/brasil/liga-inexistente", "Liga não encontrada."],
   ["/futebol/pais-inexistente", "País não encontrado."],
   ["/futebol/pais-inexistente/brasileirao-serie-a", "Liga não encontrada."],
+  // Liga existente, mas de outro país
+  ["/futebol/brasil/liga-profesional", "Liga não encontrada."],
+  ["/futebol/argentina/brasileirao-serie-a", "Liga não encontrada."],
 ])("%s exibe %s", async (path, message) => {
   renderLiga(path);
 

@@ -1,9 +1,17 @@
-import { CircleCheck } from "lucide-react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { CircleCheck, Clock, RotateCcw, XCircle } from "lucide-react";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 
 import { Button, EmptyState, Skeleton } from "../../components/Ui";
 
 import useOrder from "../../hooks/useOrder";
+import useOrderPayment from "../../hooks/useOrderPayment";
 import { maskCep } from "../../mappers/address.mapper";
 import { formatMoney } from "../../utils/cartItem";
 import {
@@ -12,11 +20,43 @@ import {
   getPaymentStatusLabel,
 } from "../../utils/order";
 
+import PagamentoPedido, { podePagarOnline } from "./components/PagamentoPedido";
+
 import "./PedidoConfirmado.css";
+
+// Cabeçalho por situação: sucesso só para pedido válido. Cancelado/expirado
+// têm título e ícone próprios; o detalhe fica no quadro de pagamento.
+// Estornado (REFUNDED) não é cancelamento nem expiração.
+function getCabecalho(order) {
+  if (order.status === "REFUNDED") {
+    return { Icone: RotateCcw, titulo: "Pedido estornado", tipo: "estornado" };
+  }
+
+  if (order.status !== "CANCELED") {
+    return { Icone: CircleCheck, titulo: "Pedido criado!", tipo: "sucesso" };
+  }
+
+  if (order.motivoCancelamento === "EXPIRACAO") {
+    return { Icone: Clock, titulo: "Este pedido expirou", tipo: "encerrado" };
+  }
+
+  return {
+    Icone: XCircle,
+    titulo: "Este pedido foi cancelado",
+    tipo: "encerrado",
+  };
+}
 
 /**
  * Confirmação do pedido recém-criado. Usa a resposta da criação (state da
  * navegação) ou carrega GET /orders/:id (ex.: ao recarregar a página).
+ *
+ * Pagamento (InfinitePay):
+ * - vindo do checkout da loja (state.iniciarPagamento), abre o pagamento uma
+ *   vez; o state é limpo antes, para que voltar/atualizar não repita nada;
+ * - na volta do checkout hospedado (redirect_url com transaction_nsu e slug),
+ *   pede ao backend a verificação no payment_check; os parâmetros saem da URL
+ *   em seguida. O navegador nunca confirma o pagamento sozinho.
  */
 export default function PedidoConfirmado() {
   const { id } = useParams();
@@ -26,7 +66,52 @@ export default function PedidoConfirmado() {
   const created = location.state?.order;
   const initialOrder = created && String(created.id) === id ? created : null;
 
-  const { order, loading, error, reload } = useOrder(id, initialOrder);
+  const { order, loading, error, reload, setOrder } = useOrder(
+    id,
+    initialOrder
+  );
+  const pagamento = useOrderPayment(id, setOrder);
+  const { pagar, verificar } = pagamento;
+
+  const [searchParams] = useSearchParams();
+  const transactionNsu = searchParams.get("transaction_nsu");
+  const slug = searchParams.get("slug");
+  const orderNsu = searchParams.get("order_nsu");
+  const iniciarPagamento = Boolean(location.state?.iniciarPagamento);
+
+  const retornoTratado = useRef(false);
+  const inicioTratado = useRef(false);
+
+  // Volta do checkout hospedado: verificação no servidor (uma vez)
+  useEffect(() => {
+    if (!order || retornoTratado.current || !transactionNsu || !slug) return;
+
+    retornoTratado.current = true;
+    // Tira os identificadores da URL (atualizar não reenvia nada)
+    navigate(location.pathname, { replace: true });
+
+    if (order.pagamento?.status !== "PAID") {
+      verificar({ orderNsu, transactionNsu, slug });
+    }
+  }, [
+    order,
+    transactionNsu,
+    slug,
+    orderNsu,
+    navigate,
+    location.pathname,
+    verificar,
+  ]);
+
+  // Pedido acabou de ser criado: abre o pagamento uma única vez
+  useEffect(() => {
+    if (!order || inicioTratado.current || !iniciarPagamento) return;
+
+    inicioTratado.current = true;
+    navigate(location.pathname, { replace: true, state: { order } });
+
+    if (podePagarOnline(order)) pagar();
+  }, [order, iniciarPagamento, navigate, location.pathname, pagar]);
 
   if (loading) {
     return (
@@ -69,6 +154,7 @@ export default function PedidoConfirmado() {
     0
   );
   const entrega = order.entrega ?? {};
+  const cabecalho = getCabecalho(order);
 
   return (
     <div className="container pedido-confirmado-pagina">
@@ -76,13 +162,14 @@ export default function PedidoConfirmado() {
         className="pedido-confirmado-card"
         aria-labelledby="pedido-confirmado-titulo"
       >
-        <CircleCheck
-          className="pedido-confirmado-icone"
+        <cabecalho.Icone
+          className={`pedido-confirmado-icone pedido-confirmado-icone--${cabecalho.tipo}`}
           size={48}
           aria-hidden="true"
+          data-testid="pedido-confirmado-icone"
         />
 
-        <h1 id="pedido-confirmado-titulo">Pedido criado!</h1>
+        <h1 id="pedido-confirmado-titulo">{cabecalho.titulo}</h1>
 
         <p className="pedido-confirmado-codigo">
           Código do pedido: <strong>{order.codigo}</strong>
@@ -155,8 +242,20 @@ export default function PedidoConfirmado() {
           </div>
         </div>
 
+        {order.pagamento && (
+          <PagamentoPedido
+            order={order}
+            abrindo={pagamento.abrindo}
+            verificando={pagamento.verificando}
+            resultado={pagamento.resultado}
+            erro={pagamento.erro}
+            onPagar={pagar}
+            onAtualizar={reload}
+          />
+        )}
+
         <p className="pedido-confirmado-nota">
-          Guarde o código do pedido. O pagamento está registrado como pendente.
+          Guarde o código do pedido para acompanhar a entrega.
         </p>
 
         <Link to="/" className="pedido-confirmado-continuar">

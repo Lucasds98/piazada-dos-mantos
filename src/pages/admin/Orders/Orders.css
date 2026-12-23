@@ -28,6 +28,10 @@
   font-size: 13px;
 }
 
+.admin-orders-paginacao {
+  margin-top: 16px;
+}
+
 .admin-orders-skeleton {
   display: flex;
   flex-direction: column;
@@ -487,6 +491,59 @@
   color: #cbd5e1;
 
   font-size: 14px;
+
+  overflow-wrap: anywhere;
+}
+
+.admin-order-historico .admin-order-historico-usuario {
+  color: #94a3b8;
+
+  font-size: 13px;
+}
+
+.admin-order-atencao {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+
+  margin-bottom: 16px;
+  padding: 12px 14px;
+
+  border: 1px solid rgba(231, 76, 60, 0.45);
+  border-radius: 10px;
+
+  background: rgba(231, 76, 60, 0.1);
+  color: var(--danger, #e74c3c);
+}
+
+.admin-order-atencao p {
+  margin: 0;
+
+  color: #e0e0e0;
+  font-size: 14px;
+}
+
+.admin-order-atencao-motivos {
+  margin: 6px 0 0;
+  padding-left: 18px;
+
+  color: #e0e0e0;
+  font-size: 13px;
+}
+
+/* Aviso da lista: botão "Ver pedidos" à direita, quebra no celular */
+.admin-orders-atencao {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.admin-orders-atencao p {
+  flex: 1 1 240px;
+}
+
+.admin-order-transacao {
+  font-family: monospace;
+  font-size: 13px;
 
   overflow-wrap: anywhere;
 }

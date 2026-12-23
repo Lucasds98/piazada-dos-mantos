@@ -1,0 +1,26 @@
+.cancelar-pedido-botao {
+  margin-top: 12px;
+}
+
+.cancelar-pedido-modal p {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+.cancelar-pedido-alerta {
+  color: var(--text-secondary, inherit);
+  font-size: 0.9rem;
+}
+
+.cancelar-pedido-erro {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.cancelar-pedido-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+}

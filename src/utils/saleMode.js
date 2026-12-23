@@ -29,10 +29,39 @@ export function getSizeSaleState(variantSize) {
 }
 
 /**
- * Como uma quantidade seria dividida: primeiro o estoque físico, o resto
+ * Unidades do tamanho que o carrinho já ocupa do estoque físico: soma das
+ * linhas PRONTA_ENTREGA do mesmo ProductVariantSize. Linhas SOB_ENCOMENDA
+ * não consomem estoque. Mesma regra do backend (allocate em
+ * cart/validators/cart-item-rules.validator); o servidor continua decidindo.
+ */
+export function quantityInCart(items, productSizeId) {
+  if (!Array.isArray(items) || productSizeId == null) return 0;
+
+  return items
+    .filter(
+      (item) =>
+        Number(item.productSizeId) === Number(productSizeId) &&
+        item.modoVenda === PRONTA_ENTREGA
+    )
+    .reduce((total, item) => total + (Number(item.quantidade) || 0), 0);
+}
+
+/** Estoque físico ainda livre depois do que já está no carrinho. */
+export function availableForCart(variantSize, noCarrinho = 0) {
+  return Math.max(0, availableStock(variantSize) - noCarrinho);
+}
+
+/**
+ * Como uma quantidade seria dividida: primeiro o estoque físico ainda livre
+ * (descontando o que já está no carrinho como pronta entrega), o resto
  * sob encomenda (se o tamanho aceitar). Personalização é sempre encomenda.
  */
-export function splitQuantity(variantSize, quantidade, personalizacao) {
+export function splitQuantity(
+  variantSize,
+  quantidade,
+  personalizacao,
+  noCarrinho = 0
+) {
   const aceita = !!variantSize?.aceitaEncomenda;
 
   if (personalizacao) {
@@ -41,7 +70,10 @@ export function splitQuantity(variantSize, quantidade, personalizacao) {
       : { prontaEntrega: 0, sobEncomenda: 0 };
   }
 
-  const prontaEntrega = Math.min(quantidade, availableStock(variantSize));
+  const prontaEntrega = Math.min(
+    quantidade,
+    availableForCart(variantSize, noCarrinho)
+  );
 
   return {
     prontaEntrega,

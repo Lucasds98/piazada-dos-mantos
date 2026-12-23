@@ -75,3 +75,43 @@ test.each([
 ])("isAvailable(%o) é %s", (item, expected) => {
   expect(isAvailable(item)).toBe(expected);
 });
+
+describe("imagem do card", () => {
+  const R2 =
+    "https://img.exemplo.com/variantes/10/imagens/0b6a2f3e-1c2d-4e5f-8a9b-0c1d2e3f4a5b.webp";
+
+  it("imagem da versão no R2: URL absoluta preservada, sem miniatura", () => {
+    const card = toProductCard(
+      product([{ id: 10, preco: "99.90", images: [{ url: R2 }] }])
+    );
+
+    expect(card.imagens).toEqual([R2]);
+    expect(card.thumbnail).toBeNull();
+  });
+
+  it("sem imagem da versão: usa as imagens antigas do produto (/images)", () => {
+    const card = toProductCard({
+      ...product([{ id: 10, preco: "99.90", images: [] }]),
+      folder: "23-24-01",
+      team: {
+        slug: "time",
+        league: { slug: "liga", country: { slug: "pais" } },
+      },
+      images: [{ fileName: "00.jpg" }],
+    });
+
+    expect(card.imagens).toEqual(["/images/pais/liga/time/23-24-01/00.jpg"]);
+    expect(card.thumbnail).toBe(
+      "/images/pais/liga/time/23-24-01/thumbs/00.webp"
+    );
+  });
+
+  it("sem nenhuma imagem: lista vazia (o ProductCard usa o placeholder)", () => {
+    const card = toProductCard(
+      product([{ id: 10, preco: "99.90", images: [] }])
+    );
+
+    expect(card.imagens).toEqual([]);
+    expect(card.thumbnail).toBeNull();
+  });
+});
