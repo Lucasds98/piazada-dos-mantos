@@ -29,3 +29,31 @@ export const deleteTeam = async (id) => {
   const { data } = await http.delete(`/teams/${id}`);
   return data;
 };
+
+// Listagem do admin (somente ADMIN): paginação, busca e filtros no backend.
+// Resposta: { items, total, page, limit, totalPages }. Filtros vazios não são
+// enviados (o backend recusa valores inválidos).
+export const getAdminTeams = async ({
+  page,
+  limit,
+  search,
+  countryId,
+  sportId,
+  leagueId,
+}) => {
+  const params = Object.fromEntries(
+    Object.entries({
+      page,
+      limit,
+      search,
+      countryId,
+      sportId,
+      leagueId,
+    }).filter(
+      ([, value]) => value !== undefined && value !== null && value !== ""
+    )
+  );
+
+  const { data } = await http.get("/admin/teams", { params });
+  return data;
+};

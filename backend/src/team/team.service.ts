@@ -4,9 +4,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
+import { Prisma } from '@prisma/client';
+
 import { PrismaService } from '../prisma/prisma.service';
 
 import { CreateTeamDto } from './dto/create-team.dto';
+import { ListAdminTeamsQueryDto } from './dto/list-admin-teams-query.dto';
 import { UpdateTeamDto } from './dto/update-team.dto';
 
 @Injectable()
@@ -23,6 +26,46 @@ export class TeamService {
         nome: 'asc',
       },
     });
+  }
+
+  /**
+   * Listagem paginada do admin. Filtros combinados (E): busca no nome sem
+   * diferenciar maiúsculas/minúsculas, país e liga do time e esporte da liga
+   * (o time não tem esporte próprio). Ordem estável: nome e depois id.
+   */
+  async findAdminPage(query: ListAdminTeamsQueryDto) {
+    const { page, limit, search, countryId, sportId, leagueId } = query;
+
+    const where: Prisma.TeamWhereInput = {
+      ...(search && {
+        nome: { contains: search, mode: Prisma.QueryMode.insensitive },
+      }),
+      ...(countryId && { countryId }),
+      ...(leagueId && { leagueId }),
+      ...(sportId && { league: { sportId } }),
+    };
+
+    const [items, total] = await Promise.all([
+      this.prisma.team.findMany({
+        where,
+        include: {
+          league: { include: { sport: true } },
+          country: true,
+        },
+        orderBy: [{ nome: 'asc' }, { id: 'asc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.team.count({ where }),
+    ]);
+
+    return {
+      items,
+      total,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    };
   }
 
   async findOne(id: number) {

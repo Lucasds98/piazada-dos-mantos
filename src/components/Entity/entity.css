@@ -244,3 +244,103 @@
   gap: 14px;
   margin-top: 30px;
 }
+
+/* ==========================================================
+   FILTROS NA BARRA (telas paginadas)
+========================================================== */
+
+/* Quebra conforme o espaço do conteúdo: busca larga, filtros médios */
+.entity-toolbar--filtros {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.entity-toolbar--filtros > .mantos-search {
+  flex: 3 1 260px;
+}
+
+.entity-toolbar--filtros > .mantos-select-wrapper {
+  flex: 1 1 170px;
+  min-width: 0;
+}
+
+/* ==========================================================
+   PAGINAÇÃO (rodapé)
+========================================================== */
+
+.entity-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+
+  margin-top: 16px;
+
+  color: #94a3b8;
+
+  font-size: 13px;
+}
+
+.entity-pagination-resumo {
+  margin: 0;
+}
+
+.entity-pagination-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.entity-pagination-limite {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.entity-pagination-select {
+  height: 34px;
+
+  padding: 0 10px;
+
+  background: #1d1d1d;
+  border: 1px solid #343434;
+  border-radius: 8px;
+
+  color: #fff;
+
+  font-size: 13px;
+
+  cursor: pointer;
+}
+
+.entity-pagination-select:focus-visible {
+  outline: none;
+  border-color: #e31b23;
+  box-shadow: 0 0 0 3px rgba(227, 27, 35, 0.15);
+}
+
+/* Recarga com dados na tela: mantém a tabela, só indica a espera */
+.entity-resultado--carregando {
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+@container admin-content (max-width: 640px) {
+  /* Em coluna, flex-basis viraria altura */
+  .entity-toolbar--filtros > .mantos-search,
+  .entity-toolbar--filtros > .mantos-select-wrapper {
+    flex: 0 0 auto;
+  }
+
+  .entity-pagination,
+  .entity-pagination-controles {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .entity-pagination-controles {
+    align-items: center;
+  }
+}

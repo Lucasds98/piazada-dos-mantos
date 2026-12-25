@@ -18,6 +18,7 @@ import { ProductVariantController } from '../../product/product-variant.controll
 import { SettingsController } from '../../settings/settings.controller';
 import { SizeController } from '../../size/size.controller';
 import { SportsController } from '../../sports/sports.controller';
+import { AdminTeamController } from '../../team/admin-team.controller';
 import { TeamController } from '../../team/team.controller';
 
 // Lido pelo JwtStrategy no construtor
@@ -62,6 +63,7 @@ const ADMIN_ROUTES: [string, Method, string][] = [
   ['Times', 'post', '/teams'],
   ['Times', 'patch', '/teams/1'],
   ['Times', 'delete', '/teams/1'],
+  ['Times (listagem do admin)', 'get', '/admin/teams'],
   ['Ligas', 'post', '/leagues'],
   ['Ligas', 'patch', '/leagues/1'],
   ['Ligas', 'delete', '/leagues/1'],
@@ -118,6 +120,7 @@ describe('Autorização ADMIN das operações administrativas', () => {
         SettingsController,
         CategoryController,
         TeamController,
+        AdminTeamController,
         LeagueController,
         CountryController,
         SportsController,
@@ -146,6 +149,7 @@ describe('Autorização ADMIN das operações administrativas', () => {
         return {
           execute: jest.fn(ok),
           findAll: jest.fn(() => Promise.resolve([])),
+          findAdminPage: jest.fn(ok),
           findOne: jest.fn(ok),
           findByKey: jest.fn(ok),
           // ImageUploadService (interceptor de upload): R2 "configurado"

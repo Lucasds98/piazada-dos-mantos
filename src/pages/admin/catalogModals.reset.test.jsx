@@ -6,6 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 
 import Countries from "./Countries";
 import Sports from "./Sports";
@@ -97,9 +98,14 @@ jest.mock("../../hooks/useLeague", () => () => ({
   saveLeague: mockSaves.league,
   removeLeague: jest.fn(),
 }));
-jest.mock("../../hooks/useTeams", () => () => ({
+// A tela de Times usa a listagem paginada do admin (useAdminTeams)
+jest.mock("../../hooks/useAdminTeams", () => () => ({
   teams: mockData.teams,
+  total: mockData.teams.length,
+  totalPages: 1,
   loading: false,
+  error: null,
+  reload: jest.fn(),
   saveTeam: mockSaves.team,
   removeTeam: jest.fn(),
 }));
@@ -180,7 +186,12 @@ const casos = [
   },
   {
     nome: "Times",
-    Pagina: Teams,
+    // Filtros e página ficam na URL: precisa de um Router
+    Pagina: () => (
+      <MemoryRouter>
+        <Teams />
+      </MemoryRouter>
+    ),
     botao: "Novo Time",
     save: "team",
     registro: mockData.teams[0],

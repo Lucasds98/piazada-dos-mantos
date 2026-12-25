@@ -21,6 +21,12 @@ export default function EntityPage({
   onCreate,
   onEdit,
   onDelete,
+
+  // Opcionais (telas paginadas): filtros extras na barra, conteúdo no lugar
+  // da tabela (ex.: erro ou lista vazia) e rodapé (paginação).
+  filters,
+  content,
+  footer,
 }) {
   return (
     <Card>
@@ -31,7 +37,9 @@ export default function EntityPage({
           <p>{subtitle}</p>
         </div>
 
-        <div className="entity-toolbar">
+        <div
+          className={`entity-toolbar ${filters ? "entity-toolbar--filtros" : ""}`}
+        >
           <EntitySearch
             className="entity-search"
             value={search}
@@ -39,18 +47,24 @@ export default function EntityPage({
             placeholder={searchPlaceholder}
           />
 
+          {filters}
+
           <Button className="entity-create-button" onClick={onCreate}>
             {buttonLabel}
           </Button>
         </div>
 
-        <EntityTable
-          columns={columns}
-          rows={rows}
-          loading={loading}
-          onEdit={onEdit}
-          onDelete={onDelete}
-        />
+        {content ?? (
+          <EntityTable
+            columns={columns}
+            rows={rows}
+            loading={loading}
+            onEdit={onEdit}
+            onDelete={onDelete}
+          />
+        )}
+
+        {footer}
       </Card.Content>
     </Card>
   );

@@ -20,9 +20,11 @@ export default function Pagination({
   }
 
   return (
-    <nav className={`mantos-pagination ${className}`}>
+    <nav className={`mantos-pagination ${className}`} aria-label="Paginação">
       <button
+        type="button"
         className="mantos-pagination-btn"
+        aria-label="Página anterior"
         disabled={page === 1}
         onClick={() => onChange?.(page - 1)}
       >
@@ -44,7 +46,9 @@ export default function Pagination({
 
       {pages.map((number) => (
         <button
+          type="button"
           key={number}
+          aria-current={page === number ? "page" : undefined}
           onClick={() => onChange?.(number)}
           className={`mantos-pagination-page ${
             page === number ? "mantos-pagination-page--active" : ""
@@ -70,7 +74,9 @@ export default function Pagination({
       )}
 
       <button
+        type="button"
         className="mantos-pagination-btn"
+        aria-label="Próxima página"
         disabled={page === totalPages}
         onClick={() => onChange?.(page + 1)}
       >
