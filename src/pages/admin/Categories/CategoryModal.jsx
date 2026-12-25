@@ -23,7 +23,13 @@ export default function CategoryModal({ open, category, onClose, onSave }) {
     name: "nome",
   });
 
+  // Reinicia a cada abertura: o modal fica montado com open=false, então sem
+  // isto um novo cadastro reaproveitaria valores e erros da abertura anterior
+  // (fechar sem salvar, salvar, reabrir a mesma edição). Só roda quando o
+  // modal abre ou troca de registro: não apaga o que está sendo digitado.
   useEffect(() => {
+    if (!open) return;
+
     if (category) {
       reset({
         nome: category.nome || "",
@@ -37,7 +43,7 @@ export default function CategoryModal({ open, category, onClose, onSave }) {
       nome: "",
       slug: "",
     });
-  }, [category, reset]);
+  }, [open, category, reset]);
 
   useEffect(() => {
     if (category) return;

@@ -16,7 +16,9 @@ export default function Select({
 }) {
   const methods = useFormContext();
 
-  // Uso fora do FormProvider
+  // Uso fora do FormProvider (ex.: {...register("campo")} ou value/onChange).
+  // O name precisa chegar ao <select>: o onChange do register identifica o
+  // campo por event.target.name; sem ele a escolha não entra no formulário.
   if (!methods || !name) {
     return (
       <div
@@ -31,7 +33,7 @@ export default function Select({
             error ? "mantos-select-container--error" : ""
           }`}
         >
-          <select className="mantos-select" {...props}>
+          <select className="mantos-select" name={name} {...props}>
             <option value="">{placeholder}</option>
 
             {options.map((option) => (

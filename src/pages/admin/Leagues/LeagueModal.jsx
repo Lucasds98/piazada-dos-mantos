@@ -43,7 +43,13 @@ export default function LeagueModal({ open, league, onClose, onSave }) {
   //     name: "logo",
   //   });
 
+  // Reinicia a cada abertura: o modal fica montado com open=false, então sem
+  // isto um novo cadastro reaproveitaria valores e erros da abertura anterior
+  // (fechar sem salvar, salvar, reabrir a mesma edição). Só roda quando o
+  // modal abre ou troca de registro: não apaga o que está sendo digitado.
   useEffect(() => {
+    if (!open) return;
+
     if (league) {
       reset({
         nome: league.nome || "",
@@ -63,7 +69,7 @@ export default function LeagueModal({ open, league, onClose, onSave }) {
       countryId: "",
       sportId: "",
     });
-  }, [league, reset]);
+  }, [open, league, reset]);
 
   useEffect(() => {
     if (league) return;

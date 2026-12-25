@@ -24,7 +24,13 @@ export default function BrandModal({ open, brand, onClose, onSave }) {
     name: "nome",
   });
 
+  // Reinicia a cada abertura: o modal fica montado com open=false, então sem
+  // isto um novo cadastro reaproveitaria valores e erros da abertura anterior
+  // (fechar sem salvar, salvar, reabrir a mesma edição). Só roda quando o
+  // modal abre ou troca de registro: não apaga o que está sendo digitado.
   useEffect(() => {
+    if (!open) return;
+
     if (brand) {
       reset({
         nome: brand.nome || "",
@@ -40,7 +46,7 @@ export default function BrandModal({ open, brand, onClose, onSave }) {
       slug: "",
       logo: "",
     });
-  }, [brand, reset]);
+  }, [open, brand, reset]);
 
   useEffect(() => {
     if (brand) return;
