@@ -7,7 +7,8 @@ import BrandModal from "./BrandModal";
 import { EntityDeleteModal, EntityPage } from "../../../components/Entity";
 
 export default function Brands() {
-  const { brands, loading, saveBrand, removeBrand } = useBrands();
+  const { brands, loading, error, reload, saveBrand, removeBrand } =
+    useBrands();
 
   const [search, setSearch] = useState("");
 
@@ -90,7 +91,12 @@ export default function Brands() {
         searchPlaceholder="Pesquisar marca..."
         columns={columns}
         rows={filteredBrands}
-        loading={loading}
+        loading={loading && !brands.length}
+        refreshing={loading && brands.length > 0}
+        loadingLabel="Carregando marcas..."
+        error={error}
+        errorTitle="Não foi possível carregar as marcas."
+        onRetry={reload}
         onCreate={handleCreate}
         onEdit={handleEdit}
         onDelete={handleDelete}

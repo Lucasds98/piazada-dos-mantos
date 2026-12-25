@@ -6,11 +6,15 @@ import { getSizes } from "../api/sizes";
 export default function useSizes() {
   const [sizes, setSizes] = useState([]);
 
-  const [loading, setLoading] = useState(false);
+  // Começa carregando: sem isso a tela mostraria "nenhum tamanho" (ou ficaria
+  // presa em "carregando") antes da resposta
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const loadSizes = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
 
       const data = await getSizes();
 
@@ -19,6 +23,10 @@ export default function useSizes() {
           .filter((size) => size.ativo !== false)
           .sort((a, b) => a.ordem - b.ordem)
       );
+    } catch (err) {
+      console.error(err);
+
+      setError(err);
     } finally {
       setLoading(false);
     }
@@ -31,6 +39,7 @@ export default function useSizes() {
   return {
     sizes,
     loading,
+    error,
     reload: loadSizes,
   };
 }

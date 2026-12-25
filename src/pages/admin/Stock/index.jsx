@@ -9,6 +9,7 @@ import {
   Input,
   Select,
   Skeleton,
+  SkeletonRegion,
 } from "../../../components/Ui";
 import { EntitySearch } from "../../../components/Entity";
 
@@ -51,7 +52,7 @@ export default function Stock() {
     return () => clearTimeout(timer);
   }, [busca]);
 
-  const { items, total, loading, error, saving, reload, move } =
+  const { items, total, loading, refreshing, error, saving, reload, move } =
     useStock(filtros);
   const { sizes } = useSizes();
 
@@ -95,15 +96,22 @@ export default function Stock() {
     return null;
   }
 
+  // Primeiro carregamento ou filtros novos → skeleton (mesmo de antes, agora
+  // anunciado a leitores de tela); recarga dos mesmos filtros → esmaecido
+  const trocandoConsulta = loading && !refreshing;
+
   let content;
 
-  if (loading && !items.length) {
+  if (trocandoConsulta) {
     content = (
-      <div className="admin-stock-skeleton" aria-busy="true">
+      <SkeletonRegion
+        label="Carregando estoque..."
+        className="admin-stock-skeleton"
+      >
         {[1, 2, 3, 4].map((item) => (
           <Skeleton key={item} variant="rect" height={52} radius={10} />
         ))}
-      </div>
+      </SkeletonRegion>
     );
   } else if (error) {
     content = (
@@ -127,7 +135,16 @@ export default function Stock() {
     );
   } else {
     content = (
-      <StockTable items={items} onMove={setMovendo} onHistory={setHistorico} />
+      <div
+        className={refreshing ? "admin-stock-resultado--carregando" : ""}
+        aria-busy={refreshing}
+      >
+        <StockTable
+          items={items}
+          onMove={setMovendo}
+          onHistory={setHistorico}
+        />
+      </div>
     );
   }
 
@@ -194,9 +211,9 @@ export default function Stock() {
 
         {!error && (
           <p className="admin-stock-contagem" aria-live="polite">
-            {loading
-              ? "Atualizando..."
-              : `${total} ${total === 1 ? "tamanho" : "tamanhos"}`}
+            {/* O total continua visível; "atualizando" só complementa */}
+            {`${total} ${total === 1 ? "tamanho" : "tamanhos"}`}
+            {loading ? " · Atualizando..." : ""}
           </p>
         )}
 

@@ -2,7 +2,13 @@ import { useEffect, useState } from "react";
 import { FiInfo, FiSave } from "react-icons/fi";
 import toast from "react-hot-toast";
 
-import { Badge, Button, Checkbox } from "../../../../../components/Ui";
+import {
+  Badge,
+  Button,
+  Checkbox,
+  Skeleton,
+  SkeletonRegion,
+} from "../../../../../components/Ui";
 
 import getApiErrorMessage from "../../../../../utils/getApiErrorMessage";
 import {
@@ -184,7 +190,14 @@ function StockRow({ variantSize, temPrazo, variantId, api }) {
   );
 }
 
-export default function VariantSizes({ variant, sizes, api }) {
+export default function VariantSizes({
+  variant,
+  sizes,
+  // Estado do catálogo de tamanhos ({ loading, error, reload }): separa
+  // "carregando", "falhou" e "não há tamanhos cadastrados"
+  sizesStatus = {},
+  api,
+}) {
   const linkedSizes = variant.sizes ?? [];
 
   const temPrazo = variant.prazoDias > 0;
@@ -240,8 +253,32 @@ export default function VariantSizes({ variant, sizes, api }) {
         </p>
       </div>
 
-      {!catalog.length ? (
-        <p className="variant-sizes-empty">Carregando tamanhos...</p>
+      {sizesStatus.loading && !catalog.length ? (
+        <SkeletonRegion
+          label="Carregando tamanhos..."
+          className="variant-sizes-options"
+        >
+          {[1, 2, 3, 4, 5].map((item) => (
+            <Skeleton key={item} width={64} height={38} radius={10} />
+          ))}
+        </SkeletonRegion>
+      ) : sizesStatus.error && !catalog.length ? (
+        <div className="variant-sizes-erro" role="alert">
+          <p className="variant-sizes-empty">
+            Não foi possível carregar os tamanhos.
+          </p>
+
+          <Button
+            type="button"
+            size="sm"
+            variant="outlined"
+            onClick={sizesStatus.reload}
+          >
+            Tentar novamente
+          </Button>
+        </div>
+      ) : !catalog.length ? (
+        <p className="variant-sizes-empty">Nenhum tamanho cadastrado.</p>
       ) : (
         <div
           className="variant-sizes-options"

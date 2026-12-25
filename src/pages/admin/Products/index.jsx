@@ -10,7 +10,7 @@ export default function Products() {
 
   const [search, setSearch] = useState("");
 
-  const { products, loading, remove } = useProducts();
+  const { products, loading, error, reload, remove } = useProducts();
 
   const rows = useMemo(() => {
     return products.filter((product) =>
@@ -69,7 +69,12 @@ export default function Products() {
       searchPlaceholder="Pesquisar produto..."
       columns={columns}
       rows={rows}
-      loading={loading}
+      loading={loading && !products.length}
+      refreshing={loading && products.length > 0}
+      loadingLabel="Carregando produtos..."
+      error={error}
+      errorTitle="Não foi possível carregar os produtos."
+      onRetry={reload}
       onCreate={() => navigate("/admin/products/new")}
       onEdit={(product) => navigate(`/admin/products/${product.id}`)}
       onDelete={handleDelete}

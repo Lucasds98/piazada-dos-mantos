@@ -84,7 +84,7 @@ function responder({ page, limit, search, countryId, sportId, leagueId }) {
 
 function Local() {
   const { search } = useLocation();
-  return <output data-testid="url">{search}</output>;
+  return <span data-testid="url">{search}</span>;
 }
 
 function montar(url = "/admin/teams") {
@@ -142,7 +142,10 @@ describe("Times (admin) — listagem paginada no backend", () => {
   test("carregamento inicial: página 1 com 10, contador e página atual", async () => {
     montar();
 
-    expect(screen.getByText("Carregando...")).toBeInTheDocument();
+    // Skeleton com a quantidade de linhas da página (10)
+    expect(screen.getByRole("status")).toHaveTextContent("Carregando times...");
+    expect(screen.getAllByTestId("entity-skeleton-row")).toHaveLength(10);
+    expect(screen.queryByText("Carregando...")).not.toBeInTheDocument();
 
     expect(
       await screen.findByText("Mostrando 1–10 de 23 times")
@@ -492,5 +495,126 @@ describe("Times (admin) — cadastro, edição e exclusão", () => {
     expect(
       screen.queryByText("Nenhum time cadastrado.")
     ).not.toBeInTheDocument();
+  });
+});
+
+// Próxima chamada da API fica pendente até liberar()
+function segurarProximaResposta() {
+  let liberar;
+  api.getAdminTeams.mockImplementationOnce(
+    (params) =>
+      new Promise((resolve) => {
+        liberar = () => resolve(responder(params));
+      })
+  );
+  return () => act(async () => liberar());
+}
+
+const skeleton = () => screen.queryByRole("status");
+
+describe("Times (admin) — skeleton em trocas de página e filtro", () => {
+  test("trocar de página: skeleton no corpo; filtros, busca e contador continuam visíveis", async () => {
+    montar();
+    await screen.findByText("Mostrando 1–10 de 23 times");
+
+    const liberar = segurarProximaResposta();
+    userEvent.click(screen.getByRole("button", { name: "Próxima página" }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Carregando times..."
+    );
+    expect(screen.getAllByTestId("entity-skeleton-row")).toHaveLength(10);
+    expect(screen.queryByText("Time 01")).not.toBeInTheDocument();
+    expect(filtro("Filtrar por país")).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("Pesquisar time...")
+    ).toBeInTheDocument();
+    expect(screen.getByText("Mostrando 11–20 de 23 times")).toBeInTheDocument();
+
+    await liberar();
+
+    expect(skeleton()).not.toBeInTheDocument();
+    expect(linhas()[0]).toBe("Time 11");
+  });
+
+  test("alterar filtro: skeleton até a resposta, depois os dados filtrados", async () => {
+    montar();
+    await screen.findByText("Mostrando 1–10 de 23 times");
+
+    const liberar = segurarProximaResposta();
+    userEvent.selectOptions(filtro("Filtrar por país"), "20");
+
+    expect(await screen.findByRole("status")).toBeInTheDocument();
+    expect(filtro("Filtrar por país")).toHaveValue("20");
+
+    await liberar();
+
+    expect(skeleton()).not.toBeInTheDocument();
+    expect(
+      await screen.findByText("Nenhum time encontrado com esses filtros.")
+    ).toBeInTheDocument();
+  });
+
+  test("20 por página: o skeleton acompanha a quantidade da página", async () => {
+    montar();
+    await screen.findByText("Mostrando 1–10 de 23 times");
+
+    const liberar = segurarProximaResposta();
+    userEvent.selectOptions(
+      screen.getByRole("combobox", { name: /Por página/ }),
+      "20"
+    );
+
+    await screen.findByRole("status");
+    expect(screen.getAllByTestId("entity-skeleton-row")).toHaveLength(20);
+
+    await liberar();
+    expect(skeleton()).not.toBeInTheDocument();
+  });
+
+  test("após excluir (mesmos parâmetros): linhas esmaecidas, sem skeleton", async () => {
+    const { container } = montar();
+    await screen.findByText("Mostrando 1–10 de 23 times");
+
+    const liberar = segurarProximaResposta();
+    userEvent.click(screen.getAllByTitle("Excluir")[0]);
+    userEvent.click(
+      within(document.querySelector(".mantos-modal")).getByRole("button", {
+        name: "Excluir",
+      })
+    );
+
+    await waitFor(() =>
+      expect(container.querySelector(".entity-table-wrapper")).toHaveAttribute(
+        "aria-busy",
+        "true"
+      )
+    );
+    expect(skeleton()).not.toBeInTheDocument();
+    expect(screen.getByText("Time 02")).toBeInTheDocument();
+
+    await liberar();
+
+    expect(
+      await screen.findByText("Mostrando 1–10 de 22 times")
+    ).toBeInTheDocument();
+    expect(
+      container.querySelector(".entity-table-wrapper")
+    ).not.toHaveAttribute("aria-busy");
+  });
+
+  test("vazio e erro não mostram skeleton", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    db = [];
+    const { unmount } = montar();
+    await screen.findByText("Nenhum time cadastrado.");
+    expect(skeleton()).not.toBeInTheDocument();
+    unmount();
+
+    api.getAdminTeams.mockRejectedValueOnce(new Error("falha de rede"));
+    montar();
+    await screen.findByText("Não foi possível carregar os times.");
+    expect(skeleton()).not.toBeInTheDocument();
+    console.error.mockRestore();
   });
 });

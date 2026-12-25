@@ -1,19 +1,32 @@
 import { FiEdit2, FiTrash2 } from "react-icons/fi";
 
 import EntityStatus from "./EntityStatus";
+import EntityTableSkeleton from "./EntityTableSkeleton";
 
 import "./entity.css";
 
 export default function EntityTable({
   columns = [],
   rows = [],
+  // loading: sem dados para mostrar (1º carregamento, troca de página/filtro)
+  // → skeleton. refreshing: recarga dos mesmos dados (após salvar/excluir)
+  // → mantém a tabela esmaecida, sem piscar.
   loading = false,
+  refreshing = false,
+  loadingLabel,
+  skeletonRows,
   emptyMessage = "Nenhum registro encontrado.",
   onEdit,
   onDelete,
 }) {
   if (loading) {
-    return <div className="entity-loading">Carregando...</div>;
+    return (
+      <EntityTableSkeleton
+        columns={columns}
+        rows={skeletonRows}
+        label={loadingLabel}
+      />
+    );
   }
 
   if (!rows.length) {
@@ -21,7 +34,12 @@ export default function EntityTable({
   }
 
   return (
-    <div className="entity-table-wrapper">
+    <div
+      className={`entity-table-wrapper ${
+        refreshing ? "entity-resultado--carregando" : ""
+      }`}
+      aria-busy={refreshing || undefined}
+    >
       <table className="entity-table">
         <thead>
           <tr>

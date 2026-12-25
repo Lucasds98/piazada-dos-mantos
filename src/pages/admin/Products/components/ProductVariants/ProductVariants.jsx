@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { FiPlus } from "react-icons/fi";
 
-import { Button, FormSection } from "../../../../../components/Ui";
+import {
+  Button,
+  EmptyState,
+  FormSection,
+  Skeleton,
+  SkeletonRegion,
+} from "../../../../../components/Ui";
 
 import useProductVariants from "../../../../../hooks/product/useProductVariants";
 import useSizes from "../../../../../hooks/useSizes";
@@ -32,7 +38,18 @@ function nextVersionDefaults(variants, suggestedModel) {
 export default function ProductVariants({ product }) {
   const variantsApi = useProductVariants(product.id);
 
-  const { sizes } = useSizes();
+  // Uma única busca do catálogo de tamanhos, compartilhada pelas versões
+  const {
+    sizes,
+    loading: sizesLoading,
+    error: sizesError,
+    reload: reloadSizes,
+  } = useSizes();
+  const sizesStatus = {
+    loading: sizesLoading,
+    error: sizesError,
+    reload: reloadSizes,
+  };
 
   // Versões novas ainda não salvas (somente no navegador)
   const [drafts, setDrafts] = useState([]);
@@ -60,6 +77,11 @@ export default function ProductVariants({ product }) {
 
   const loadingFirstTime = variantsApi.loading && !variants.length;
 
+  // Falha ao buscar as versões: não mostra o cartão de "primeira versão"
+  // (o produto pode já ter versões e o admin criaria uma duplicada)
+  const loadFailed =
+    !variantsApi.loading && variantsApi.error && !variants.length;
+
   return (
     <FormSection
       title="Versões do produto"
@@ -76,7 +98,41 @@ export default function ProductVariants({ product }) {
         )}
 
         {loadingFirstTime ? (
-          <p className="product-variants-loading">Carregando...</p>
+          <SkeletonRegion
+            label="Carregando versões do produto..."
+            className="product-variants-skeleton"
+          >
+            {[1, 2].map((item) => (
+              <div key={item} className="variant-card">
+                <div className="variant-card-header">
+                  <div className="product-variants-skeleton-title">
+                    <Skeleton width="38%" height={20} />
+                    <Skeleton width="58%" />
+                  </div>
+                  <Skeleton width={110} height={38} radius={10} />
+                </div>
+
+                <div className="product-variants-skeleton-fields">
+                  {[1, 2, 3, 4].map((campo) => (
+                    <Skeleton
+                      key={campo}
+                      variant="rect"
+                      height={46}
+                      radius={10}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </SkeletonRegion>
+        ) : loadFailed ? (
+          <EmptyState
+            title="Não foi possível carregar as versões do produto."
+            description="Verifique sua conexão e tente novamente."
+            action={
+              <Button onClick={variantsApi.reload}>Tentar novamente</Button>
+            }
+          />
         ) : (
           <>
             {variants.map((variant) => (
@@ -84,6 +140,7 @@ export default function ProductVariants({ product }) {
                 key={variant.id}
                 variant={variant}
                 sizes={sizes}
+                sizesStatus={sizesStatus}
                 api={variantsApi}
                 legacyImages={legacyImages}
               />
@@ -97,6 +154,7 @@ export default function ProductVariants({ product }) {
                 first
                 defaults={{ modelo: suggestedModel, manga: "SHORT" }}
                 sizes={sizes}
+                sizesStatus={sizesStatus}
                 api={variantsApi}
               />
             )}
@@ -108,6 +166,7 @@ export default function ProductVariants({ product }) {
                 defaults={nextVersionDefaults(variants, suggestedModel)}
                 nextOrder={variants.length + index}
                 sizes={sizes}
+                sizesStatus={sizesStatus}
                 api={variantsApi}
                 onCreated={() => removeDraft(key)}
                 onCancel={() => removeDraft(key)}

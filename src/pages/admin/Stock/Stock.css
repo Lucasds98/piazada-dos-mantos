@@ -52,6 +52,12 @@
   gap: 8px;
 }
 
+/* Recarga dos mesmos filtros (após uma movimentação): lista esmaecida */
+.admin-stock-resultado--carregando {
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+
 /* TABELA */
 
 .admin-stock-table thead th,

@@ -38,6 +38,12 @@
   gap: 8px;
 }
 
+/* Recarga dos mesmos dados: mantém a lista, esmaecida */
+.admin-orders-resultado--carregando {
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+
 /* 9 colunas: espaçamento menor que o padrão do kit Entity */
 .admin-orders-table thead th,
 .admin-orders-table tbody td {

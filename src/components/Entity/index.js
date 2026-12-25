@@ -5,3 +5,4 @@ export { default as EntitySearch } from "./EntitySearch";
 export { default as EntityStatus } from "./EntityStatus";
 export { default as EntityDeleteModal } from "./EntityDeleteModal";
 export { default as EntityPagination } from "./EntityPagination";
+export { default as EntityTableSkeleton } from "./EntityTableSkeleton";

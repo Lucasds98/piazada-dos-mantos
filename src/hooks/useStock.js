@@ -38,6 +38,10 @@ export default function useStock(filters) {
 
   const filtersKey = JSON.stringify(filters ?? {});
 
+  // Filtros dos dados na tela: recarregar os mesmos (após uma movimentação)
+  // é "refreshing"; filtros novos não são
+  const [chaveCarregada, setChaveCarregada] = useState(null);
+
   const loadStock = useCallback(async () => {
     // Só a resposta da busca mais recente vale
     const request = ++requestRef.current;
@@ -52,6 +56,7 @@ export default function useStock(filters) {
 
       setItems(Array.isArray(data?.items) ? data.items : []);
       setTotal(Number.isFinite(data?.total) ? data.total : 0);
+      setChaveCarregada(filtersKey);
     } catch (err) {
       console.error(err);
 
@@ -90,5 +95,14 @@ export default function useStock(filters) {
     [loadStock]
   );
 
-  return { items, total, loading, error, saving, reload: loadStock, move };
+  return {
+    items,
+    total,
+    loading,
+    refreshing: loading && chaveCarregada === filtersKey,
+    error,
+    saving,
+    reload: loadStock,
+    move,
+  };
 }

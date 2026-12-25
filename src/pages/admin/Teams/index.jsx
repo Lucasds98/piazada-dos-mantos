@@ -12,7 +12,6 @@ import {
   EntityDeleteModal,
   EntityPage,
   EntityPagination,
-  EntityTable,
 } from "../../../components/Entity";
 import { ENTITY_PAGE_SIZES } from "../../../components/Entity/EntityPagination";
 import { Button, EmptyState, Select } from "../../../components/Ui";
@@ -50,6 +49,7 @@ export default function Teams() {
     total,
     totalPages,
     loading,
+    refreshing,
     error,
     reload,
     saveTeam,
@@ -275,18 +275,10 @@ export default function Teams() {
   // Enquanto volta para a última página válida, não pisca "lista vazia"
   const corrigindoPagina = !error && page > totalPages;
 
-  // Sem conteúdo próprio → EntityPage mostra a tabela (ou "Carregando...")
+  // Sem conteúdo próprio → EntityPage mostra a tabela (ou o skeleton)
   let content;
 
-  if (error) {
-    content = (
-      <EmptyState
-        title="Não foi possível carregar os times."
-        description="Verifique sua conexão e tente novamente."
-        action={<Button onClick={reload}>Tentar novamente</Button>}
-      />
-    );
-  } else if (!loading && !corrigindoPagina && !teams.length) {
+  if (!error && !loading && !corrigindoPagina && !teams.length) {
     content = temFiltro ? (
       <EmptyState
         title="Nenhum time encontrado com esses filtros."
@@ -298,18 +290,6 @@ export default function Teams() {
         title="Nenhum time cadastrado."
         description='Use "Novo Time" para cadastrar o primeiro.'
       />
-    );
-  } else if (loading && teams.length) {
-    // Recarga (página, filtro, salvar/excluir): mantém a tabela na tela
-    content = (
-      <div className="entity-resultado--carregando" aria-busy="true">
-        <EntityTable
-          columns={columns}
-          rows={teams}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-        />
-      </div>
     );
   }
 
@@ -325,7 +305,15 @@ export default function Teams() {
         filters={filters}
         columns={columns}
         rows={teams}
-        loading={loading || corrigindoPagina}
+        // Skeleton no 1º carregamento e ao trocar página/filtro; após salvar ou
+        // excluir (mesmos parâmetros) a tabela fica esmaecida
+        loading={(loading && !refreshing) || corrigindoPagina}
+        refreshing={refreshing}
+        loadingLabel="Carregando times..."
+        skeletonRows={limit}
+        error={error}
+        errorTitle="Não foi possível carregar os times."
+        onRetry={reload}
         content={content}
         onCreate={handleCreate}
         onEdit={handleEdit}

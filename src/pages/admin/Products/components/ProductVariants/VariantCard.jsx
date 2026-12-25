@@ -49,6 +49,7 @@ function buildAutoName(values) {
 export default function VariantCard({
   variant,
   sizes,
+  sizesStatus,
   api,
   first = false,
   defaults,
@@ -253,7 +254,12 @@ export default function VariantCard({
 
       {!isNew && (
         <>
-          <VariantSizes variant={variant} sizes={sizes} api={api} />
+          <VariantSizes
+            variant={variant}
+            sizes={sizes}
+            sizesStatus={sizesStatus}
+            api={api}
+          />
 
           <VariantGallery
             variant={variant}

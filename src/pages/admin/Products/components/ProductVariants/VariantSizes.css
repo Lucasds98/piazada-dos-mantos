@@ -177,3 +177,15 @@
 
   cursor: not-allowed;
 }
+
+/* Falha ao carregar o catálogo de tamanhos */
+.variant-sizes-erro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.variant-sizes-erro .variant-sizes-empty {
+  margin: 0;
+}

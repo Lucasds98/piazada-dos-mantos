@@ -327,6 +327,19 @@
   transition: opacity 0.2s;
 }
 
+/* ==========================================================
+   SKELETON DA TABELA
+========================================================== */
+
+.entity-table--skeleton tbody tr:hover {
+  background: transparent;
+}
+
+.entity-table--skeleton .entity-skeleton-status {
+  display: inline-block;
+  vertical-align: middle;
+}
+
 @container admin-content (max-width: 640px) {
   /* Em coluna, flex-basis viraria altura */
   .entity-toolbar--filtros > .mantos-search,

@@ -11,17 +11,22 @@ import {
 
 export default function useCountries() {
   const [countries, setCountries] = useState([]);
-  const [loading, setLoading] = useState(false);
+  // Começa carregando: a 1ª pintura não mostra "lista vazia" antes da resposta
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const loadCountries = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
 
       const data = await getCountries();
 
       setCountries(data);
-    } catch (error) {
-      console.error(error);
+    } catch (err) {
+      console.error(err);
+
+      setError(err);
     } finally {
       setLoading(false);
     }
@@ -52,6 +57,8 @@ export default function useCountries() {
   return {
     countries,
     loading,
+    error,
+    reload: loadCountries,
 
     loadCountries,
 

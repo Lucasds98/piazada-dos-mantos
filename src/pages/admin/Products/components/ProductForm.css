@@ -48,3 +48,24 @@
 .product-form-variants {
   margin-top: 24px;
 }
+
+/* Carregando o produto (ProductFormSkeleton): rótulo + campo */
+.product-form-skeleton-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.product-form-skeleton-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Erro ao carregar o produto: "Tentar novamente" e "Voltar" lado a lado */
+.product-form-erro-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}

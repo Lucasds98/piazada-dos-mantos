@@ -1,4 +1,4 @@
-import { Button, Card } from "../Ui";
+import { Button, Card, EmptyState } from "../Ui";
 
 import EntitySearch from "./EntitySearch";
 import EntityTable from "./EntityTable";
@@ -17,6 +17,14 @@ export default function EntityPage({
   columns,
   rows,
   loading,
+  refreshing,
+  loadingLabel,
+  skeletonRows,
+
+  // Falha ao carregar: mensagem e "Tentar novamente" (não é lista vazia)
+  error,
+  errorTitle = "Não foi possível carregar os registros.",
+  onRetry,
 
   onCreate,
   onEdit,
@@ -54,14 +62,29 @@ export default function EntityPage({
           </Button>
         </div>
 
-        {content ?? (
-          <EntityTable
-            columns={columns}
-            rows={rows}
-            loading={loading}
-            onEdit={onEdit}
-            onDelete={onDelete}
+        {error ? (
+          <EmptyState
+            title={errorTitle}
+            description="Verifique sua conexão e tente novamente."
+            action={
+              onRetry ? (
+                <Button onClick={onRetry}>Tentar novamente</Button>
+              ) : null
+            }
           />
+        ) : (
+          (content ?? (
+            <EntityTable
+              columns={columns}
+              rows={rows}
+              loading={loading}
+              refreshing={refreshing}
+              loadingLabel={loadingLabel}
+              skeletonRows={skeletonRows}
+              onEdit={onEdit}
+              onDelete={onDelete}
+            />
+          ))
         )}
 
         {footer}

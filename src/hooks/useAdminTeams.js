@@ -30,6 +30,18 @@ export default function useAdminTeams({
 
   const ultimaRequisicao = useRef(0);
 
+  // Parâmetros dos dados que estão na tela: recarregar os mesmos (após salvar
+  // ou excluir) é "refreshing"; parâmetros novos (página/filtro) não são.
+  const chave = JSON.stringify([
+    page,
+    limit,
+    search,
+    countryId,
+    sportId,
+    leagueId,
+  ]);
+  const [chaveCarregada, setChaveCarregada] = useState(null);
+
   const loadTeams = useCallback(async () => {
     const requisicao = ++ultimaRequisicao.current;
 
@@ -51,6 +63,7 @@ export default function useAdminTeams({
       setTeams(Array.isArray(data?.items) ? data.items : []);
       setTotal(data?.total ?? 0);
       setTotalPages(data?.totalPages ?? 1);
+      setChaveCarregada(chave);
     } catch (err) {
       if (requisicao !== ultimaRequisicao.current) return;
 
@@ -60,7 +73,7 @@ export default function useAdminTeams({
     } finally {
       if (requisicao === ultimaRequisicao.current) setLoading(false);
     }
-  }, [page, limit, search, countryId, sportId, leagueId]);
+  }, [page, limit, search, countryId, sportId, leagueId, chave]);
 
   useEffect(() => {
     loadTeams();
@@ -89,6 +102,7 @@ export default function useAdminTeams({
     total,
     totalPages,
     loading,
+    refreshing: loading && chaveCarregada === chave,
     error,
     reload: loadTeams,
     saveTeam,

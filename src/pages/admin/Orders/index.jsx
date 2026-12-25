@@ -8,6 +8,7 @@ import {
   Pagination,
   Select,
   Skeleton,
+  SkeletonRegion,
 } from "../../../components/Ui";
 import { EntitySearch } from "../../../components/Entity";
 
@@ -71,6 +72,7 @@ export default function Orders() {
     filtros,
     atencaoPagamentoTotal,
     loading,
+    refreshing,
     error,
     reload,
   } = useOrders({
@@ -98,16 +100,27 @@ export default function Orders() {
     setPagina(1);
   }
 
+  // Mesmo skeleton de antes, agora anunciado a leitores de tela
+  const skeleton = (
+    <SkeletonRegion
+      label="Carregando pedidos..."
+      className="admin-orders-skeleton"
+    >
+      {[1, 2, 3, 4].map((item) => (
+        <Skeleton key={item} variant="rect" height={52} radius={10} />
+      ))}
+    </SkeletonRegion>
+  );
+
+  // Troca de página/filtro → skeleton só no lugar da tabela (filtros,
+  // aviso de atenção e paginação ficam); recarga dos mesmos dados →
+  // tabela esmaecida
+  const trocandoConsulta = loading && !refreshing;
+
   let content;
 
-  if (loading && !orders.length) {
-    content = (
-      <div className="admin-orders-skeleton" aria-busy="true">
-        {[1, 2, 3, 4].map((item) => (
-          <Skeleton key={item} variant="rect" height={52} radius={10} />
-        ))}
-      </div>
-    );
+  if (trocandoConsulta && !orders.length) {
+    content = skeleton;
   } else if (error) {
     const falha = getOrderLoadError(error, { lista: true });
 
@@ -138,8 +151,11 @@ export default function Orders() {
     );
   } else {
     content = (
-      <div aria-busy={loading}>
-        <OrdersTable orders={orders} />
+      <div
+        className={refreshing ? "admin-orders-resultado--carregando" : ""}
+        aria-busy={refreshing}
+      >
+        {trocandoConsulta ? skeleton : <OrdersTable orders={orders} />}
 
         <Pagination
           className="admin-orders-paginacao"

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { getOrders } from "../api/orders";
 
@@ -23,12 +23,21 @@ export default function useOrders(params) {
   // Mesma consulta = mesma chave (o objeto params muda a cada render)
   const chave = params ? JSON.stringify(params) : "";
 
+  // Respostas fora de ordem (ex.: busca digitada rápido) são descartadas;
+  // recarregar a mesma consulta dos dados na tela é "refreshing"
+  const ultimaRequisicao = useRef(0);
+  const [chaveCarregada, setChaveCarregada] = useState(null);
+
   const loadOrders = useCallback(async () => {
+    const requisicao = ++ultimaRequisicao.current;
+
     try {
       setLoading(true);
       setError(null);
 
       const data = await getOrders(chave ? JSON.parse(chave) : undefined);
+
+      if (requisicao !== ultimaRequisicao.current) return;
 
       const items = Array.isArray(data?.items) ? data.items : [];
 
@@ -44,12 +53,15 @@ export default function useOrders(params) {
           ? data.atencaoPagamentoTotal
           : 0
       );
+      setChaveCarregada(chave);
     } catch (err) {
+      if (requisicao !== ultimaRequisicao.current) return;
+
       console.error(err);
 
       setError(err);
     } finally {
-      setLoading(false);
+      if (requisicao === ultimaRequisicao.current) setLoading(false);
     }
   }, [chave]);
 
@@ -65,6 +77,7 @@ export default function useOrders(params) {
     filtros,
     atencaoPagamentoTotal,
     loading,
+    refreshing: loading && chaveCarregada === chave,
     error,
     reload: loadOrders,
   };

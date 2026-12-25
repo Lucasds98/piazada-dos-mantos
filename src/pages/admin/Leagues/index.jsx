@@ -6,7 +6,8 @@ import { EntityDeleteModal, EntityPage } from "../../../components/Entity";
 import useLeagues from "../../../hooks/useLeague";
 
 export default function Leagues() {
-  const { leagues, loading, saveLeague, removeLeague } = useLeagues();
+  const { leagues, loading, error, reload, saveLeague, removeLeague } =
+    useLeagues();
 
   const [search, setSearch] = useState("");
 
@@ -98,7 +99,12 @@ export default function Leagues() {
         searchPlaceholder="Pesquisar liga..."
         columns={columns}
         rows={filteredLeagues}
-        loading={loading}
+        loading={loading && !leagues.length}
+        refreshing={loading && leagues.length > 0}
+        loadingLabel="Carregando ligas..."
+        error={error}
+        errorTitle="Não foi possível carregar as ligas."
+        onRetry={reload}
         onCreate={handleCreate}
         onEdit={handleEdit}
         onDelete={handleDelete}

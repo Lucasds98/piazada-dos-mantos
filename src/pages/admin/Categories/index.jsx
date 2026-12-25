@@ -7,7 +7,8 @@ import CategoryModal from "./CategoryModal";
 import { EntityDeleteModal, EntityPage } from "../../../components/Entity";
 
 export default function Categories() {
-  const { categories, loading, saveCategory, removeCategory } = useCategories();
+  const { categories, loading, error, reload, saveCategory, removeCategory } =
+    useCategories();
 
   const [search, setSearch] = useState("");
 
@@ -90,7 +91,12 @@ export default function Categories() {
         searchPlaceholder="Pesquisar categoria..."
         columns={columns}
         rows={filteredCategories}
-        loading={loading}
+        loading={loading && !categories.length}
+        refreshing={loading && categories.length > 0}
+        loadingLabel="Carregando categorias..."
+        error={error}
+        errorTitle="Não foi possível carregar as categorias."
+        onRetry={reload}
         onCreate={handleCreate}
         onEdit={handleEdit}
         onDelete={handleDelete}

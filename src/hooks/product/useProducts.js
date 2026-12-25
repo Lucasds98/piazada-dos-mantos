@@ -10,15 +10,22 @@ import {
 export default function useProducts() {
   const [products, setProducts] = useState([]);
 
-  const [loading, setLoading] = useState(false);
+  // Começa carregando: a 1ª pintura não mostra "lista vazia" antes da resposta
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const loadProducts = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
 
       const response = await getProducts();
 
       setProducts(response);
+    } catch (err) {
+      console.error(err);
+
+      setError(err);
     } finally {
       setLoading(false);
     }
@@ -53,6 +60,8 @@ export default function useProducts() {
   return {
     products,
     loading,
+    error,
+    reload: loadProducts,
 
     loadProducts,
 

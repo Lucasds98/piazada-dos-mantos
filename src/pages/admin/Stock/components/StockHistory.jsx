@@ -1,4 +1,10 @@
-import { Button, EmptyState, Modal, Skeleton } from "../../../../components/Ui";
+import {
+  Button,
+  EmptyState,
+  Modal,
+  Skeleton,
+  SkeletonRegion,
+} from "../../../../components/Ui";
 
 import useStockMovements from "../../../../hooks/useStockMovements";
 import { stockActionError } from "../../../../hooks/useStock";
@@ -22,7 +28,11 @@ export default function StockHistory({ item, onClose }) {
   let content;
 
   if (loading && !items.length) {
-    content = <Skeleton variant="rect" height={160} radius={10} />;
+    content = (
+      <SkeletonRegion label="Carregando histórico...">
+        <Skeleton variant="rect" height={160} radius={10} />
+      </SkeletonRegion>
+    );
   } else if (error && !items.length) {
     content = (
       <EmptyState

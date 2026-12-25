@@ -22,6 +22,10 @@ export default function useAdminUsers({
 
   const ultimaRequisicao = useRef(0);
 
+  // Parâmetros dos dados na tela: recarregar os mesmos é "refreshing"
+  const chave = JSON.stringify([page, limit, busca, perfil, situacao]);
+  const [chaveCarregada, setChaveCarregada] = useState(null);
+
   const loadUsers = useCallback(async () => {
     const requisicao = ++ultimaRequisicao.current;
 
@@ -42,6 +46,7 @@ export default function useAdminUsers({
       setUsers(Array.isArray(data?.items) ? data.items : []);
       setTotal(data?.total ?? 0);
       setTotalPages(data?.totalPages ?? 1);
+      setChaveCarregada(chave);
     } catch (err) {
       if (requisicao !== ultimaRequisicao.current) return;
 
@@ -51,11 +56,19 @@ export default function useAdminUsers({
     } finally {
       if (requisicao === ultimaRequisicao.current) setLoading(false);
     }
-  }, [page, limit, busca, perfil, situacao]);
+  }, [page, limit, busca, perfil, situacao, chave]);
 
   useEffect(() => {
     loadUsers();
   }, [loadUsers]);
 
-  return { users, total, totalPages, loading, error, reload: loadUsers };
+  return {
+    users,
+    total,
+    totalPages,
+    loading,
+    refreshing: loading && chaveCarregada === chave,
+    error,
+    reload: loadUsers,
+  };
 }

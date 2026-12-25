@@ -1,4 +1,5 @@
 import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
 
 import EditProduct from "./EditProduct";
@@ -74,7 +75,9 @@ describe("EditProduct — só o produto da URL atual", () => {
     act(() => irPara("/admin/products/12"));
 
     expect(screen.queryByText("Produto Fictício 11")).not.toBeInTheDocument();
-    expect(screen.getByText("Carregando...")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Carregando produto..."
+    );
 
     await act(async () => {
       segundo.resolve({ id: 12, nome: "Produto Fictício 12" });
@@ -109,5 +112,75 @@ describe("EditProduct — só o produto da URL atual", () => {
       primeiro.resolve({ id: 11, nome: "Produto Fictício 11" });
     });
     expect(screen.getByTestId("form")).toHaveTextContent("Produto Fictício 12");
+  });
+});
+
+describe("EditProduct — skeleton e erro", () => {
+  test("carregando: skeleton do formulário com título, 'Voltar' e as seções reais", async () => {
+    const resposta = adiado();
+    getProduct.mockReturnValueOnce(resposta.promise);
+
+    renderizar("/admin/products/11");
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Carregando produto..."
+    );
+    expect(
+      screen.getByRole("heading", { name: "Editar Produto" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Voltar" })).toBeInTheDocument();
+    for (const secao of [
+      "Informações Básicas",
+      "Organização",
+      "Comercial",
+      "SEO",
+    ]) {
+      expect(screen.getByText(secao)).toBeInTheDocument();
+    }
+    expect(screen.queryByTestId("form")).not.toBeInTheDocument();
+
+    await act(async () => {
+      resposta.resolve({ id: 11, nome: "Produto Fictício 11" });
+    });
+
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByTestId("form")).toHaveTextContent("Produto Fictício 11");
+  });
+
+  test("falha: mensagem de erro (não fica carregando) e 'Tentar novamente' busca de novo", async () => {
+    getProduct
+      .mockRejectedValueOnce(new Error("falha simulada"))
+      .mockResolvedValueOnce({ id: 11, nome: "Produto Fictício 11" });
+
+    renderizar("/admin/products/11");
+
+    expect(
+      await screen.findByText("Não foi possível carregar o produto.")
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+    userEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+
+    expect(await screen.findByTestId("form")).toHaveTextContent(
+      "Produto Fictício 11"
+    );
+    expect(getProduct).toHaveBeenCalledTimes(2);
+    expect(getProduct).toHaveBeenLastCalledWith("11");
+  });
+
+  test("404: 'Produto não encontrado' sem 'Tentar novamente'", async () => {
+    getProduct.mockRejectedValueOnce({ response: { status: 404 } });
+
+    renderizar("/admin/products/999");
+
+    expect(
+      await screen.findByText("Produto não encontrado.")
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Tentar novamente" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Voltar para produtos" })
+    ).toBeInTheDocument();
   });
 });

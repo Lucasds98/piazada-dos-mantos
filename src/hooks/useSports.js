@@ -9,17 +9,22 @@ import {
 
 export default function useSports() {
   const [sports, setSports] = useState([]);
-  const [loading, setLoading] = useState(false);
+  // Começa carregando: a 1ª pintura não mostra "lista vazia" antes da resposta
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const loadSports = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
 
       const data = await getSports();
 
       setSports(data);
-    } catch (error) {
-      console.error(error);
+    } catch (err) {
+      console.error(err);
+
+      setError(err);
     } finally {
       setLoading(false);
     }
@@ -48,6 +53,8 @@ export default function useSports() {
   return {
     sports,
     loading,
+    error,
+    reload: loadSports,
     saveSport,
     removeSport,
   };

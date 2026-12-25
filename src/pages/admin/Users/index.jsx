@@ -8,6 +8,7 @@ import {
   Pagination,
   Select,
   Skeleton,
+  SkeletonRegion,
 } from "../../../components/Ui";
 import { EntitySearch } from "../../../components/Entity";
 
@@ -41,13 +42,14 @@ export default function Users() {
   const perfil = oneOf(params.get("perfil"), PERFIL_OPTIONS);
   const situacao = oneOf(params.get("situacao"), SITUACAO_OPTIONS);
 
-  const { users, total, totalPages, loading, error, reload } = useAdminUsers({
-    page,
-    limit: LIMIT,
-    busca,
-    perfil,
-    situacao,
-  });
+  const { users, total, totalPages, loading, refreshing, error, reload } =
+    useAdminUsers({
+      page,
+      limit: LIMIT,
+      busca,
+      perfil,
+      situacao,
+    });
 
   // Vazio = remove da URL; mudar filtro volta para a página 1
   const update = useCallback(
@@ -101,16 +103,26 @@ export default function Users() {
     update({ busca: "", perfil: "", situacao: "", page: 1 });
   }
 
+  // Mesmo skeleton de antes, agora anunciado a leitores de tela
+  const skeleton = (
+    <SkeletonRegion
+      label="Carregando usuários..."
+      className="admin-users-skeleton"
+    >
+      {[1, 2, 3, 4, 5].map((item) => (
+        <Skeleton key={item} variant="rect" height={56} radius={10} />
+      ))}
+    </SkeletonRegion>
+  );
+
+  // Troca de página/filtro → skeleton só no lugar da tabela; recarga dos
+  // mesmos dados → tabela esmaecida
+  const trocandoConsulta = loading && !refreshing;
+
   let content;
 
-  if (loading && !users.length) {
-    content = (
-      <div className="admin-users-skeleton" aria-busy="true">
-        {[1, 2, 3, 4, 5].map((item) => (
-          <Skeleton key={item} variant="rect" height={56} radius={10} />
-        ))}
-      </div>
-    );
+  if (trocandoConsulta && !users.length) {
+    content = skeleton;
   } else if (error) {
     const falha = getUserLoadError(error, { lista: true });
 
@@ -141,10 +153,10 @@ export default function Users() {
   } else {
     content = (
       <div
-        className={`admin-users-resultado ${loading ? "carregando" : ""}`}
-        aria-busy={loading}
+        className={`admin-users-resultado ${refreshing ? "carregando" : ""}`}
+        aria-busy={refreshing}
       >
-        <UsersTable users={users} />
+        {trocandoConsulta ? skeleton : <UsersTable users={users} />}
 
         <div className="admin-users-paginacao">
           <span>

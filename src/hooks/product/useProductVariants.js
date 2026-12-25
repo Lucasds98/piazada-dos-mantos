@@ -19,17 +19,25 @@ import { toVariantPayload } from "../../mappers/productVariant.mapper";
 export default function useProductVariants(productId) {
   const [variants, setVariants] = useState([]);
 
-  const [loading, setLoading] = useState(false);
+  // Com produto, começa carregando: a 1ª pintura não mostra o cartão de
+  // "primeira versão" antes de saber se o produto já tem versões
+  const [loading, setLoading] = useState(Boolean(productId));
+  const [error, setError] = useState(null);
 
   const loadVariants = useCallback(async () => {
     if (!productId) return;
 
     try {
       setLoading(true);
+      setError(null);
 
       const data = await getVariants(productId);
 
       setVariants(data);
+    } catch (err) {
+      console.error(err);
+
+      setError(err);
     } finally {
       setLoading(false);
     }
@@ -101,6 +109,7 @@ export default function useProductVariants(productId) {
   return {
     variants,
     loading,
+    error,
     reload: loadVariants,
 
     saveVariant,

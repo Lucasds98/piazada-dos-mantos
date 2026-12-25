@@ -7,7 +7,8 @@ import SportModal from "./SportModal";
 import { EntityDeleteModal, EntityPage } from "../../../components/Entity";
 
 export default function Sports() {
-  const { sports, loading, saveSport, removeSport } = useSports();
+  const { sports, loading, error, reload, saveSport, removeSport } =
+    useSports();
 
   const [search, setSearch] = useState("");
 
@@ -94,7 +95,12 @@ export default function Sports() {
         searchPlaceholder="Pesquisar esporte..."
         columns={columns}
         rows={filteredSports}
-        loading={loading}
+        loading={loading && !sports.length}
+        refreshing={loading && sports.length > 0}
+        loadingLabel="Carregando esportes..."
+        error={error}
+        errorTitle="Não foi possível carregar os esportes."
+        onRetry={reload}
         onCreate={handleCreate}
         onEdit={handleEdit}
         onDelete={handleDelete}

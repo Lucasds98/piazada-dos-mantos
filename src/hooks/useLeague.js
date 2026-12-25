@@ -9,17 +9,22 @@ import {
 
 export default function useLeagues() {
   const [leagues, setLeagues] = useState([]);
-  const [loading, setLoading] = useState(false);
+  // Começa carregando: a 1ª pintura não mostra "lista vazia" antes da resposta
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const loadLeagues = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
 
       const data = await getLeagues();
 
       setLeagues(data);
-    } catch (error) {
-      console.error(error);
+    } catch (err) {
+      console.error(err);
+
+      setError(err);
     } finally {
       setLoading(false);
     }
@@ -55,6 +60,8 @@ export default function useLeagues() {
   return {
     leagues,
     loading,
+    error,
+    reload: loadLeagues,
     saveLeague,
     removeLeague,
     loadLeagues,

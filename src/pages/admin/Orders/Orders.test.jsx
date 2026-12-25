@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 
@@ -290,5 +290,150 @@ describe("Admin — lista de pedidos (filtros e paginação no backend)", () => 
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(
       "Pedidos"
     );
+  });
+});
+
+function adiado() {
+  let resolve;
+  let reject;
+  const promise = new Promise((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+const skeletonPedidos = () => screen.queryByText("Carregando pedidos...");
+
+describe("Admin — lista de pedidos: skeleton e atualização", () => {
+  it("1º carregamento: mesmo skeleton (4 barras), agora anunciado (role=status)", async () => {
+    const primeira = adiado();
+    getOrders.mockReturnValueOnce(primeira.promise);
+
+    renderOrders();
+
+    const regiao = screen
+      .getByText("Carregando pedidos...")
+      .closest("[role=status]");
+    expect(regiao).toHaveClass("admin-orders-skeleton");
+    expect(regiao).toHaveAttribute("aria-busy", "true");
+    expect(regiao.querySelectorAll(".mantos-skeleton")).toHaveLength(4);
+
+    await act(async () => {
+      primeira.resolve(resposta());
+    });
+
+    expect(skeletonPedidos()).not.toBeInTheDocument();
+    expect(screen.getByText("PZM-20261219-0001")).toBeInTheDocument();
+  });
+
+  it("trocar de página: skeleton no lugar da tabela; filtros, contagem e paginação ficam", async () => {
+    getOrders.mockResolvedValue(
+      resposta({ total: 45, pagina: 1, totalPaginas: 3 })
+    );
+    renderOrders();
+    await screen.findByText("PZM-20261219-0001");
+
+    const proxima = adiado();
+    getOrders.mockReturnValueOnce(proxima.promise);
+    await userEvent.click(screen.getByRole("button", { name: "2" }));
+
+    expect(
+      await screen.findByText("Carregando pedidos...")
+    ).toBeInTheDocument();
+    expect(screen.queryByText("PZM-20261219-0001")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Filtrar por status")).toBeInTheDocument();
+    expect(screen.getByText(/45 pedidos/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Paginação" })
+    ).toBeInTheDocument();
+
+    await act(async () => {
+      proxima.resolve(
+        resposta({
+          items: [pedido(21)],
+          total: 45,
+          pagina: 2,
+          totalPaginas: 3,
+        })
+      );
+    });
+
+    expect(skeletonPedidos()).not.toBeInTheDocument();
+    expect(screen.getByText("PZM-20261219-0021")).toBeInTheDocument();
+  });
+
+  it("alterar filtro: skeleton até a resposta", async () => {
+    renderOrders();
+    await screen.findByText("PZM-20261219-0001");
+
+    const filtrada = adiado();
+    getOrders.mockReturnValueOnce(filtrada.promise);
+    await userEvent.selectOptions(
+      screen.getByLabelText("Filtrar por status"),
+      "CANCELED"
+    );
+
+    expect(
+      await screen.findByText("Carregando pedidos...")
+    ).toBeInTheDocument();
+
+    await act(async () => {
+      filtrada.resolve(
+        resposta({ items: [pedido(7, { status: "CANCELED" })] })
+      );
+    });
+    expect(skeletonPedidos()).not.toBeInTheDocument();
+    expect(screen.getByText("PZM-20261219-0007")).toBeInTheDocument();
+  });
+
+  it("resposta atrasada de um filtro antigo é descartada", async () => {
+    renderOrders();
+    await screen.findByText("PZM-20261219-0001");
+
+    const antiga = adiado();
+    getOrders.mockReturnValueOnce(antiga.promise);
+    await userEvent.selectOptions(
+      screen.getByLabelText("Filtrar por status"),
+      "PENDING"
+    );
+    await screen.findByText("Carregando pedidos...");
+
+    getOrders.mockResolvedValueOnce(
+      resposta({ items: [pedido(9, { status: "CANCELED" })] })
+    );
+    await userEvent.selectOptions(
+      screen.getByLabelText("Filtrar por status"),
+      "CANCELED"
+    );
+    expect(await screen.findByText("PZM-20261219-0009")).toBeInTheDocument();
+
+    await act(async () => {
+      antiga.resolve(resposta({ items: [pedido(3)] }));
+    });
+
+    expect(screen.getByText("PZM-20261219-0009")).toBeInTheDocument();
+    expect(screen.queryByText("PZM-20261219-0003")).not.toBeInTheDocument();
+  });
+
+  it("erro de rede: mensagem sem skeleton e 'Tentar novamente' recarrega", async () => {
+    getOrders.mockRejectedValueOnce(new Error("Network Error"));
+    renderOrders();
+
+    const botao = await screen.findByRole("button", {
+      name: "Tentar novamente",
+    });
+    expect(skeletonPedidos()).not.toBeInTheDocument();
+
+    await userEvent.click(botao);
+    expect(await screen.findByText("PZM-20261219-0001")).toBeInTheDocument();
+  });
+
+  it("vazio: mensagem própria, sem skeleton", async () => {
+    getOrders.mockResolvedValue(resposta({ items: [], total: 0 }));
+    renderOrders();
+
+    expect(await screen.findByText("Nenhum pedido ainda.")).toBeInTheDocument();
+    expect(skeletonPedidos()).not.toBeInTheDocument();
   });
 });

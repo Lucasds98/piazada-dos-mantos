@@ -8,7 +8,8 @@ import "./country.css";
 import { EntityDeleteModal, EntityPage } from "../../../components/Entity";
 
 export default function Countries() {
-  const { countries, loading, saveCountry, removeCountry } = useCountries();
+  const { countries, loading, error, reload, saveCountry, removeCountry } =
+    useCountries();
 
   const [search, setSearch] = useState("");
 
@@ -101,7 +102,12 @@ export default function Countries() {
         searchPlaceholder="Pesquisar país..."
         columns={columns}
         rows={filteredCountries}
-        loading={loading}
+        loading={loading && !countries.length}
+        refreshing={loading && countries.length > 0}
+        loadingLabel="Carregando países..."
+        error={error}
+        errorTitle="Não foi possível carregar os países."
+        onRetry={reload}
         onCreate={handleCreate}
         onEdit={handleEdit}
         onDelete={handleDelete}

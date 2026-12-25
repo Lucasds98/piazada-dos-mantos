@@ -46,7 +46,7 @@
   transition: opacity 0.15s ease;
 }
 
-/* Trocando de página/filtro: mantém a lista anterior visível, esmaecida */
+/* Recarga dos mesmos dados (ex.: após salvar): mantém a lista, esmaecida */
 .admin-users-resultado.carregando {
   opacity: 0.55;
 }

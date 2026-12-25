@@ -26,6 +26,7 @@ export { default as Rating } from "./Rating/Rating";
 export { default as SearchInput } from "./SearchInput/SearchInput";
 export { default as Select } from "./Select/Select";
 export { default as Skeleton } from "./Skeleton/Skeleton";
+export { default as SkeletonRegion } from "./Skeleton/SkeletonRegion";
 export { default as Spinner } from "./Spinner/Spinner";
 export { default as Stack } from "./Stack/Stack";
 export { default as Switch } from "./Switch/Switch";
