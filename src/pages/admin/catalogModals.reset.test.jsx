@@ -1,4 +1,10 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import Countries from "./Countries";
@@ -336,5 +342,37 @@ describe.each(casos)("$nome — reset do modal", (caso) => {
 
     expect(campo("Nome")).toHaveValue("Em Edição");
     expect(campo("Slug")).toHaveValue(caso.registro.slug);
+  });
+
+  // No navegador, pressionar dentro e soltar no fundo gera o click no fundo
+  // (ancestral comum); o jsdom não calcula isso, então o click é disparado
+  // no alvo que o navegador usaria
+  test("arrastar do campo para o fundo não fecha nem perde o preenchimento", () => {
+    render(<caso.Pagina />);
+
+    abrirNovo(caso.botao);
+    preencherTudo(caso);
+
+    const fundo = document.querySelector(".mantos-modal-overlay");
+    fireEvent.mouseDown(campo("Nome"));
+    fireEvent.mouseUp(fundo);
+    fireEvent.click(fundo);
+
+    expect(modalAberto()).toBe(true);
+    expect(campo("Nome")).toHaveValue(caso.preencher.Nome);
+    expect(mockSaves[caso.save]).not.toHaveBeenCalled();
+  });
+
+  test("clique de verdade no fundo continua fechando o modal", () => {
+    render(<caso.Pagina />);
+
+    abrirNovo(caso.botao);
+
+    const fundo = document.querySelector(".mantos-modal-overlay");
+    fireEvent.mouseDown(fundo);
+    fireEvent.mouseUp(fundo);
+    fireEvent.click(fundo);
+
+    expect(modalAberto()).toBe(false);
   });
 });
