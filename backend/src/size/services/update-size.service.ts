@@ -6,70 +6,87 @@ import {
 
 import { PrismaService } from '../../prisma/prisma.service';
 
-import { CreateSizeDto } from '../dto/create-size.dto';
+import { UpdateSizeDto } from '../dto/update-size.dto';
+import {
+  ensureOrdemLivre,
+  lockSizes,
+  normalizeCodigoFornecedor,
+} from '../size.rules';
 
 @Injectable()
 export class UpdateSizeService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async execute(id: number, data: Partial<CreateSizeDto>) {
-    const size = await this.prisma.size.findUnique({
-      where: { id },
-    });
+  async execute(id: number, data: UpdateSizeDto) {
+    return this.prisma.$transaction(async (tx) => {
+      // Conferências e gravação sem outra gravação de tamanho no meio
+      await lockSizes(tx);
 
-    if (!size) {
-      throw new NotFoundException('Tamanho não encontrado.');
-    }
-
-    if (data.nome !== undefined || data.slug !== undefined) {
-      const existingSize = await this.prisma.size.findFirst({
-        where: {
-          AND: [
-            {
-              id: {
-                not: id,
-              },
-            },
-            {
-              OR: [
-                ...(data.nome !== undefined ? [{ nome: data.nome }] : []),
-                ...(data.slug !== undefined ? [{ slug: data.slug }] : []),
-              ],
-            },
-          ],
-        },
+      const size = await tx.size.findUnique({
+        where: { id },
       });
 
-      if (existingSize) {
-        throw new ConflictException(
-          'Já existe outro tamanho com este nome ou slug.',
-        );
+      if (!size) {
+        throw new NotFoundException('Tamanho não encontrado.');
       }
-    }
 
-    return this.prisma.size.update({
-      where: { id },
-      data: {
-        ...(data.nome !== undefined && {
-          nome: data.nome,
-        }),
+      if (data.nome !== undefined || data.slug !== undefined) {
+        const existingSize = await tx.size.findFirst({
+          where: {
+            AND: [
+              {
+                id: {
+                  not: id,
+                },
+              },
+              {
+                OR: [
+                  ...(data.nome !== undefined ? [{ nome: data.nome }] : []),
+                  ...(data.slug !== undefined ? [{ slug: data.slug }] : []),
+                ],
+              },
+            ],
+          },
+        });
 
-        ...(data.slug !== undefined && {
-          slug: data.slug,
-        }),
+        if (existingSize) {
+          throw new ConflictException(
+            'Já existe outro tamanho com este nome ou slug.',
+          );
+        }
+      }
 
-        ...(data.codigoFornecedor !== undefined && {
-          codigoFornecedor: data.codigoFornecedor,
-        }),
+      // Só confere quando a ordem muda: editar outros campos de um registro
+      // antigo que já repete a ordem continua possível
+      if (data.ordem !== undefined && data.ordem !== size.ordem) {
+        await ensureOrdemLivre(tx, data.ordem, id);
+      }
 
-        ...(data.ordem !== undefined && {
-          ordem: data.ordem,
-        }),
+      return tx.size.update({
+        where: { id },
+        data: {
+          ...(data.nome !== undefined && {
+            nome: data.nome,
+          }),
 
-        ...(data.ativo !== undefined && {
-          ativo: data.ativo,
-        }),
-      },
+          ...(data.slug !== undefined && {
+            slug: data.slug,
+          }),
+
+          // null ou vazio limpa o código
+          ...(data.codigoFornecedor !== undefined && {
+            codigoFornecedor: normalizeCodigoFornecedor(data.codigoFornecedor),
+          }),
+
+          ...(data.ordem !== undefined && {
+            ordem: data.ordem,
+          }),
+
+          ...(data.ativo !== undefined && {
+            ativo: data.ativo,
+          }),
+        },
+      });
     });
   }
 }

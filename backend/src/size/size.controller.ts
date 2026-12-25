@@ -14,6 +14,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AdminGuard } from '../auth/guards/admin.guard';
 
 import { CreateSizeDto } from './dto/create-size.dto';
+import { UpdateSizeDto } from './dto/update-size.dto';
 import { CreateSizeService } from './services/create-size.service';
 import { DeleteSizeService } from './services/delete-size.service';
 import { FindSizeService } from './services/find-size.service';
@@ -46,10 +47,7 @@ export class SizeController {
 
   @UseGuards(JwtAuthGuard, AdminGuard)
   @Patch(':id')
-  update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() data: Partial<CreateSizeDto>,
-  ) {
+  update(@Param('id', ParseIntPipe) id: number, @Body() data: UpdateSizeDto) {
     return this.updateSizeService.execute(id, data);
   }
 

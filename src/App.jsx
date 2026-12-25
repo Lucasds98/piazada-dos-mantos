@@ -45,6 +45,7 @@ import Leagues from "./pages/admin/Leagues";
 import Teams from "./pages/admin/Teams";
 import Brands from "./pages/admin/Brands";
 import Categories from "./pages/admin/Categories";
+import Sizes from "./pages/admin/Sizes";
 
 // Products
 import Products from "./pages/admin/Products";
@@ -271,6 +272,8 @@ function App() {
                 <Route path="/admin/brands" element={<Brands />} />
 
                 <Route path="/admin/categories" element={<Categories />} />
+
+                <Route path="/admin/sizes" element={<Sizes />} />
 
                 {/* Produtos */}
 

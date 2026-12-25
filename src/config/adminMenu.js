@@ -11,6 +11,7 @@ import {
   FiActivity,
   FiArchive,
   FiUser,
+  FiLayers,
 } from "react-icons/fi";
 
 const adminMenu = [
@@ -59,6 +60,11 @@ const adminMenu = [
         label: "Categorias",
         icon: FiGrid,
         to: "/admin/categories",
+      },
+      {
+        label: "Tamanhos",
+        icon: FiLayers,
+        to: "/admin/sizes",
       },
     ],
   },

@@ -3,32 +3,44 @@ import { ConflictException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 
 import { CreateSizeDto } from '../dto/create-size.dto';
+import {
+  ensureOrdemLivre,
+  lockSizes,
+  normalizeCodigoFornecedor,
+} from '../size.rules';
 
 @Injectable()
 export class CreateSizeService {
   constructor(private readonly prisma: PrismaService) {}
 
   async execute(data: CreateSizeDto) {
-    const existingSize = await this.prisma.size.findFirst({
-      where: {
-        OR: [{ nome: data.nome }, { slug: data.slug }],
-      },
-    });
+    return this.prisma.$transaction(async (tx) => {
+      // Conferências e gravação sem outra gravação de tamanho no meio
+      await lockSizes(tx);
 
-    if (existingSize) {
-      throw new ConflictException(
-        'Já existe um tamanho com este nome ou slug.',
-      );
-    }
+      const existingSize = await tx.size.findFirst({
+        where: {
+          OR: [{ nome: data.nome }, { slug: data.slug }],
+        },
+      });
 
-    return this.prisma.size.create({
-      data: {
-        nome: data.nome,
-        slug: data.slug,
-        codigoFornecedor: data.codigoFornecedor,
-        ordem: data.ordem,
-        ativo: data.ativo ?? true,
-      },
+      if (existingSize) {
+        throw new ConflictException(
+          'Já existe um tamanho com este nome ou slug.',
+        );
+      }
+
+      await ensureOrdemLivre(tx, data.ordem);
+
+      return tx.size.create({
+        data: {
+          nome: data.nome,
+          slug: data.slug,
+          codigoFornecedor: normalizeCodigoFornecedor(data.codigoFornecedor),
+          ordem: data.ordem,
+          ativo: data.ativo ?? true,
+        },
+      });
     });
   }
 }

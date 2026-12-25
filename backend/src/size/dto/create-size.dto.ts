@@ -7,8 +7,10 @@ export class CreateSizeDto {
   @IsString()
   slug!: string;
 
+  // Opcional (coluna anulável): ausente, null ou vazio → gravado como null
+  @IsOptional()
   @IsString()
-  codigoFornecedor!: string;
+  codigoFornecedor?: string | null;
 
   @IsInt()
   @Min(0)

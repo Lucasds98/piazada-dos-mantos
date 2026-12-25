@@ -1,0 +1,163 @@
+/* Aviso da regra de tamanho especial (acima da tabela) */
+.sizes-regra {
+  display: flex;
+  gap: 10px;
+
+  margin-bottom: 20px;
+  padding: 12px 14px;
+
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-radius: var(--radius);
+
+  background: rgba(245, 158, 11, 0.1);
+  color: #fde68a;
+
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.sizes-regra svg {
+  flex-shrink: 0;
+
+  margin-top: 3px;
+}
+
+.sizes-regra p {
+  margin: 0;
+}
+
+.sizes-regra a {
+  color: inherit;
+
+  text-decoration: underline;
+}
+
+.sizes-regra__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  min-width: 0;
+}
+
+/* Valor atual do adicional (TAMANHO_ESPECIAL_PRECO) */
+.sizes-adicional {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+
+  padding-top: 10px;
+
+  border-top: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.sizes-adicional strong {
+  color: var(--text);
+}
+
+.sizes-adicional--carregando {
+  min-height: 24px;
+}
+
+.sizes-adicional--pendente strong,
+.sizes-adicional--erro {
+  color: #fca5a5;
+}
+
+.sizes-nome {
+  color: var(--text);
+}
+
+.sizes-tipo {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sizes-tipo small {
+  color: var(--text-secondary);
+}
+
+.sizes-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.sizes-toggle {
+  padding: 4px 10px;
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+
+  background: transparent;
+  color: var(--text-secondary);
+
+  font-size: 12px;
+
+  cursor: pointer;
+
+  transition: var(--transition);
+}
+
+.sizes-toggle:hover:not(:disabled) {
+  border-color: var(--text-secondary);
+
+  color: var(--text);
+}
+
+.sizes-toggle:disabled {
+  opacity: 0.5;
+
+  cursor: wait;
+}
+
+/* Modal: prévia do efeito da ordem e status */
+.size-ordem-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin: -4px 0 16px;
+  padding: 10px 12px;
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+
+  color: var(--text-secondary);
+
+  font-size: 13px;
+}
+
+.size-ordem-preview--especial {
+  border-color: rgba(245, 158, 11, 0.45);
+
+  background: rgba(245, 158, 11, 0.08);
+  color: #fde68a;
+}
+
+.size-modal-ativo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  margin-top: 8px;
+}
+
+.size-modal-ativo small {
+  color: var(--text-secondary);
+}
+
+@media (max-width: 600px) {
+  .sizes-regra {
+    font-size: 13px;
+  }
+
+  .size-ordem-preview {
+    align-items: flex-start;
+  }
+}
