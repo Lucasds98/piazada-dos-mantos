@@ -2,22 +2,36 @@
  * Regra comercial do frete (Curitiba e região), sem I/O: recebe a
  * configuração já lida de Setting e devolve o resultado.
  *
- *   cidade do CEP fora de cidadesCobertura   → fora da área de entrega
- *   subtotal > freteGratisAcimaDe            → grátis
- *   distância ≤ faixa1MaxKm                  → faixa1Valor
- *   faixa1MaxKm < distância ≤ faixa2MaxKm    → faixa2Valor
- *   distância > faixa2MaxKm                  → faixa3Valor
+ *   cidade/UF fora da cobertura              → OUTRA_CIDADE (sem valor)
+ *   rota > faixa3MaxKm (no máximo 25 km)     → A_COMBINAR (sem valor)
+ *   frete grátis ligado e subtotal acima dele → grátis (só até o limite)
+ *   rota ≤ faixa1MaxKm                       → faixa1Valor
+ *   faixa1MaxKm < rota ≤ faixa2MaxKm         → faixa2Valor
+ *   faixa2MaxKm < rota ≤ faixa3MaxKm         → faixa3Valor
+ *
+ * A distância é sempre a da rota de carro (RouteDistanceResolver).
  */
 
+/** Teto da entrega com valor calculado: acima disto é sempre a combinar. */
+export const LIMITE_ENTREGA_KM = 25;
+
+/** Todos os municípios da cobertura são do Paraná (ver rmc.ts). */
+export const UF_COBERTURA = 'PR';
+
 export interface ShippingConfig {
-  freteGratisAcimaDe: number;
+  /** Desligado = nunca há frete grátis. */
+  freteGratisAtivo: boolean;
+  /** Obrigatório somente com freteGratisAtivo. */
+  freteGratisAcimaDe: number | null;
   faixa1MaxKm: number;
   faixa1Valor: number;
   faixa2MaxKm: number;
   faixa2Valor: number;
+  faixa3MaxKm: number;
   faixa3Valor: number;
   origemCep: string;
-  /** Municípios atendidos (FRETE_CIDADES_COBERTURA), já normalizados. */
+  origemEndereco: string;
+  /** Municípios atendidos, já normalizados. */
   cidadesCobertura: string[];
 }
 
@@ -38,31 +52,49 @@ export function normalizeCidade(cidade: string): string {
     .trim();
 }
 
-/** Cobertura por município (não por UF nem por distância). */
-export function isCidadeCoberta(cidade: string, config: ShippingConfig) {
-  return config.cidadesCobertura.includes(normalizeCidade(cidade));
+/** Cobertura por município E estado (há municípios homônimos no país). */
+export function isLocalCoberto(
+  local: { cidade: string; uf: string },
+  config: ShippingConfig,
+) {
+  return (
+    local.uf.trim().toUpperCase() === UF_COBERTURA &&
+    config.cidadesCobertura.includes(normalizeCidade(local.cidade))
+  );
 }
 
 /** "Acima de": o valor exato do limite NÃO tem frete grátis. */
 export function isFreteGratis(subtotal: number, config: ShippingConfig) {
-  return money(subtotal) > money(config.freteGratisAcimaDe);
+  return (
+    config.freteGratisAtivo &&
+    config.freteGratisAcimaDe !== null &&
+    money(subtotal) > money(config.freteGratisAcimaDe)
+  );
 }
 
 /**
  * Quanto falta para ultrapassar o limite (menor valor em centavos acima
- * dele). Zero quando já é grátis.
+ * dele). Zero quando já é grátis ou quando o frete grátis está desligado.
  */
 export function faltaParaFreteGratis(subtotal: number, config: ShippingConfig) {
+  if (!config.freteGratisAtivo || config.freteGratisAcimaDe === null) return 0;
   if (isFreteGratis(subtotal, config)) return 0;
 
   return money(config.freteGratisAcimaDe - subtotal + 0.01);
 }
 
-/** Faixa e valor pela distância (subtotal até o limite). */
+/**
+ * Faixa e valor pela distância da rota (limites superiores inclusivos).
+ * Acima da última faixa → null: frete a combinar, sem valor.
+ */
 export function freteByDistance(
   distanciaKm: number,
   config: ShippingConfig,
-): { faixa: Exclude<ShippingFaixa, 'GRATIS'>; frete: number } {
+): { faixa: Exclude<ShippingFaixa, 'GRATIS'>; frete: number } | null {
+  if (distanciaKm > Math.min(config.faixa3MaxKm, LIMITE_ENTREGA_KM)) {
+    return null;
+  }
+
   if (distanciaKm <= config.faixa1MaxKm) {
     return { faixa: 'FAIXA_1', frete: money(config.faixa1Valor) };
   }
@@ -77,22 +109,4 @@ export function freteByDistance(
 export interface Coordinates {
   latitude: number;
   longitude: number;
-}
-
-const EARTH_RADIUS_KM = 6371;
-
-/** Distância física em linha reta (fórmula de Haversine), em km. */
-export function distanceKm(from: Coordinates, to: Coordinates): number {
-  const rad = (degrees: number) => (degrees * Math.PI) / 180;
-
-  const dLat = rad(to.latitude - from.latitude);
-  const dLon = rad(to.longitude - from.longitude);
-
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(rad(from.latitude)) *
-      Math.cos(rad(to.latitude)) *
-      Math.sin(dLon / 2) ** 2;
-
-  return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(a));
 }

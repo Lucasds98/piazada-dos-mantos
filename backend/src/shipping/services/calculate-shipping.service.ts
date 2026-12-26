@@ -1,21 +1,21 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Inject,
-  Injectable,
-} from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 
 import {
   CEP_LOCATION_RESOLVER,
+  type CepLocation,
   type CepLocationResolver,
 } from '../cep-location.resolver';
 import {
+  ROUTE_DISTANCE_RESOLVER,
+  type RouteDistanceResolver,
+  type RoutePoint,
+} from '../route-distance.resolver';
+import {
   ShippingFaixa,
-  distanceKm,
   faltaParaFreteGratis,
   freteByDistance,
-  isCidadeCoberta,
   isFreteGratis,
+  isLocalCoberto,
 } from '../shipping.rules';
 import { ShippingSettingsService } from './shipping-settings.service';
 
@@ -36,32 +36,66 @@ export const ENTREGA_LOCAL: Readonly<ShippingModalidade> = Object.freeze({
   prazoDiasUteis: null,
 });
 
-export interface ShippingResult {
+/** Endereço completo de entrega (checkout e pedido). */
+export interface ShippingAddress {
+  endereco: string;
+  numero: string;
+  bairro: string;
+  cidade: string;
+  estado: string;
+}
+
+interface ShippingBase {
   cep: string;
-  modalidade: ShippingModalidade;
+  cidade: string;
+  uf: string;
   subtotal: number;
+}
+
+export interface ShippingCalculado extends ShippingBase {
+  resultado: 'CALCULADO';
+  modalidade: ShippingModalidade;
   frete: number;
   total: number;
   freteGratis: boolean;
   faltaParaFreteGratis: number;
-  /** Só quando a distância foi realmente calculada; senão null. */
-  distanciaKm: number | null;
+  /** Rota de carro, em km. */
+  distanciaKm: number;
   faixa: ShippingFaixa;
 }
+
+/**
+ * Sem valor de frete: não há total e o pedido não pode ser criado.
+ * A_COMBINAR: área atendida, rota acima do limite. OUTRA_CIDADE: município
+ * ou estado fora da cobertura (a rota nem é consultada).
+ */
+export interface ShippingNaoCalculado extends ShippingBase {
+  resultado: 'A_COMBINAR' | 'OUTRA_CIDADE';
+  mensagem: string;
+  frete: null;
+  total: null;
+  distanciaKm: number | null;
+}
+
+export type ShippingResult = ShippingCalculado | ShippingNaoCalculado;
 
 const money = (value: number) => Number(value.toFixed(2));
 
 const formatCep = (cep: string) => `${cep.slice(0, 5)}-${cep.slice(5)}`;
 
+const semNumero = (numero: string) => /^s\/?n$/i.test(numero.trim());
+
 /**
  * Fonte única do cálculo de frete (cotação e criação do pedido).
  *   1. configuração (Setting) — ausente/inválida → 503
  *   2. CEP de destino normalizado (8 dígitos) — inválido → 400
- *   3. CEP → localização (cidade + coordenadas) — inexistente → 400,
- *      provedor indisponível → 503
- *   4. cidade fora da cobertura → 409 (nem grátis, nem faixa)
- *   5. subtotal acima do limite → grátis
- *   6. distância física até a origem → faixa de preço
+ *   3. CEP → localização (cidade + UF) — inexistente → 400, provedor
+ *      indisponível → 503
+ *   4. cidade/UF fora da cobertura → OUTRA_CIDADE (sem consultar a rota)
+ *   5. distância da rota de carro — provedor indisponível → 503 (nunca
+ *      linha reta)
+ *   6. rota acima do limite → A_COMBINAR (antes do frete grátis)
+ *   7. frete grátis, se ligado; senão, valor da faixa
  */
 @Injectable()
 export class CalculateShippingService {
@@ -69,12 +103,19 @@ export class CalculateShippingService {
     private readonly shippingSettings: ShippingSettingsService,
     @Inject(CEP_LOCATION_RESOLVER)
     private readonly locationResolver: CepLocationResolver,
+    @Inject(ROUTE_DISTANCE_RESOLVER)
+    private readonly routeResolver: RouteDistanceResolver,
   ) {}
 
+  /**
+   * Com `endereco`, a rota vai até o endereço completo; sem ele (carrinho),
+   * é uma estimativa até o ponto do CEP.
+   */
   async execute(params: {
     cep: string;
     subtotal: number;
     itens: number;
+    endereco?: ShippingAddress;
   }): Promise<ShippingResult> {
     const config = await this.shippingSettings.get();
 
@@ -84,48 +125,92 @@ export class CalculateShippingService {
       throw new BadRequestException('CEP inválido. Informe 8 dígitos.');
     }
 
-    const destino = await this.locationResolver.locate(cep);
-
-    // Cobertura por município: fora dela não há frete local (nem grátis)
-    if (!isCidadeCoberta(destino.cidade, config)) {
-      throw new ConflictException(
-        `O CEP ${formatCep(cep)} (${destino.cidade}/${destino.uf}) está fora da área de entrega local.`,
-      );
-    }
-
-    const subtotal = money(params.subtotal);
-    const result = {
+    const { endereco } = params;
+    const local = await this.locationResolver.locate(cep);
+    const base = {
       cep,
-      modalidade: { ...ENTREGA_LOCAL },
-      subtotal,
-      faltaParaFreteGratis: faltaParaFreteGratis(subtotal, config),
+      cidade: local.cidade,
+      uf: local.uf,
+      subtotal: money(params.subtotal),
     };
 
-    // Acima do limite: grátis em toda a área de cobertura
-    if (isFreteGratis(subtotal, config)) {
+    // O CEP e o endereço digitado precisam estar na cobertura: um CEP de
+    // Curitiba num endereço de outra cidade não recebe as faixas locais
+    const coberto =
+      isLocalCoberto(local, config) &&
+      (!endereco ||
+        isLocalCoberto(
+          { cidade: endereco.cidade, uf: endereco.estado },
+          config,
+        ));
+
+    if (!coberto) {
       return {
-        ...result,
-        frete: 0,
-        total: subtotal,
-        freteGratis: true,
+        ...base,
+        resultado: 'OUTRA_CIDADE',
+        mensagem:
+          'Este endereço fica fora de Curitiba e Região Metropolitana. Consulte o frete com a loja.',
+        frete: null,
+        total: null,
         distanciaKm: null,
-        faixa: 'GRATIS',
       };
     }
 
-    const origem = await this.locationResolver.locate(config.origemCep);
+    const metros = await this.routeResolver.distanceMeters(
+      {
+        endereco: `${config.origemEndereco}, ${formatCep(config.origemCep)}, Brasil`,
+      },
+      this.destino(cep, local, endereco),
+    );
 
     // Faixa pela distância exata; o valor exibido é arredondado
-    const distancia = distanceKm(origem, destino);
-    const { faixa, frete } = freteByDistance(distancia, config);
+    const distancia = metros / 1000;
+    const distanciaKm = Number(distancia.toFixed(2));
+    const faixa = freteByDistance(distancia, config);
+
+    if (!faixa) {
+      return {
+        ...base,
+        resultado: 'A_COMBINAR',
+        mensagem:
+          'Este endereço fica além da distância de entrega com valor fixo. O frete é combinado diretamente com a loja.',
+        frete: null,
+        total: null,
+        distanciaKm,
+      };
+    }
+
+    const freteGratis = isFreteGratis(base.subtotal, config);
+    const frete = freteGratis ? 0 : faixa.frete;
 
     return {
-      ...result,
+      ...base,
+      resultado: 'CALCULADO',
+      modalidade: { ...ENTREGA_LOCAL },
       frete,
-      total: money(subtotal + frete),
-      freteGratis: false,
-      distanciaKm: Number(distancia.toFixed(2)),
-      faixa,
+      total: money(base.subtotal + frete),
+      freteGratis,
+      faltaParaFreteGratis: faltaParaFreteGratis(base.subtotal, config),
+      distanciaKm,
+      faixa: freteGratis ? 'GRATIS' : faixa.faixa,
+    };
+  }
+
+  private destino(
+    cep: string,
+    local: CepLocation,
+    endereco?: ShippingAddress,
+  ): RoutePoint {
+    if (!endereco) {
+      return { latitude: local.latitude, longitude: local.longitude };
+    }
+
+    const rua = semNumero(endereco.numero)
+      ? endereco.endereco
+      : `${endereco.endereco}, ${endereco.numero}`;
+
+    return {
+      endereco: `${rua}, ${endereco.bairro}, ${endereco.cidade}/${endereco.estado}, ${formatCep(cep)}, Brasil`,
     };
   }
 }

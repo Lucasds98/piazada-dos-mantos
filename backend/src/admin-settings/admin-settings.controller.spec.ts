@@ -41,13 +41,16 @@ type SettingRow = {
 const ORIGINAIS: Array<[string, string]> = [
   ['PERSONALIZACAO_PRECO', '35.00'],
   ['TAMANHO_ESPECIAL_PRECO', '29.99'],
+  ['FRETE_GRATIS_ATIVO', 'true'],
   ['FRETE_GRATIS_ACIMA_DE', '300.00'],
   ['FRETE_FAIXA_1_MAX_KM', '7'],
   ['FRETE_FAIXA_1_VALOR', '10.00'],
   ['FRETE_FAIXA_2_MAX_KM', '10'],
   ['FRETE_FAIXA_2_VALOR', '15.00'],
+  ['FRETE_FAIXA_3_MAX_KM', '25'],
   ['FRETE_FAIXA_3_VALOR', '20.00'],
   ['FRETE_ORIGEM_CEP', '83321090'],
+  ['FRETE_ORIGEM_ENDERECO', 'Rua de Teste, 1, Pinhais/PR'],
   ['FRETE_CIDADES_COBERTURA', 'Curitiba,Pinhais,São José dos Pinhais'],
   // Fora do admin: nunca pode ser lida nem alterada por estas rotas
   ['CHAVE_INTERNA', 'nao-mostrar'],
@@ -263,19 +266,22 @@ describe('Configurações (/admin/settings)', () => {
   });
 
   describe('leitura', () => {
-    it('valores tipados das 10 chaves conhecidas + versão; nenhuma outra chave', async () => {
+    it('valores tipados das 13 chaves conhecidas + versão; nenhuma outra chave', async () => {
       const body = bodyOf(await get().expect(200));
 
       expect(body.valores).toEqual({
         personalizacaoPreco: 35,
         tamanhoEspecialPreco: 29.99,
+        freteGratisAtivo: true,
         freteGratisAcimaDe: 300,
         faixa1MaxKm: 7,
         faixa1Valor: 10,
         faixa2MaxKm: 10,
         faixa2Valor: 15,
+        faixa3MaxKm: 25,
         faixa3Valor: 20,
         origemCep: '83321090',
+        origemEndereco: 'Rua de Teste, 1, Pinhais/PR',
         cidadesCobertura: ['Curitiba', 'Pinhais', 'São José dos Pinhais'],
       });
       expect(body.versao).toMatch(/^[0-9a-f]{32}$/);
@@ -297,6 +303,70 @@ describe('Configurações (/admin/settings)', () => {
       expect(body.ausentes).toEqual(['tamanhoEspecialPreco']);
       expect(body.invalidas).toEqual(['faixa3Valor']);
       expect(body.valores.faixa3Valor).toBeNull();
+    });
+
+    it('banco vazio: grátis desligado; opcionais não são pendência', async () => {
+      db.settings.splice(0);
+
+      const body = bodyOf(await get().expect(200));
+
+      expect(body.valores.freteGratisAtivo).toBe(false);
+      expect(body.valores.cidadesCobertura).toHaveLength(29);
+      expect(body.ausentes).toEqual([
+        'personalizacaoPreco',
+        'tamanhoEspecialPreco',
+        'faixa1MaxKm',
+        'faixa1Valor',
+        'faixa2MaxKm',
+        'faixa2Valor',
+        'faixa3MaxKm',
+        'faixa3Valor',
+        'origemCep',
+        'origemEndereco',
+      ]);
+    });
+  });
+
+  describe('gravação individual (banco sem nenhuma configuração)', () => {
+    beforeEach(() => {
+      db.settings.splice(0);
+    });
+
+    it.each([
+      [{ faixa1Valor: 10 }, 'FRETE_FAIXA_1_VALOR', '10.00'],
+      [{ faixa3MaxKm: 25 }, 'FRETE_FAIXA_3_MAX_KM', '25'],
+      [{ origemCep: '80010-000' }, 'FRETE_ORIGEM_CEP', '80010000'],
+      [
+        { origemEndereco: ' Rua de Teste, 2 ' },
+        'FRETE_ORIGEM_ENDERECO',
+        'Rua de Teste, 2',
+      ],
+      [{ freteGratisAcimaDe: 400 }, 'FRETE_GRATIS_ACIMA_DE', '400.00'],
+      [{ freteGratisAtivo: false }, 'FRETE_GRATIS_ATIVO', 'false'],
+      [{ personalizacaoPreco: 35 }, 'PERSONALIZACAO_PRECO', '35.00'],
+    ])('%j grava só a própria chave', async (campos, chave, valor) => {
+      await patch({ versao: await versaoAtual(), ...campos }).expect(200);
+
+      expect(db.settings.map((s) => [s.chave, s.valor])).toEqual([
+        [chave, valor],
+      ]);
+    });
+
+    it('ligar o frete grátis sem valor → 400; junto com o valor → 200', async () => {
+      const response = await patch({
+        versao: await versaoAtual(),
+        freteGratisAtivo: true,
+      }).expect(400);
+
+      expect(messageOf(response)).toContain('Frete grátis acima de');
+      expect(db.settings).toHaveLength(0);
+
+      await patch({
+        versao: await versaoAtual(),
+        freteGratisAtivo: true,
+        freteGratisAcimaDe: 400,
+      }).expect(200);
+      expect(db.valorDe('FRETE_GRATIS_ATIVO')).toBe('true');
     });
   });
 
@@ -385,6 +455,10 @@ describe('Configurações (/admin/settings)', () => {
       [{ faixa3Valor: 100000 }, 'Faixa 3: o valor máximo é R$ 99999.99.'],
       [{ faixa2MaxKm: 0 }, 'Faixa 2: a distância deve ser maior que zero.'],
       [{ faixa2MaxKm: 501 }, 'Faixa 2: a distância máxima é 500 km.'],
+      [{ faixa3MaxKm: 25.1 }, 'Faixa 3: a distância máxima é 25 km.'],
+      [{ freteGratisAtivo: 'true' }, 'Frete grátis: informe se está ligado'],
+      [{ freteGratisAtivo: null }, 'Frete grátis: informe se está ligado'],
+      [{ origemEndereco: '  ' }, 'Informe o endereço de origem.'],
       [{ origemCep: '8332' }, 'CEP de origem inválido. Informe 8 dígitos.'],
       [{ origemCep: '' }, 'CEP de origem inválido. Informe 8 dígitos.'],
       [{ cidadesCobertura: [] }, 'Informe ao menos uma cidade atendida.'],
@@ -414,6 +488,17 @@ describe('Configurações (/admin/settings)', () => {
         'A distância máxima da faixa 1 deve ser menor que a da faixa 2.',
       );
       expect(db.upsert).not.toHaveBeenCalled();
+    });
+
+    it('faixa 2 precisa ser menor que a faixa 3', async () => {
+      const response = await patch({
+        versao: await versaoAtual(),
+        faixa3MaxKm: 10,
+      }).expect(400);
+
+      expect(messageOf(response)).toBe(
+        'A distância máxima da faixa 2 deve ser menor que a da faixa 3.',
+      );
     });
 
     describe('faixas: preço não diminui com a distância', () => {
@@ -469,7 +554,7 @@ describe('Configurações (/admin/settings)', () => {
         expect(db.valorDe('FRETE_FAIXA_1_VALOR')).toBe('15.00');
       });
 
-      it('compatível com a cotação: limites inclusivos e toda distância com faixa', async () => {
+      it('compatível com a cotação: limites inclusivos e acima da faixa 3 sem valor', async () => {
         await patch({
           versao: await versaoAtual(),
           faixa1MaxKm: 7.5,
@@ -487,11 +572,12 @@ describe('Configurações (/admin/settings)', () => {
         expect(faixa(7.51)).toEqual({ faixa: 'FAIXA_2', frete: 14 });
         expect(faixa(12)).toEqual({ faixa: 'FAIXA_2', frete: 14 });
         expect(faixa(12.01)).toEqual({ faixa: 'FAIXA_3', frete: 19.9 });
-        expect(faixa(5000)).toEqual({ faixa: 'FAIXA_3', frete: 19.9 });
+        expect(faixa(25)).toEqual({ faixa: 'FAIXA_3', frete: 19.9 });
+        expect(faixa(25.01)).toBeNull();
 
         // Monótono: o frete nunca diminui quando a distância aumenta
-        const fretes = [0, 3, 7.5, 7.6, 10, 12, 12.5, 40].map(
-          (km) => faixa(km).frete,
+        const fretes = [0, 3, 7.5, 7.6, 10, 12, 12.5, 25].map(
+          (km) => faixa(km)!.frete,
         );
         expect(fretes).toEqual([...fretes].sort((a, b) => a - b));
       });
@@ -554,12 +640,12 @@ describe('Configurações (/admin/settings)', () => {
       });
     });
 
-    it('a trava cobre exatamente as 10 chaves do admin', async () => {
+    it('a trava cobre exatamente as 13 chaves do admin', async () => {
       await patch({ versao: await versaoAtual(), faixa1Valor: 11 }).expect(200);
 
       const [strings, chaves] = db.queryRaw.mock.calls[0];
       expect(strings.join('?')).toContain('FOR UPDATE');
-      expect(chaves.values).toHaveLength(10);
+      expect(chaves.values).toHaveLength(13);
       expect(chaves.values).not.toContain('CHAVE_INTERNA');
     });
   });

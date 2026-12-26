@@ -5,25 +5,43 @@ import {
 } from '@nestjs/common';
 
 import { SettingsService } from '../../settings/settings.service';
-import { ShippingConfig, normalizeCidade } from '../shipping.rules';
+import { MUNICIPIOS_RMC } from '../rmc';
+import {
+  LIMITE_ENTREGA_KM,
+  ShippingConfig,
+  normalizeCidade,
+} from '../shipping.rules';
 
-/** Chaves de Setting usadas pelo frete (cadastradas via POST /api/settings). */
+/** Chaves de Setting usadas pelo frete (editadas em PATCH /api/admin/settings). */
 export const SHIPPING_SETTING_KEYS = {
+  freteGratisAtivo: 'FRETE_GRATIS_ATIVO',
   freteGratisAcimaDe: 'FRETE_GRATIS_ACIMA_DE',
   faixa1MaxKm: 'FRETE_FAIXA_1_MAX_KM',
   faixa1Valor: 'FRETE_FAIXA_1_VALOR',
   faixa2MaxKm: 'FRETE_FAIXA_2_MAX_KM',
   faixa2Valor: 'FRETE_FAIXA_2_VALOR',
+  faixa3MaxKm: 'FRETE_FAIXA_3_MAX_KM',
   faixa3Valor: 'FRETE_FAIXA_3_VALOR',
   origemCep: 'FRETE_ORIGEM_CEP',
+  origemEndereco: 'FRETE_ORIGEM_ENDERECO',
   // Lista separada por vírgula: "Curitiba,Pinhais,..."
   cidadesCobertura: 'FRETE_CIDADES_COBERTURA',
 } as const;
 
 type NumericKey = Exclude<
   keyof ShippingConfig,
-  'origemCep' | 'cidadesCobertura'
+  'freteGratisAtivo' | 'origemCep' | 'origemEndereco' | 'cidadesCobertura'
 >;
+
+/**
+ * Podem faltar: frete grátis (ausente = desligado; o valor só é exigido com
+ * ele ligado) e cobertura (ausente = os 29 municípios da RMC).
+ */
+const OPCIONAIS: readonly (keyof ShippingConfig)[] = [
+  'freteGratisAtivo',
+  'freteGratisAcimaDe',
+  'cidadesCobertura',
+];
 
 /**
  * Lê e valida a configuração de frete do Setting. Ausente ou inválida →
@@ -48,7 +66,7 @@ export class ShippingSettingsService {
           raw[field] = (await this.settingsService.findByKey(chave)).valor;
         } catch (error) {
           if (error instanceof NotFoundException) {
-            missing.push(chave);
+            if (!OPCIONAIS.includes(field)) missing.push(chave);
             return;
           }
 
@@ -56,6 +74,12 @@ export class ShippingSettingsService {
         }
       }),
     );
+
+    const freteGratisAtivo = raw.freteGratisAtivo === 'true';
+
+    if (freteGratisAtivo && raw.freteGratisAcimaDe === undefined) {
+      missing.push(SHIPPING_SETTING_KEYS.freteGratisAcimaDe);
+    }
 
     if (missing.length) {
       throw new ServiceUnavailableException(
@@ -76,17 +100,25 @@ export class ShippingSettingsService {
     };
 
     const config: ShippingConfig = {
-      freteGratisAcimaDe: number('freteGratisAcimaDe'),
+      freteGratisAtivo,
+      // Desligado: o valor guardado não é usado nem validado
+      freteGratisAcimaDe: freteGratisAtivo
+        ? number('freteGratisAcimaDe')
+        : null,
       faixa1MaxKm: number('faixa1MaxKm'),
       faixa1Valor: number('faixa1Valor'),
       faixa2MaxKm: number('faixa2MaxKm'),
       faixa2Valor: number('faixa2Valor'),
+      faixa3MaxKm: number('faixa3MaxKm'),
       faixa3Valor: number('faixa3Valor'),
       origemCep: String(raw.origemCep).replace(/\D/g, ''),
+      origemEndereco: String(raw.origemEndereco).trim(),
       cidadesCobertura: [
         ...new Set(
-          String(raw.cidadesCobertura)
-            .split(',')
+          (raw.cidadesCobertura === undefined
+            ? MUNICIPIOS_RMC
+            : raw.cidadesCobertura.split(',')
+          )
             .map((cidade) => normalizeCidade(cidade))
             .filter(Boolean),
         ),
@@ -97,6 +129,16 @@ export class ShippingSettingsService {
       invalid.push(SHIPPING_SETTING_KEYS.origemCep);
     }
 
+    if (!config.origemEndereco) {
+      invalid.push(SHIPPING_SETTING_KEYS.origemEndereco);
+    }
+
+    if (config.faixa3MaxKm > LIMITE_ENTREGA_KM) {
+      invalid.push(
+        `${SHIPPING_SETTING_KEYS.faixa3MaxKm} (máximo ${LIMITE_ENTREGA_KM})`,
+      );
+    }
+
     if (!config.cidadesCobertura.length) {
       invalid.push(SHIPPING_SETTING_KEYS.cidadesCobertura);
     }
@@ -105,6 +147,12 @@ export class ShippingSettingsService {
     if (!invalid.length && config.faixa1MaxKm >= config.faixa2MaxKm) {
       invalid.push(
         `${SHIPPING_SETTING_KEYS.faixa1MaxKm} < ${SHIPPING_SETTING_KEYS.faixa2MaxKm}`,
+      );
+    }
+
+    if (!invalid.length && config.faixa2MaxKm >= config.faixa3MaxKm) {
+      invalid.push(
+        `${SHIPPING_SETTING_KEYS.faixa2MaxKm} < ${SHIPPING_SETTING_KEYS.faixa3MaxKm}`,
       );
     }
 

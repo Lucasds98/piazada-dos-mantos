@@ -48,6 +48,10 @@ import {
 import { CalculateShippingService } from '../shipping/services/calculate-shipping.service';
 import { QuoteShippingService } from '../shipping/services/quote-shipping.service';
 import { ShippingSettingsService } from '../shipping/services/shipping-settings.service';
+import {
+  ROUTE_DISTANCE_RESOLVER,
+  RouteDistanceResolver,
+} from '../shipping/route-distance.resolver';
 import { ShippingConfig, normalizeCidade } from '../shipping/shipping.rules';
 import { AwesomeApiCepLocationResolver } from '../shipping/providers/awesome-api-cep.resolver';
 import { CachedCepLocationResolver } from '../shipping/providers/cached-cep-location.resolver';
@@ -192,21 +196,25 @@ describeDb('POST /orders — integração real com o banco', () => {
     'Fazenda Rio Grande',
   ];
   const REGRA_COMERCIAL: ShippingConfig = {
+    freteGratisAtivo: true,
     freteGratisAcimaDe: 300,
     faixa1MaxKm: 7,
     faixa1Valor: 10,
     faixa2MaxKm: 10,
     faixa2Valor: 15,
+    faixa3MaxKm: 25,
     faixa3Valor: 20,
     origemCep: ORIGEM_CEP,
+    origemEndereco: 'Rua de Teste, 1, Pinhais/PR',
     cidadesCobertura: COBERTURA.map(normalizeCidade),
   };
   const shipping = {
     mode: 'fake' as 'fake' | 'real' | 'missing',
-    config: { ...REGRA_COMERCIAL, freteGratisAcimaDe: 0 },
+    config: { ...REGRA_COMERCIAL, freteGratisAcimaDe: 0 } as ShippingConfig,
     destinoKm: 5,
     destinoCidade: 'Curitiba',
     providerError: null as Error | null,
+    rotaError: null as Error | null,
     live: null as CepLocationResolver | null,
     consultados: [] as string[],
   };
@@ -229,6 +237,14 @@ describeDb('POST /orders — integração real com o banco', () => {
             },
       );
     },
+  };
+
+  // Rota SIMULADA: nenhuma chamada ao Google sai do ambiente de teste
+  const routeResolver: RouteDistanceResolver = {
+    distanceMeters: () =>
+      shipping.rotaError
+        ? Promise.reject(shipping.rotaError)
+        : Promise.resolve(Math.round(shipping.destinoKm * 1000)),
   };
 
   /** Contagens e somas globais: precisam voltar ao valor inicial no fim. */
@@ -589,6 +605,7 @@ describeDb('POST /orders — integração real com o banco', () => {
           inject: [SettingsService],
         },
         { provide: CEP_LOCATION_RESOLVER, useValue: cepResolver },
+        { provide: ROUTE_DISTANCE_RESOLVER, useValue: routeResolver },
         CreateOrderService,
         FindOrderService,
         RegisterTrackingEventService,
@@ -661,6 +678,7 @@ describeDb('POST /orders — integração real com o banco', () => {
     shipping.destinoKm = 5;
     shipping.destinoCidade = 'Curitiba';
     shipping.providerError = null;
+    shipping.rotaError = null;
     shipping.live = null;
     shipping.consultados = [];
 
@@ -2889,7 +2907,10 @@ describeDb('POST /orders — integração real com o banco', () => {
       const response = await quote('a', { cep: '80010-000' }).expect(200);
 
       expect(response.body as QuoteBody).toEqual({
+        resultado: 'CALCULADO',
         cep: '80010000',
+        cidade: 'Curitiba',
+        uf: 'PR',
         subtotal: 80,
         frete: 10,
         total: 90,
@@ -2951,7 +2972,7 @@ describeDb('POST /orders — integração real com o banco', () => {
         frete: 0,
         total: 450,
         freteGratis: true,
-        distanciaKm: null,
+        distanciaKm: 25,
         faixa: 'GRATIS',
       });
     });
@@ -3001,12 +3022,10 @@ describeDb('POST /orders — integração real com o banco', () => {
         total: 90,
         faixa: 'FAIXA_1',
       });
-      expect(shipping.consultados).toEqual(
-        expect.arrayContaining(['80010000', ORIGEM_CEP]),
-      );
+      expect(shipping.consultados).toContain('80010000');
     });
 
-    it('fora da cobertura → 409 (cotação)', async () => {
+    it('fora da cobertura → OUTRA_CIDADE, sem valor (cotação)', async () => {
       shipping.destinoCidade = 'Ponta Grossa';
       await addToCart('a', {
         productId: pSnap,
@@ -3014,15 +3033,17 @@ describeDb('POST /orders — integração real com o banco', () => {
         productSizeId: pvs.SNAP,
       });
 
-      const response = await quote('a', { cep: '80010000' }).expect(409);
+      const response = await quote('a', { cep: '80010000' }).expect(200);
 
       expect(response.body).toMatchObject({
-        message:
-          'O CEP 80010-000 (Ponta Grossa/PR) está fora da área de entrega local.',
+        resultado: 'OUTRA_CIDADE',
+        cidade: 'Ponta Grossa',
+        frete: null,
+        total: null,
       });
     });
 
-    it('R$ 500 fora da cobertura → 409, não vira frete grátis', async () => {
+    it('R$ 600 fora da cobertura → OUTRA_CIDADE, não vira frete grátis', async () => {
       shipping.destinoCidade = 'Londrina';
       await addToCart('a', {
         productId: pEncomenda,
@@ -3031,7 +3052,12 @@ describeDb('POST /orders — integração real com o banco', () => {
         quantidade: 4,
       });
 
-      await quote('a', { cep: '80010000' }).expect(409);
+      const response = await quote('a', { cep: '80010000' }).expect(200);
+
+      expect(response.body).toMatchObject({
+        resultado: 'OUTRA_CIDADE',
+        frete: null,
+      });
     });
 
     it('POST /orders recalcula o frete: a distância atual prevalece sobre a cotação anterior', async () => {
@@ -3098,6 +3124,20 @@ describeDb('POST /orders — integração real com o banco', () => {
           shipping.destinoCidade = 'Ponta Grossa';
         },
         409,
+      ],
+      [
+        'rota acima de 25 km (a combinar)',
+        () => {
+          shipping.destinoKm = 25.01;
+        },
+        409,
+      ],
+      [
+        'rota indisponível',
+        () => {
+          shipping.rotaError = new ServiceUnavailableException('rota');
+        },
+        503,
       ],
       [
         'provedor de CEP indisponível',
@@ -3281,6 +3321,7 @@ describeDb('POST /orders — integração real com o banco', () => {
       };
 
       it('CEP da própria origem (Pinhais) → faixa 1', async () => {
+        shipping.destinoKm = 0.5; // a rota continua simulada
         await addToCart('a', {
           productId: pSnap,
           variantId: vSnap,
@@ -3330,14 +3371,16 @@ describeDb('POST /orders — integração real com o banco', () => {
         });
       });
 
-      it('Ponta Grossa (fora da cobertura) → 409', async () => {
+      it('Ponta Grossa (fora da cobertura) → OUTRA_CIDADE', async () => {
         await addToCart('a', {
           productId: pSnap,
           variantId: vSnap,
           productSizeId: pvs.SNAP,
         });
 
-        await cotar('84010000', 409);
+        expect(await cotar('84010000', 200)).toMatchObject({
+          resultado: 'OUTRA_CIDADE',
+        });
       });
 
       it('CEP inexistente → 400', async () => {

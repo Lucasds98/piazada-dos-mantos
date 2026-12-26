@@ -10,6 +10,7 @@ import {
 } from "../../components/Ui";
 
 import useCart from "../../hooks/useCart";
+import ShippingContact from "../../components/ShippingContact/ShippingContact";
 import useShippingQuote from "../../hooks/useShippingQuote";
 import {
   formatMoney,
@@ -26,6 +27,23 @@ import { saleModeLabel } from "../../utils/saleMode";
 import "./Carrinho.css";
 
 const MAX_QUANTIDADE = 99;
+
+// Por que o frete ainda não libera a finalização e o que o cliente deve fazer
+// (null = há cotação válida)
+function getBloqueioFrete({ cotacao, semValor, loading, error, podeCalcular }) {
+  if (loading) return "Aguarde o cálculo do frete para continuar.";
+  if (cotacao) return null;
+  if (semValor) {
+    return "Combine o frete pelo WhatsApp ou informe outro CEP para continuar.";
+  }
+  if (error?.tipo === "invalido") {
+    return "Confira o CEP e calcule o frete para continuar.";
+  }
+  if (error) return "Calcule o frete novamente para continuar.";
+  if (podeCalcular) return "Clique em “Calcular frete” para continuar.";
+
+  return "Informe seu CEP e calcule o frete para continuar.";
+}
 
 export default function Carrinho() {
   const navigate = useNavigate();
@@ -46,7 +64,7 @@ export default function Carrinho() {
 
   // Cotação de frete (somente nesta página; invalida quando o carrinho muda)
   const frete = useShippingQuote(items);
-  const { cotacao } = frete;
+  const { cotacao, semValor } = frete;
 
   // Esvaziar pede confirmação na própria página (sem diálogo do navegador)
   const [confirmarLimpar, setConfirmarLimpar] = useState(false);
@@ -105,6 +123,9 @@ export default function Carrinho() {
   }
 
   const precisaAtencao = items.some((item) => getCartItemWarning(item, items));
+  const bloqueio = precisaAtencao
+    ? "Revise os itens com aviso para continuar."
+    : getBloqueioFrete(frete);
 
   return (
     <div className="container carrinho-pagina">
@@ -276,10 +297,24 @@ export default function Carrinho() {
               </div>
             </>
           ) : (
-            <div className="carrinho-resumo-linha carrinho-resumo-total">
-              <span>Subtotal</span>
-              <strong>{formatMoney(subtotal)}</strong>
-            </div>
+            <>
+              <div className="carrinho-resumo-linha carrinho-resumo-total">
+                <span>Subtotal</span>
+                <strong>
+                  {formatMoney(semValor ? semValor.subtotal : subtotal)}
+                </strong>
+              </div>
+
+              {semValor && (
+                <div
+                  className="carrinho-resumo-linha"
+                  data-testid="resumo-frete"
+                >
+                  <span>Frete</span>
+                  <span>A combinar</span>
+                </div>
+              )}
+            </>
           )}
 
           <form
@@ -324,6 +359,8 @@ export default function Carrinho() {
                 >
                   {frete.error.mensagem}
                 </p>
+              ) : semValor ? (
+                <ShippingContact cotacao={semValor} />
               ) : cotacao?.freteGratis ? (
                 <p className="carrinho-frete-info carrinho-frete-info--gratis">
                   Você ganhou frete grátis!
@@ -333,33 +370,30 @@ export default function Carrinho() {
                   Faltam {formatMoney(cotacao.faltaParaFreteGratis)} para você
                   ganhar frete grátis.
                 </p>
-              ) : !cotacao ? (
-                <p className="carrinho-resumo-nota">
-                  Informe seu CEP para calcular o frete.
-                </p>
               ) : null}
             </div>
           </form>
 
-          {/* Itens indisponíveis ou acima do estoque bloqueiam o checkout */}
+          {/* Itens indisponíveis, acima do estoque ou falta de uma cotação
+              válida de frete bloqueiam o checkout */}
           <button
             type="button"
             className="carrinho-finalizar"
-            disabled={precisaAtencao || busy}
+            disabled={Boolean(bloqueio) || busy}
             onClick={() => navigate("/checkout")}
             aria-describedby={
-              precisaAtencao ? "carrinho-finalizar-bloqueio" : undefined
+              bloqueio ? "carrinho-finalizar-bloqueio" : undefined
             }
           >
             Finalizar compra
           </button>
 
-          {precisaAtencao && (
+          {bloqueio && (
             <p
               id="carrinho-finalizar-bloqueio"
               className="carrinho-resumo-nota"
             >
-              Revise os itens com aviso para continuar.
+              {bloqueio}
             </p>
           )}
 

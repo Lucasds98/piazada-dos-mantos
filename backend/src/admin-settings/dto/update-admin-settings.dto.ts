@@ -4,6 +4,7 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsBoolean,
   IsNotEmpty,
   IsNumber,
   IsString,
@@ -15,6 +16,7 @@ import {
 } from 'class-validator';
 
 import { digitsOnly, trim } from '../../address/validators/address.validators';
+import { LIMITE_ENTREGA_KM } from '../../shipping/shipping.rules';
 
 // Ausente = mantém o valor atual; null/vazio é recusado (nunca vira 0)
 const presente = (_: object, value: unknown) => value !== undefined;
@@ -37,7 +39,7 @@ const money = (campo: string) =>
     }),
   );
 
-const km = (campo: string) =>
+const km = (campo: string, maximo = MAX_KM) =>
   applyDecorators(
     ValidateIf(presente),
     IsNumber(
@@ -45,7 +47,7 @@ const km = (campo: string) =>
       { message: `${campo}: informe a distância em km (até 1 casa decimal).` },
     ),
     Min(0.1, { message: `${campo}: a distância deve ser maior que zero.` }),
-    Max(MAX_KM, { message: `${campo}: a distância máxima é ${MAX_KM} km.` }),
+    Max(maximo, { message: `${campo}: a distância máxima é ${maximo} km.` }),
   );
 
 /**
@@ -64,6 +66,12 @@ export class UpdateAdminSettingsDto {
   @money('Tamanho especial')
   tamanhoEspecialPreco?: number;
 
+  @ValidateIf(presente)
+  @IsBoolean({
+    message: 'Frete grátis: informe se está ligado ou desligado.',
+  })
+  freteGratisAtivo?: boolean;
+
   @money('Frete grátis')
   freteGratisAcimaDe?: number;
 
@@ -79,6 +87,10 @@ export class UpdateAdminSettingsDto {
   @money('Faixa 2')
   faixa2Valor?: number;
 
+  // Acima deste teto o frete é sempre a combinar
+  @km('Faixa 3', LIMITE_ENTREGA_KM)
+  faixa3MaxKm?: number;
+
   @money('Faixa 3')
   faixa3Valor?: number;
 
@@ -88,6 +100,15 @@ export class UpdateAdminSettingsDto {
   @IsString({ message: 'CEP de origem inválido. Informe 8 dígitos.' })
   @Matches(/^\d{8}$/, { message: 'CEP de origem inválido. Informe 8 dígitos.' })
   origemCep?: string;
+
+  @ValidateIf(presente)
+  @Transform(trim)
+  @IsString({ message: 'Informe o endereço de origem.' })
+  @IsNotEmpty({ message: 'Informe o endereço de origem.' })
+  @MaxLength(200, {
+    message: 'O endereço de origem deve ter no máximo 200 caracteres.',
+  })
+  origemEndereco?: string;
 
   // Gravadas separadas por vírgula: o nome não pode conter vírgula
   @ValidateIf(presente)

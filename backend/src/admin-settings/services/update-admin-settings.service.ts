@@ -33,7 +33,8 @@ import { FindAdminSettingsService } from './find-admin-settings.service';
  *
  * - Somente as chaves de ADMIN_SETTING_FIELDS (o DTO recusa as demais).
  * - O resultado precisa continuar válido para o frete (mesmas regras do
- *   ShippingSettingsService): faixa 1 < faixa 2 e CEP de origem existente.
+ *   ShippingSettingsService): faixa 1 < faixa 2 < faixa 3, CEP de origem
+ *   existente e valor informado quando o frete grátis está ligado.
  * - Concorrência: as linhas ficam travadas (FOR UPDATE) durante a gravação
  *   e, se a versão mudou desde que o admin abriu, responde 409 sem gravar.
  */
@@ -106,16 +107,21 @@ export class UpdateAdminSettingsService {
 
   /**
    * Faixas do frete, compatíveis com freteByDistance (limites superiores
-   * inclusivos): com 0 < faixa 1 < faixa 2, toda distância tem regra —
-   * até a faixa 1 → faixa 1; acima dela até a faixa 2 → faixa 2; acima da
-   * faixa 2 → faixa 3. O preço não diminui com a distância.
+   * inclusivos): 0 < faixa 1 < faixa 2 < faixa 3; acima da faixa 3 o frete
+   * é a combinar. O preço não diminui com a distância.
    * Valores atuais ilegíveis (null) ficam de fora da comparação.
    */
   private validarFaixas(valores: Partial<Record<AdminSettingField, unknown>>) {
     const numero = (value: unknown): value is number =>
       typeof value === 'number';
-    const { faixa1MaxKm, faixa2MaxKm, faixa1Valor, faixa2Valor, faixa3Valor } =
-      valores;
+    const {
+      faixa1MaxKm,
+      faixa2MaxKm,
+      faixa3MaxKm,
+      faixa1Valor,
+      faixa2Valor,
+      faixa3Valor,
+    } = valores;
     const erros: string[] = [];
 
     if (
@@ -125,6 +131,16 @@ export class UpdateAdminSettingsService {
     ) {
       erros.push(
         'A distância máxima da faixa 1 deve ser menor que a da faixa 2.',
+      );
+    }
+
+    if (
+      numero(faixa2MaxKm) &&
+      numero(faixa3MaxKm) &&
+      faixa2MaxKm >= faixa3MaxKm
+    ) {
+      erros.push(
+        'A distância máxima da faixa 2 deve ser menor que a da faixa 3.',
       );
     }
 
@@ -142,6 +158,15 @@ export class UpdateAdminSettingsService {
       faixa2Valor > faixa3Valor
     ) {
       erros.push('O valor da faixa 2 deve ser menor ou igual ao da faixa 3.');
+    }
+
+    if (
+      valores.freteGratisAtivo === true &&
+      !numero(valores.freteGratisAcimaDe)
+    ) {
+      erros.push(
+        'Informe o valor "Frete grátis acima de" para ligar o frete grátis.',
+      );
     }
 
     if (erros.length) {

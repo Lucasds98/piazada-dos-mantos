@@ -26,6 +26,10 @@ export class ShippingController {
   @Post('quote')
   @HttpCode(200)
   quote(@Req() req: AuthenticatedRequest, @Body() data: QuoteShippingDto) {
-    return this.quoteShippingService.execute(req.user.id, data.cep);
+    return this.quoteShippingService.execute(
+      req.user.id,
+      data.cep,
+      data.enderecoId,
+    );
   }
 }

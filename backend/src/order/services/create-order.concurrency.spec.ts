@@ -57,7 +57,11 @@ function makeService(
       findOwned: jest.fn(() => Promise.resolve({ id: 1, cep: '80010000' })),
     } as never,
     {} as never,
-    { execute: jest.fn(() => Promise.resolve({ frete: 0 })) } as never,
+    {
+      execute: jest.fn(() =>
+        Promise.resolve({ resultado: 'CALCULADO', frete: 0 }),
+      ),
+    } as never,
     { expireOverdueForUser } as never,
   );
 

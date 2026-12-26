@@ -251,7 +251,8 @@ export default function CartDrawer() {
               Ver Carrinho
             </Link>
 
-            {/* Itens com aviso bloqueiam o checkout (revisar em /carrinho) */}
+            {/* A finalização passa por /carrinho, onde o frete é calculado.
+                Itens com aviso bloqueiam (revisar em /carrinho) */}
             {items.some((item) => getCartItemWarning(item, items)) ? (
               <button
                 type="button"
@@ -263,7 +264,7 @@ export default function CartDrawer() {
               </button>
             ) : (
               <Link
-                to="/checkout"
+                to="/carrinho"
                 className="cart-button primary"
                 onClick={closeDrawer}
               >

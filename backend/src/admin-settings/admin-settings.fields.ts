@@ -1,13 +1,15 @@
 import { createHash } from 'crypto';
 
 import { SHIPPING_SETTING_KEYS } from '../shipping/services/shipping-settings.service';
+import { MUNICIPIOS_RMC } from '../shipping/rmc';
 import { normalizeCidade } from '../shipping/shipping.rules';
 
 /**
  * Configurações editáveis no admin: SOMENTE estas chaves de Setting (as que
  * o frete e o cálculo de preço já usam). Qualquer outra chave é recusada.
  */
-export type AdminSettingType = 'money' | 'km' | 'cep' | 'cidades';
+export type AdminSettingType =
+  'money' | 'km' | 'cep' | 'cidades' | 'booleano' | 'texto';
 
 export const ADMIN_SETTING_FIELDS = {
   personalizacaoPreco: {
@@ -19,6 +21,11 @@ export const ADMIN_SETTING_FIELDS = {
     chave: 'TAMANHO_ESPECIAL_PRECO',
     tipo: 'money',
     descricao: 'Valor adicional para tamanhos acima de XXL',
+  },
+  freteGratisAtivo: {
+    chave: SHIPPING_SETTING_KEYS.freteGratisAtivo,
+    tipo: 'booleano',
+    descricao: 'Frete grátis ligado (true) ou desligado (false).',
   },
   freteGratisAcimaDe: {
     chave: SHIPPING_SETTING_KEYS.freteGratisAcimaDe,
@@ -45,15 +52,25 @@ export const ADMIN_SETTING_FIELDS = {
     tipo: 'money',
     descricao: 'Frete (R$) da faixa 2.',
   },
+  faixa3MaxKm: {
+    chave: SHIPPING_SETTING_KEYS.faixa3MaxKm,
+    tipo: 'km',
+    descricao: 'Distância máxima (km) da faixa 3. Acima dela: a combinar.',
+  },
   faixa3Valor: {
     chave: SHIPPING_SETTING_KEYS.faixa3Valor,
     tipo: 'money',
-    descricao: 'Frete (R$) acima da faixa 2.',
+    descricao: 'Frete (R$) da faixa 3.',
   },
   origemCep: {
     chave: SHIPPING_SETTING_KEYS.origemCep,
     tipo: 'cep',
     descricao: 'CEP de origem da loja (cálculo da distância).',
+  },
+  origemEndereco: {
+    chave: SHIPPING_SETTING_KEYS.origemEndereco,
+    tipo: 'texto',
+    descricao: 'Endereço de origem da loja (início da rota).',
   },
   cidadesCobertura: {
     chave: SHIPPING_SETTING_KEYS.cidadesCobertura,
@@ -75,7 +92,7 @@ export const ADMIN_SETTING_KEYS = ADMIN_SETTING_NAMES.map(
   (name) => ADMIN_SETTING_FIELDS[name].chave,
 );
 
-export type AdminSettingValue = number | string | string[] | null;
+export type AdminSettingValue = number | string | string[] | boolean | null;
 
 export interface StoredSetting {
   chave: string;
@@ -100,6 +117,12 @@ export function parseSetting(
     return cidades.length ? cidades : null;
   }
 
+  if (tipo === 'booleano') {
+    return valor === 'true' ? true : valor === 'false' ? false : null;
+  }
+
+  if (tipo === 'texto') return valor.trim() || null;
+
   const number = Number(valor.replace(',', '.'));
 
   return Number.isFinite(number) && number >= 0 ? number : null;
@@ -108,13 +131,17 @@ export function parseSetting(
 /** Valor tipado → texto gravado (no mesmo formato dos registros atuais). */
 export function serializeSetting(
   tipo: AdminSettingType,
-  value: number | string | string[],
+  value: number | string | string[] | boolean,
 ): string {
   if (tipo === 'money') return Number(value).toFixed(2);
 
   if (tipo === 'km') return String(Number(value));
 
   if (tipo === 'cidades') return uniqueCidades(value as string[]).join(',');
+
+  if (tipo === 'booleano') return value === true ? 'true' : 'false';
+
+  if (tipo === 'texto') return String(value).trim();
 
   return String(value).replace(/\D/g, '');
 }
@@ -155,6 +182,33 @@ export function settingsVersion(rows: StoredSetting[]) {
   return createHash('sha256').update(base).digest('hex').slice(0, 32);
 }
 
+/**
+ * O que vale quando a chave nunca foi gravada (mesmos padrões do
+ * ShippingSettingsService): frete grátis desligado e cobertura nos 29
+ * municípios da RMC. As demais não têm padrão.
+ */
+function valorPadrao(tipo: AdminSettingType): AdminSettingValue {
+  if (tipo === 'booleano') return false;
+  if (tipo === 'cidades') return [...MUNICIPIOS_RMC];
+
+  return null;
+}
+
+/**
+ * Ausência que não é pendência: o valor do frete grátis só é exigido com ele
+ * ligado; sem lista de cidades valem os 29 municípios da RMC.
+ */
+function isOpcional(
+  name: AdminSettingField,
+  valores: Record<AdminSettingField, AdminSettingValue>,
+) {
+  return (
+    name === 'freteGratisAtivo' ||
+    name === 'cidadesCobertura' ||
+    (name === 'freteGratisAcimaDe' && valores.freteGratisAtivo !== true)
+  );
+}
+
 /** Resposta do GET/PATCH: valores tipados + versão + pendências. */
 export function toAdminSettings(rows: StoredSetting[]) {
   const porChave = new Map(rows.map((row) => [row.chave, row]));
@@ -170,7 +224,7 @@ export function toAdminSettings(rows: StoredSetting[]) {
     const row = porChave.get(chave);
 
     if (!row) {
-      valores[name] = null;
+      valores[name] = valorPadrao(tipo);
       ausentes.push(name);
       continue;
     }
@@ -188,7 +242,7 @@ export function toAdminSettings(rows: StoredSetting[]) {
     valores,
     versao: settingsVersion(rows),
     atualizadoEm,
-    ausentes,
+    ausentes: ausentes.filter((name) => !isOpcional(name, valores)),
     invalidas,
   };
 }

@@ -65,7 +65,7 @@
 .admin-settings-grade {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 18px;
+  gap: 20px 18px;
 }
 
 .admin-settings-campo {
@@ -77,7 +77,7 @@
 .admin-settings-rotulo {
   display: block;
 
-  margin-bottom: 4px;
+  margin-bottom: 8px;
 
   color: #e2e8f0;
 
@@ -109,11 +109,30 @@
   font-weight: 700;
 }
 
+/* Limite da entrega com valor fixo */
+.admin-settings-limite {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 10px;
+
+  background: rgba(245, 158, 11, 0.08);
+  color: #e2e8f0;
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-settings-limite strong {
+  color: #fbbf24;
+}
+
 /* Faixas */
 
 .admin-settings-faixas {
-  margin: 12px 0 18px;
-  padding: 14px 16px 6px;
+  margin: 24px 0;
+  padding: 14px 16px 16px;
 
   border: 1px solid #334155;
   border-radius: 12px;
@@ -133,8 +152,12 @@
 .admin-settings-faixa {
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0 14px;
+  gap: 14px;
   align-items: start;
+}
+
+.admin-settings-faixa + .admin-settings-faixa {
+  margin-top: 20px;
 }
 
 .admin-settings-faixa-nome {
@@ -146,17 +169,8 @@
   font-weight: 700;
 }
 
-.admin-settings-faixa-acima {
-  margin: 0;
-  padding-top: 40px;
-
-  color: #94a3b8;
-
-  font-size: 14px;
-}
-
 .admin-settings-resumo {
-  margin: 4px 0 10px;
+  margin: 18px 0 0;
   padding: 10px 12px;
 
   border-radius: 10px;
@@ -189,7 +203,7 @@
 }
 
 .admin-settings-cidades-titulo {
-  margin: 4px 0 8px;
+  margin: 14px 0 10px;
 
   color: #94a3b8;
 
@@ -452,21 +466,19 @@
   .admin-settings-faixa-nome {
     grid-column: 1 / -1;
 
-    padding-top: 6px;
+    padding-top: 0;
   }
 
-  .admin-settings-faixa-acima {
-    padding-top: 40px;
+  .admin-settings-faixa + .admin-settings-faixa {
+    padding-top: 18px;
+
+    border-top: 1px solid #334155;
   }
 }
 
 @container admin-content (max-width: 420px) {
   .admin-settings-faixa {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .admin-settings-faixa-acima {
-    padding-top: 0;
   }
 
   .admin-settings-cidades-nova {

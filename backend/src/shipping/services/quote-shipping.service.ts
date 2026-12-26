@@ -5,6 +5,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 
+import { FindAddressService } from '../../address/services/find-address.service';
 import { FindCartService } from '../../cart/services/find-cart.service';
 import { CartItemRulesValidator } from '../../cart/validators/cart-item-rules.validator';
 import { CalculateShippingService } from './calculate-shipping.service';
@@ -17,6 +18,7 @@ export class QuoteShippingService {
     private readonly findCartService: FindCartService,
     private readonly rules: CartItemRulesValidator,
     private readonly calculateShippingService: CalculateShippingService,
+    private readonly findAddressService: FindAddressService,
   ) {}
 
   /**
@@ -24,7 +26,18 @@ export class QuoteShippingService {
    * regras do carrinho (preço atual do servidor) e calcula o frete.
    * Não grava nada; o pedido recalcula tudo de novo na confirmação.
    */
-  async execute(usuarioId: number, cep: string) {
+  async execute(usuarioId: number, cep: string, enderecoId?: number) {
+    // Endereço precisa ser do próprio usuário (senão 404)
+    const endereco = enderecoId
+      ? await this.findAddressService.findOwned(usuarioId, enderecoId)
+      : undefined;
+
+    if (endereco && endereco.cep.replace(/\D/g, '') !== cep) {
+      throw new ConflictException(
+        'O endereço de entrega foi alterado. Atualize a página e calcule o frete novamente.',
+      );
+    }
+
     const cart = await this.findCartService.execute(usuarioId);
 
     if (!cart.id || !cart.items.length) {
@@ -82,6 +95,7 @@ export class QuoteShippingService {
       cep,
       subtotal: money(subtotal),
       itens: cart.items.reduce((sum, item) => sum + item.quantidade, 0),
+      endereco,
     });
   }
 }

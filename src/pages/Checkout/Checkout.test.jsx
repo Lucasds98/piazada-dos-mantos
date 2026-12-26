@@ -53,6 +53,7 @@ const ITEM = {
 };
 
 const COTACAO = {
+  resultado: "CALCULADO",
   cep: "83323000",
   modalidade: {
     codigo: "ENTREGA_LOCAL",
@@ -81,6 +82,8 @@ function setup({
   items = [ITEM],
   cotacao = COTACAO,
   freteError = null,
+  semValor = null,
+  calcular = jest.fn(),
   pedido = {},
 } = {}) {
   refreshCart = jest.fn();
@@ -106,11 +109,12 @@ function setup({
   useShippingQuote.mockReturnValue({
     cep: "",
     setCep: jest.fn(),
-    calcular: jest.fn(),
+    calcular,
     podeCalcular: true,
     loading: false,
     error: freteError,
     cotacao,
+    semValor,
   });
 
   return render(
@@ -171,18 +175,101 @@ describe("Checkout — frete", () => {
     );
   });
 
-  it("CEP fora da área: mostra o erro e não permite finalizar", async () => {
+  it.each([
+    ["A_COMBINAR", "Frete a combinar"],
+    ["OUTRA_CIDADE", "Entrega para outra cidade"],
+  ])(
+    "%s: mostra o WhatsApp e não permite finalizar nem pagar",
+    async (resultado, titulo) => {
+      setup({
+        cotacao: null,
+        semValor: {
+          resultado,
+          cep: "83323000",
+          cidade: "Cidade Teste",
+          uf: "PR",
+          subtotal: 199.8,
+          frete: null,
+          total: null,
+          mensagem: "Combine o frete com a loja.",
+        },
+      });
+      await escolherEnderecoEPagamento();
+
+      expect(screen.getByText(titulo)).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: /WhatsApp/ })).toHaveAttribute(
+        "href",
+        expect.stringContaining("https://wa.me/5541999716047?text=")
+      );
+      expect(screen.getByTestId("checkout-resumo-frete")).toHaveTextContent(
+        "A combinar"
+      );
+      expect(screen.getByTestId("checkout-resumo-total")).toHaveTextContent(
+        "A combinar"
+      );
+
+      const finalizar = screen.getByRole("button", {
+        name: "Finalizar pedido",
+      });
+      expect(finalizar).toBeDisabled();
+      await userEvent.click(finalizar);
+      expect(submit).not.toHaveBeenCalled();
+    }
+  );
+
+  it("backend recusa por frete não calculado: recota para mostrar o motivo", async () => {
+    const calcular = jest.fn();
+    setup({ calcular });
+    submit.mockResolvedValue({
+      error: { status: 409, code: "FRETE_NAO_CALCULADO", mensagem: "x" },
+    });
+    await escolherEnderecoEPagamento();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Finalizar pedido" })
+    );
+
+    await waitFor(() => expect(calcular).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText(/Página do pedido/)).not.toBeInTheDocument();
+  });
+
+  it("recusado por frete a combinar: a mensagem aparece uma única vez", async () => {
+    const mensagem = "O frete é combinado diretamente com a loja.";
+    setup({
+      cotacao: null,
+      semValor: {
+        resultado: "A_COMBINAR",
+        cep: "83323000",
+        cidade: "Pinhais",
+        uf: "PR",
+        subtotal: 199.8,
+        frete: null,
+        total: null,
+        mensagem,
+      },
+      pedido: {
+        error: { status: 409, code: "FRETE_NAO_CALCULADO", mensagem },
+      },
+    });
+    await escolherEnderecoEPagamento();
+
+    expect(screen.getAllByText(mensagem)).toHaveLength(1);
+    expect(
+      screen.getByRole("button", { name: "Finalizar pedido" })
+    ).toBeDisabled();
+  });
+
+  it("falha no cálculo (rota indisponível): mostra o erro e não permite finalizar", async () => {
     setup({
       cotacao: null,
       freteError: {
-        tipo: "cobertura",
-        mensagem: "O CEP 01310-100 está fora da área de entrega local.",
+        tipo: "indisponivel",
+        mensagem: "Não foi possível calcular o frete agora.",
       },
     });
     await escolherEnderecoEPagamento();
 
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "fora da área de entrega local"
+      "Não foi possível calcular o frete agora"
     );
     expect(
       screen.getByRole("button", { name: "Finalizar pedido" })

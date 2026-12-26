@@ -57,6 +57,18 @@ function orderError(error) {
     };
   }
 
+  // Frete a combinar ou outra cidade: sem valor, nenhum pedido é criado
+  if (status === 409 && data?.code === "FRETE_NAO_CALCULADO") {
+    return {
+      status,
+      code: "FRETE_NAO_CALCULADO",
+      mensagem: getApiErrorMessage(
+        error,
+        "O frete deste endereço precisa ser combinado com a loja."
+      ),
+    };
+  }
+
   // Estoque acabou entre o carrinho e a finalização: nada foi criado; o
   // backend informa o que pode seguir sob encomenda (com prazo)
   if (

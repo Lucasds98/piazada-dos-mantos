@@ -97,7 +97,17 @@ describe('POST /shipping/quote (HTTP)', () => {
   it('200 com o usuário do token e o CEP normalizado', async () => {
     await quote({ cep: '80010-000' }).expect(200);
 
-    expect(execute).toHaveBeenCalledWith(10, '80010000');
+    expect(execute).toHaveBeenCalledWith(10, '80010000', undefined);
+  });
+
+  it('endereço cadastrado (checkout) é repassado; inválido → 400', async () => {
+    await quote({ cep: '80010000', enderecoId: 4 }).expect(200);
+    expect(execute).toHaveBeenCalledWith(10, '80010000', 4);
+
+    execute.mockClear();
+    await quote({ cep: '80010000', enderecoId: 0 }).expect(400);
+    await quote({ cep: '80010000', enderecoId: 'x' }).expect(400);
+    expect(execute).not.toHaveBeenCalled();
   });
 
   it.each([

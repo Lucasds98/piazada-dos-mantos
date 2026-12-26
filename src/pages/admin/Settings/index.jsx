@@ -11,6 +11,7 @@ import {
   Input,
   Modal,
   Skeleton,
+  Switch,
 } from "../../../components/Ui";
 import { maskCep, onlyDigits } from "../../../mappers/address.mapper";
 import useAdminSettings from "../../../hooks/useAdminSettings";
@@ -22,9 +23,12 @@ import useUnsavedChangesGuard from "./useUnsavedChangesGuard";
 import {
   CAMPOS,
   KM_PATTERN,
+  LIMITE_ENTREGA_KM,
   MONEY_PATTERN,
+  erroOrdemFaixas,
   exibir,
   getAlteracoes,
+  mudou,
   parseDecimal,
   toFormValues,
 } from "./settingsForm";
@@ -273,28 +277,36 @@ function SettingsForm({ settings, onSave, onReload }) {
       <span className="admin-settings-alterado">Alterado</span>
     ) : null;
 
-  const moneyRules = (extra) => ({
+  // Só valida o que foi alterado: cada configuração pode ser salva sozinha,
+  // sem exigir o preenchimento das demais
+  const seAlterado = (name, validar) => (value, values) =>
+    mudou(name, settings.valores?.[name], value)
+      ? validar(value, values)
+      : true;
+
+  const moneyRules = (name) => ({
     validate: (value, values) => {
-      if (!String(value ?? "").trim()) return "Informe o valor.";
-      if (!MONEY_PATTERN.test(value.trim())) {
-        return "Use um valor em reais, ex.: 35,00.";
+      if (
+        name === "freteGratisAcimaDe" &&
+        values.freteGratisAtivo &&
+        !String(value ?? "").trim()
+      ) {
+        return "Informe o valor para ligar o frete grátis.";
       }
 
-      return extra ? extra(parseDecimal(value), values) : true;
+      return seAlterado(name, () => {
+        if (!String(value ?? "").trim()) return "Informe o valor.";
+        if (!MONEY_PATTERN.test(value.trim())) {
+          return "Use um valor em reais, ex.: 35,00.";
+        }
+
+        return erroOrdemFaixas(name, values) ?? true;
+      })(value, values);
     },
   });
 
-  // Preço da faixa não pode passar o da faixa seguinte (mesma regra do backend)
-  const ateFaixa = (seguinte, mensagem) => (valor, values) => {
-    const proximo = String(values[seguinte] ?? "").trim();
-
-    return (
-      !MONEY_PATTERN.test(proximo) || valor <= parseDecimal(proximo) || mensagem
-    );
-  };
-
-  const kmRules = (extra) => ({
-    validate: (value, values) => {
+  const kmRules = (name, maximo) => ({
+    validate: seAlterado(name, (value, values) => {
       if (!String(value ?? "").trim()) return "Informe a distância.";
       if (!KM_PATTERN.test(value.trim())) {
         return "Use km com até 1 casa decimal, ex.: 7 ou 7,5.";
@@ -303,13 +315,13 @@ function SettingsForm({ settings, onSave, onReload }) {
       const km = parseDecimal(value);
 
       if (km <= 0) return "A distância deve ser maior que zero.";
-      if (km > 500) return "A distância máxima é 500 km.";
+      if (km > maximo) return `A distância máxima é ${maximo} km.`;
 
-      return extra ? extra(km, values) : true;
-    },
+      return erroOrdemFaixas(name, values) ?? true;
+    }),
   });
 
-  const campoMoney = (name, label, helperText, extra) => (
+  const campoMoney = (name, label, helperText) => (
     <div className="admin-settings-campo">
       {marca(name)}
       <Input
@@ -320,12 +332,12 @@ function SettingsForm({ settings, onSave, onReload }) {
         error={errors[name]?.message}
         helperText={helperText}
         fullWidth
-        {...register(name, moneyRules(extra))}
+        {...register(name, moneyRules(name))}
       />
     </div>
   );
 
-  const campoKm = (name, label, extra) => (
+  const campoKm = (name, label, maximo = 500) => (
     <div className="admin-settings-campo">
       {marca(name)}
       <Input
@@ -335,7 +347,7 @@ function SettingsForm({ settings, onSave, onReload }) {
         rightIcon={<span className="admin-settings-unidade">km</span>}
         error={errors[name]?.message}
         fullWidth
-        {...register(name, kmRules(extra))}
+        {...register(name, kmRules(name, maximo))}
       />
     </div>
   );
@@ -344,11 +356,19 @@ function SettingsForm({ settings, onSave, onReload }) {
   const v = { ...toFormValues(settings.valores), ...formValues };
   const km1 = parseDecimal(v.faixa1MaxKm);
   const km2 = parseDecimal(v.faixa2MaxKm);
+  const km3 = parseDecimal(v.faixa3MaxKm);
+  const freteGratisTexto = !v.freteGratisAtivo
+    ? "Frete grátis desligado."
+    : MONEY_PATTERN.test(String(v.freteGratisAcimaDe ?? "").trim())
+      ? `Frete grátis acima de ${formatMoney(parseDecimal(v.freteGratisAcimaDe))}, até ${String(km3).replace(".", ",")} km.`
+      : "Frete grátis ligado: falta informar o valor mínimo.";
   const resumoValido =
-    [km1, km2].every((km) => Number.isFinite(km) && km > 0) &&
+    [km1, km2, km3].every((km) => Number.isFinite(km) && km > 0) &&
     km1 < km2 &&
-    ["faixa1Valor", "faixa2Valor", "faixa3Valor", "freteGratisAcimaDe"].every(
-      (name) => MONEY_PATTERN.test(String(v[name] ?? "").trim())
+    km2 < km3 &&
+    km3 <= LIMITE_ENTREGA_KM &&
+    ["faixa1Valor", "faixa2Valor", "faixa3Valor"].every((name) =>
+      MONEY_PATTERN.test(String(v[name] ?? "").trim())
     );
   const kmTexto = (km) => String(km).replace(".", ",");
 
@@ -389,16 +409,37 @@ function SettingsForm({ settings, onSave, onReload }) {
           <Card.Content>
             <h2 className="admin-settings-card-titulo">Frete</h2>
             <p className="admin-settings-card-sub">
-              Entrega local, calculada pela distância entre o CEP de origem e o
-              CEP do cliente.
+              Entrega própria, calculada pela rota de carro entre o endereço de
+              origem e o do cliente.
+            </p>
+
+            <p className="admin-settings-limite" role="note">
+              <strong>Limite de {LIMITE_ENTREGA_KM} km:</strong> acima da
+              distância da faixa 3 (no máximo {LIMITE_ENTREGA_KM} km) o frete é
+              a combinar pelo WhatsApp, sem pedido nem pagamento pelo site e sem
+              frete grátis.
             </p>
 
             <div className="admin-settings-grade">
-              {campoMoney(
-                "freteGratisAcimaDe",
-                "Frete grátis acima de",
-                "Pedidos com subtotal acima deste valor não pagam frete (o valor exato ainda paga)."
-              )}
+              <div className="admin-settings-campo">
+                {marca("origemEndereco")}
+                <Input
+                  label="Endereço de origem"
+                  aria-label="Endereço de origem"
+                  placeholder="Rua, número, bairro, cidade/UF"
+                  maxLength={200}
+                  error={errors.origemEndereco?.message}
+                  helperText="Ponto de partida das entregas."
+                  fullWidth
+                  {...register("origemEndereco", {
+                    validate: seAlterado(
+                      "origemEndereco",
+                      (value) =>
+                        Boolean(value.trim()) || "Informe o endereço de origem."
+                    ),
+                  })}
+                />
+              </div>
 
               <div className="admin-settings-campo">
                 {marca("origemCep")}
@@ -406,9 +447,12 @@ function SettingsForm({ settings, onSave, onReload }) {
                   control={control}
                   name="origemCep"
                   rules={{
-                    validate: (value) =>
-                      onlyDigits(value).length === 8 ||
-                      "Informe o CEP com 8 dígitos.",
+                    validate: seAlterado(
+                      "origemCep",
+                      (value) =>
+                        onlyDigits(value).length === 8 ||
+                        "Informe o CEP com 8 dígitos."
+                    ),
                   }}
                   render={({ field, fieldState }) => (
                     <Input
@@ -429,6 +473,29 @@ function SettingsForm({ settings, onSave, onReload }) {
                   )}
                 />
               </div>
+
+              <div className="admin-settings-campo">
+                {marca("freteGratisAtivo")}
+                <span className="admin-settings-rotulo">Frete grátis</span>
+                <Controller
+                  control={control}
+                  name="freteGratisAtivo"
+                  render={({ field }) => (
+                    <Switch
+                      checked={field.value === true}
+                      onChange={(event) => field.onChange(event.target.checked)}
+                      label={field.value ? "Ligado" : "Desligado"}
+                      aria-label="Frete grátis"
+                    />
+                  )}
+                />
+              </div>
+
+              {campoMoney(
+                "freteGratisAcimaDe",
+                "Frete grátis acima de",
+                "Só vale com o frete grátis ligado. O valor exato ainda paga frete."
+              )}
             </div>
 
             <fieldset className="admin-settings-faixas">
@@ -436,47 +503,25 @@ function SettingsForm({ settings, onSave, onReload }) {
 
               <div className="admin-settings-faixa">
                 <span className="admin-settings-faixa-nome">Faixa 1</span>
-                {campoKm(
-                  "faixa1MaxKm",
-                  "Faixa 1 — até",
-                  (km, values) =>
-                    km < parseDecimal(values.faixa2MaxKm) ||
-                    "Deve ser menor que a distância da faixa 2."
-                )}
-                {campoMoney(
-                  "faixa1Valor",
-                  "Faixa 1 — valor",
-                  undefined,
-                  ateFaixa(
-                    "faixa2Valor",
-                    "Deve ser menor ou igual ao valor da faixa 2."
-                  )
-                )}
+                {campoKm("faixa1MaxKm", "Faixa 1 — até")}
+                {campoMoney("faixa1Valor", "Faixa 1 — valor")}
               </div>
 
               <div className="admin-settings-faixa">
                 <span className="admin-settings-faixa-nome">Faixa 2</span>
                 {campoKm("faixa2MaxKm", "Faixa 2 — até")}
-                {campoMoney(
-                  "faixa2Valor",
-                  "Faixa 2 — valor",
-                  undefined,
-                  ateFaixa(
-                    "faixa3Valor",
-                    "Deve ser menor ou igual ao valor da faixa 3."
-                  )
-                )}
+                {campoMoney("faixa2Valor", "Faixa 2 — valor")}
               </div>
 
               <div className="admin-settings-faixa">
                 <span className="admin-settings-faixa-nome">Faixa 3</span>
-                <p className="admin-settings-faixa-acima">Acima da faixa 2</p>
+                {campoKm("faixa3MaxKm", "Faixa 3 — até", LIMITE_ENTREGA_KM)}
                 {campoMoney("faixa3Valor", "Faixa 3 — valor")}
               </div>
 
               <p className="admin-settings-resumo" aria-live="polite">
                 {resumoValido
-                  ? `De 0 a ${kmTexto(km1)} km: ${formatMoney(parseDecimal(v.faixa1Valor))} · acima de ${kmTexto(km1)} até ${kmTexto(km2)} km: ${formatMoney(parseDecimal(v.faixa2Valor))} · acima de ${kmTexto(km2)} km: ${formatMoney(parseDecimal(v.faixa3Valor))} · grátis acima de ${formatMoney(parseDecimal(v.freteGratisAcimaDe))}. Os limites são inclusivos (exatamente ${kmTexto(km1)} km ainda é a faixa 1).`
+                  ? `De 0 a ${kmTexto(km1)} km: ${formatMoney(parseDecimal(v.faixa1Valor))} · acima de ${kmTexto(km1)} até ${kmTexto(km2)} km: ${formatMoney(parseDecimal(v.faixa2Valor))} · acima de ${kmTexto(km2)} até ${kmTexto(km3)} km: ${formatMoney(parseDecimal(v.faixa3Valor))} · acima de ${kmTexto(km3)} km: a combinar. ${freteGratisTexto} Os limites são inclusivos (exatamente ${kmTexto(km1)} km ainda é a faixa 1).`
                   : "Complete as faixas para ver o resumo."}
               </p>
             </fieldset>
@@ -485,14 +530,20 @@ function SettingsForm({ settings, onSave, onReload }) {
               {marca("cidadesCobertura")}
               <span className="admin-settings-rotulo">Cidades atendidas</span>
               <p className="admin-settings-card-sub">
-                Só há entrega local para CEPs destes municípios.
+                Municípios do Paraná com entrega local. Sem alteração, valem os
+                29 da Região Metropolitana de Curitiba; os demais consultam o
+                frete pelo WhatsApp.
               </p>
               <Controller
                 control={control}
                 name="cidadesCobertura"
                 rules={{
-                  validate: (value) =>
-                    value.length > 0 || "Informe ao menos uma cidade atendida.",
+                  validate: seAlterado(
+                    "cidadesCobertura",
+                    (value) =>
+                      value.length > 0 ||
+                      "Informe ao menos uma cidade atendida."
+                  ),
                 }}
                 render={({ field, fieldState }) => (
                   <CidadesField

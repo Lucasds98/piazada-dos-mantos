@@ -1,0 +1,36 @@
+/**
+ * Região Metropolitana de Curitiba: os 29 municípios oficiais (IBGE,
+ * localidades/regioes-metropolitanas). Cobertura padrão da entrega local
+ * quando FRETE_CIDADES_COBERTURA não está cadastrada.
+ */
+export const MUNICIPIOS_RMC: readonly string[] = [
+  'Adrianópolis',
+  'Agudos do Sul',
+  'Almirante Tamandaré',
+  'Araucária',
+  'Balsa Nova',
+  'Bocaiúva do Sul',
+  'Campina Grande do Sul',
+  'Campo do Tenente',
+  'Campo Largo',
+  'Campo Magro',
+  'Cerro Azul',
+  'Colombo',
+  'Contenda',
+  'Curitiba',
+  'Doutor Ulysses',
+  'Fazenda Rio Grande',
+  'Itaperuçu',
+  'Lapa',
+  'Mandirituba',
+  'Piên',
+  'Pinhais',
+  'Piraquara',
+  'Quatro Barras',
+  'Quitandinha',
+  'Rio Branco do Sul',
+  'Rio Negro',
+  'São José dos Pinhais',
+  'Tijucas do Sul',
+  'Tunas do Paraná',
+];

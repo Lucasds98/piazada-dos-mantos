@@ -155,11 +155,25 @@ export class CreateOrderService {
     );
     const desconto = 0;
     // Frete sempre recalculado aqui (nunca vem de uma cotação anterior)
-    const { frete } = await this.calculateShippingService.execute({
+    const cotacao = await this.calculateShippingService.execute({
       cep: address.cep,
       subtotal,
       itens: lines.reduce((sum, line) => sum + line.quantidade, 0),
+      endereco: address,
     });
+
+    // Frete a combinar ou outra cidade: não há total a cobrar. Nada é criado
+    // (pedido, baixa de estoque e pagamento vêm todos depois daqui)
+    if (cotacao.resultado !== 'CALCULADO') {
+      throw new ConflictException({
+        statusCode: 409,
+        code: 'FRETE_NAO_CALCULADO',
+        resultado: cotacao.resultado,
+        message: cotacao.mensagem,
+      });
+    }
+
+    const { frete } = cotacao;
     const total = money(subtotal - desconto + frete);
 
     // Total revisado pelo cliente diferente do recalculado (preço ou frete

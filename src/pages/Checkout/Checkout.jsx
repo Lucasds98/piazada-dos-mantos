@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 
 import { Button, EmptyState, Skeleton } from "../../components/Ui";
 import AddressManager from "../../components/Address/AddressManager";
+import ShippingContact from "../../components/ShippingContact/ShippingContact";
 
 import useCart from "../../hooks/useCart";
 import useCreateOrder from "../../hooks/useCreateOrder";
@@ -75,10 +76,10 @@ export default function Checkout() {
 
   const pedido = useCreateOrder();
 
-  // Cotação do backend para o CEP do endereço selecionado (invalida sozinha
-  // quando o carrinho muda)
-  const frete = useShippingQuote(items);
-  const { cotacao, setCep } = frete;
+  // Cotação do backend até o endereço selecionado (invalida sozinha quando o
+  // carrinho ou o endereço mudam). semValor: a combinar ou outra cidade
+  const frete = useShippingQuote(items, { endereco: selectedAddress });
+  const { cotacao, semValor, setCep } = frete;
 
   const enderecoId = selectedAddress?.id ?? null;
   const enderecoCep = selectedAddress?.cep ?? "";
@@ -167,9 +168,18 @@ export default function Checkout() {
   const bloqueios = [
     itensComProblema.length > 0 && "Revise os itens indisponíveis no carrinho.",
     !selectedAddress && "Selecione um endereço de entrega.",
-    selectedAddress && !cotacao && "Calcule o frete para o endereço escolhido.",
+    selectedAddress &&
+      !cotacao &&
+      (semValor
+        ? "Endereço sem frete calculado: veja a etapa 2 ou escolha outro."
+        : "Calcule o frete para o endereço escolhido."),
     !metodoPagamento && "Escolha a forma de pagamento.",
   ].filter(Boolean);
+
+  // Recusa por frete: depois de recotar, o motivo aparece só na etapa 2. Fica
+  // aqui apenas se a nova cotação voltar com valor, sem outro aviso na tela
+  const erroFreteNaEtapa2 =
+    pedido.error?.code === "FRETE_NAO_CALCULADO" && (!cotacao || frete.loading);
 
   const pronto =
     !bloqueios.length && !loading && !frete.loading && !pedido.submitting;
@@ -205,6 +215,13 @@ export default function Checkout() {
     });
 
     if (!result) return;
+
+    if (result.error?.code === "FRETE_NAO_CALCULADO") {
+      // O frete deixou de ter valor depois da cotação: recota para mostrar o
+      // motivo e o contato da loja
+      frete.calcular();
+      return;
+    }
 
     if (result.error?.code === "MODO_ALTERADO") {
       // Nada foi criado (nem convertido): mostra o que muda e pede confirmação
@@ -375,7 +392,7 @@ export default function Checkout() {
                   >
                     {frete.loading
                       ? "Calculando..."
-                      : cotacao
+                      : cotacao || semValor
                         ? "Recalcular frete"
                         : "Calcular frete"}
                   </button>
@@ -386,6 +403,8 @@ export default function Checkout() {
                     <p className="checkout-frete-erro" role="alert">
                       {frete.error.mensagem}
                     </p>
+                  ) : semValor ? (
+                    <ShippingContact cotacao={semValor} />
                   ) : cotacao?.freteGratis ? (
                     <p className="checkout-frete-mensagem checkout-frete-mensagem--gratis">
                       Você ganhou frete grátis!
@@ -608,14 +627,20 @@ export default function Checkout() {
           <div className="checkout-resumo-linha">
             <span>Frete</span>
             <span data-testid="checkout-resumo-frete">
-              {valores ? formatMoney(valores.frete) : "A calcular"}
+              {valores
+                ? formatMoney(valores.frete)
+                : semValor
+                  ? "A combinar"
+                  : "A calcular"}
             </span>
           </div>
 
           <div className="checkout-resumo-linha checkout-resumo-total">
             <span>Total</span>
             <strong data-testid="checkout-resumo-total">
-              {formatMoney(valores ? valores.total : subtotalProdutos)}
+              {semValor && !valores
+                ? "A combinar"
+                : formatMoney(valores ? valores.total : subtotalProdutos)}
             </strong>
           </div>
 
@@ -710,6 +735,7 @@ export default function Checkout() {
           {pedido.error &&
             pedido.error.code !== "TOTAL_ALTERADO" &&
             pedido.error.code !== "MODO_ALTERADO" &&
+            !erroFreteNaEtapa2 &&
             !pedido.submitting && (
               <p className="checkout-pedido-erro" role="alert">
                 {pedido.error.mensagem}

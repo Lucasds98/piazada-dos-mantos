@@ -1,5 +1,10 @@
-import { BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 
+import { FindAddressService } from '../../address/services/find-address.service';
 import { FindCartService } from '../../cart/services/find-cart.service';
 import { CartItemRulesValidator } from '../../cart/validators/cart-item-rules.validator';
 import { CalculateShippingService } from './calculate-shipping.service';
@@ -25,12 +30,14 @@ describe('QuoteShippingService', () => {
   let findCart: jest.Mock;
   let resolve: jest.Mock;
   let calculate: jest.Mock;
+  let findOwned: jest.Mock;
   let service: QuoteShippingService;
 
   beforeEach(() => {
     findCart = jest.fn();
     resolve = jest.fn().mockResolvedValue({ price: { total: 120 } });
     calculate = jest.fn().mockResolvedValue({ frete: 15 });
+    findOwned = jest.fn();
 
     service = new QuoteShippingService(
       { execute: findCart } as unknown as FindCartService,
@@ -39,6 +46,7 @@ describe('QuoteShippingService', () => {
         totalOf: (unit: number, qty: number) => Number((unit * qty).toFixed(2)),
       } as unknown as CartItemRulesValidator,
       { execute: calculate } as unknown as CalculateShippingService,
+      { findOwned } as unknown as FindAddressService,
     );
   });
 
@@ -64,6 +72,45 @@ describe('QuoteShippingService', () => {
       cep: '80010000',
       subtotal: 360, // 120 × 2 + 120 × 1
       itens: 3,
+      endereco: undefined,
+    });
+    expect(findOwned).not.toHaveBeenCalled();
+  });
+
+  describe('com o endereço do checkout', () => {
+    const endereco = { id: 4, cep: '80010000', cidade: 'Curitiba' };
+
+    beforeEach(() => {
+      findCart.mockResolvedValue({ id: 3, items: [item()] });
+    });
+
+    it('calcula até o endereço do próprio usuário', async () => {
+      findOwned.mockResolvedValue(endereco);
+
+      await service.execute(10, '80010000', 4);
+
+      expect(findOwned).toHaveBeenCalledWith(10, 4);
+      expect(calculate).toHaveBeenCalledWith(
+        expect.objectContaining({ endereco }),
+      );
+    });
+
+    it('endereço de outro usuário → 404, sem calcular', async () => {
+      findOwned.mockRejectedValue(new NotFoundException());
+
+      await expect(service.execute(10, '80010000', 4)).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+      expect(calculate).not.toHaveBeenCalled();
+    });
+
+    it('CEP diferente do endereço gravado → 409, sem calcular', async () => {
+      findOwned.mockResolvedValue({ ...endereco, cep: '80020000' });
+
+      await expect(service.execute(10, '80010000', 4)).rejects.toBeInstanceOf(
+        ConflictException,
+      );
+      expect(calculate).not.toHaveBeenCalled();
     });
   });
 

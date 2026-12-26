@@ -21,6 +21,16 @@ function cartSignature(items) {
     .join("|");
 }
 
+// Identifica o endereço cotado: outro endereço (ou o mesmo, editado) invalida
+// a cotação mesmo com CEP igual
+function addressSignature(endereco) {
+  if (!endereco) return "";
+
+  const { id, numero, bairro, cidade, estado } = endereco;
+
+  return [id, endereco.endereco, numero, bairro, cidade, estado].join("|");
+}
+
 // Mensagem do erro da cotação; o backend é a autoridade das regras
 function quoteError(error) {
   const status = error?.response?.status;
@@ -35,7 +45,7 @@ function quoteError(error) {
   }
 
   if (status === 409) {
-    // Fora da área de entrega local (ou outra regra de negócio)
+    // Regra de negócio do backend (ex.: item indisponível no carrinho)
     return {
       tipo: "cobertura",
       mensagem: text ?? "Não entregamos neste CEP.",
@@ -71,15 +81,20 @@ function quoteError(error) {
 /**
  * Cotação de frete (Carrinho e Checkout). Calcula somente ao chamar
  * `calcular()` (nunca a cada tecla) e descarta a cotação quando o carrinho
- * ou o CEP mudam. Subtotal, frete e total exibidos vêm da resposta do backend.
+ * ou o destino mudam. Subtotal, frete e total exibidos vêm do backend.
+ *
+ * `cotacao` só existe com frete CALCULADO (o que libera a finalização);
+ * `semValor` é a resposta A_COMBINAR ou OUTRA_CIDADE. Com `endereco`
+ * (checkout), a rota vai até o endereço completo.
  */
-export default function useShippingQuote(items) {
+export default function useShippingQuote(items, { endereco = null } = {}) {
   const [cep, setCepValue] = useState("");
   const [quote, setQuote] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const signature = cartSignature(items);
+  const signature = `${cartSignature(items)}#${addressSignature(endereco)}`;
+  const enderecoId = endereco?.id ?? null;
   const signatureRef = useRef(signature);
   const loadingRef = useRef(false);
 
@@ -88,7 +103,7 @@ export default function useShippingQuote(items) {
   signatureRef.current = signature;
   cepRef.current = cep;
 
-  // Carrinho mudou: a cotação anterior não vale mais (CEP é mantido)
+  // Carrinho ou endereço mudou: a cotação anterior não vale mais
   useEffect(() => {
     setQuote((current) =>
       current && current.signature !== signature ? null : current
@@ -121,7 +136,7 @@ export default function useShippingQuote(items) {
     setError(null);
 
     try {
-      const data = await quoteShipping(digits);
+      const data = await quoteShipping(digits, enderecoId);
 
       // Carrinho ou CEP mudou durante a requisição: resultado descartado
       if (isStale()) return;
@@ -145,15 +160,19 @@ export default function useShippingQuote(items) {
       loadingRef.current = false;
       setLoading(false);
     }
-  }, [cep]);
+  }, [cep, enderecoId]);
 
-  // Só vale para o carrinho e o CEP atuais
-  const cotacao =
+  // Só vale para o carrinho e o destino atuais
+  const atual =
     quote &&
     quote.signature === signature &&
     quote.cepCotado === onlyDigits(cep)
       ? quote
       : null;
+
+  const calculado = atual?.resultado === "CALCULADO";
+  const naoCalculado =
+    atual?.resultado === "A_COMBINAR" || atual?.resultado === "OUTRA_CIDADE";
 
   return {
     cep,
@@ -162,6 +181,7 @@ export default function useShippingQuote(items) {
     podeCalcular,
     loading,
     error,
-    cotacao,
+    cotacao: calculado ? atual : null,
+    semValor: naoCalculado ? atual : null,
   };
 }

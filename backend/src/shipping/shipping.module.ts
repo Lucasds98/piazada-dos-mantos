@@ -1,11 +1,14 @@
 import { Module } from '@nestjs/common';
 
+import { AddressModule } from '../address/address.module';
 import { CartModule } from '../cart/cart.module';
 import { SettingsModule } from '../settings/settings.module';
 
 import { CEP_LOCATION_RESOLVER } from './cep-location.resolver';
 import { AwesomeApiCepLocationResolver } from './providers/awesome-api-cep.resolver';
 import { CachedCepLocationResolver } from './providers/cached-cep-location.resolver';
+import { GoogleRoutesDistanceResolver } from './providers/google-routes-distance.resolver';
+import { ROUTE_DISTANCE_RESOLVER } from './route-distance.resolver';
 import { CalculateShippingService } from './services/calculate-shipping.service';
 import { QuoteShippingService } from './services/quote-shipping.service';
 import { ShippingSettingsService } from './services/shipping-settings.service';
@@ -19,8 +22,8 @@ const positiveInt = (value?: string) => {
 };
 
 @Module({
-  // Carrinho (revalidação/preço) e Setting (configuração do frete)
-  imports: [CartModule, SettingsModule],
+  // Endereço de entrega, carrinho (revalidação/preço) e Setting (configuração)
+  imports: [AddressModule, CartModule, SettingsModule],
   controllers: [ShippingController],
   providers: [
     ShippingSettingsService,
@@ -40,6 +43,15 @@ const positiveInt = (value?: string) => {
             maxEntries: positiveInt(process.env.CEP_CACHE_MAX_ENTRIES),
           },
         ),
+    },
+    // Rota de carro: Google Routes. Sem a chave não há chamada (503)
+    {
+      provide: ROUTE_DISTANCE_RESOLVER,
+      useFactory: () =>
+        new GoogleRoutesDistanceResolver({
+          apiKey: process.env.GOOGLE_ROUTES_API_KEY,
+          timeoutMs: positiveInt(process.env.GOOGLE_ROUTES_TIMEOUT_MS),
+        }),
     },
   ],
   // Fonte única do frete, usada também na criação do pedido.

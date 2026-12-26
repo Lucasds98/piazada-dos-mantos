@@ -1,10 +1,11 @@
 import { Transform } from 'class-transformer';
-import { IsString, Matches } from 'class-validator';
+import { IsInt, IsOptional, IsString, Matches, Min } from 'class-validator';
 
 import { digitsOnly } from '../../address/validators/address.validators';
 
 /**
- * Cotação de frete: só o CEP de destino. Subtotal e frete NUNCA vêm do
+ * Cotação de frete: o CEP de destino e, no checkout, o endereço cadastrado
+ * (rota até o endereço completo). Subtotal e frete NUNCA vêm do
  * cliente (forbidNonWhitelisted rejeita campos extras).
  */
 export class QuoteShippingDto {
@@ -13,4 +14,9 @@ export class QuoteShippingDto {
   @IsString({ message: 'Informe o CEP.' })
   @Matches(/^\d{8}$/, { message: 'CEP inválido. Informe 8 dígitos.' })
   cep!: string;
+
+  @IsOptional()
+  @IsInt({ message: 'Endereço de entrega inválido.' })
+  @Min(1, { message: 'Endereço de entrega inválido.' })
+  enderecoId?: number;
 }
