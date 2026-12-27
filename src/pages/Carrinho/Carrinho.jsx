@@ -39,6 +39,9 @@ function getBloqueioFrete({ cotacao, semValor, loading, error, podeCalcular }) {
   if (error?.tipo === "invalido") {
     return "Confira o CEP e calcule o frete para continuar.";
   }
+  if (error?.tipo === "limite") {
+    return "Aguarde o tempo indicado e calcule o frete para continuar.";
+  }
   if (error) return "Calcule o frete novamente para continuar.";
   if (podeCalcular) return "Clique em “Calcular frete” para continuar.";
 

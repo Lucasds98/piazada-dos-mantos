@@ -92,6 +92,7 @@ export class QuoteShippingService {
     }
 
     return this.calculateShippingService.execute({
+      cliente: { usuarioId, origem: 'cotacao' },
       cep,
       subtotal: money(subtotal),
       itens: cart.items.reduce((sum, item) => sum + item.quantidade, 0),

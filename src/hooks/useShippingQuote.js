@@ -70,6 +70,16 @@ function quoteError(error) {
     };
   }
 
+  if (status === 429) {
+    // Limite de consultas do backend: o texto já traz o tempo de espera
+    return {
+      tipo: "limite",
+      mensagem:
+        text ??
+        "Muitas consultas de frete. Aguarde um pouco e tente novamente.",
+    };
+  }
+
   if (status === 401) {
     // O interceptor do http.js já leva ao login
     return { tipo: "erro", mensagem: "Sua sessão expirou. Entre novamente." };
@@ -149,7 +159,8 @@ export default function useShippingQuote(items, { endereco = null } = {}) {
 
       const parsed = quoteError(err);
 
-      setQuote(null);
+      // Limite de consultas: nada mudou, a cotação já exibida continua valendo
+      if (parsed.tipo !== "limite") setQuote(null);
       setError(parsed);
 
       // Falha do serviço é transitória: avisa também por toast

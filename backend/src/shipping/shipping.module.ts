@@ -11,6 +11,7 @@ import { GoogleRoutesDistanceResolver } from './providers/google-routes-distance
 import { ROUTE_DISTANCE_RESOLVER } from './route-distance.resolver';
 import { CalculateShippingService } from './services/calculate-shipping.service';
 import { QuoteShippingService } from './services/quote-shipping.service';
+import { ShippingRateLimiter } from './services/shipping-rate-limiter.service';
 import { ShippingSettingsService } from './services/shipping-settings.service';
 import { ShippingController } from './shipping.controller';
 
@@ -27,6 +28,7 @@ const positiveInt = (value?: string) => {
   controllers: [ShippingController],
   providers: [
     ShippingSettingsService,
+    ShippingRateLimiter,
     CalculateShippingService,
     QuoteShippingService,
     // CEP → localização: AwesomeAPI com cache em memória (ver providers/)

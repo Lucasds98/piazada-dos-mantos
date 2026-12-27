@@ -69,6 +69,7 @@ describe('QuoteShippingService', () => {
 
     expect(resolve).toHaveBeenCalledTimes(2);
     expect(calculate).toHaveBeenCalledWith({
+      cliente: { usuarioId: 10, origem: 'cotacao' },
       cep: '80010000',
       subtotal: 360, // 120 × 2 + 120 × 1
       itens: 3,

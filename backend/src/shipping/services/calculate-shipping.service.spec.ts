@@ -13,7 +13,10 @@ import {
   ShippingAddress,
   ShippingCalculado,
 } from './calculate-shipping.service';
+import { ShippingRateLimiter } from './shipping-rate-limiter.service';
 import { ShippingSettingsService } from './shipping-settings.service';
+
+const CLIENTE = { usuarioId: 10, origem: 'cotacao' } as const;
 
 const SETTINGS: Record<string, string> = {
   FRETE_FAIXA_1_MAX_KM: '5',
@@ -75,9 +78,18 @@ function setup({
     new ShippingSettingsService(settingsServiceWith(values)),
     { locate },
     { distanceMeters },
+    new ShippingRateLimiter(),
   );
+  // Cada chamada é de outro cliente: os limites têm testes próprios
+  let usuarioId = 0;
   const quote = (subtotal = 100, endereco?: ShippingAddress) =>
-    service.execute({ cep: '80010-000', subtotal, itens: 1, endereco });
+    service.execute({
+      cliente: { usuarioId: ++usuarioId, origem: 'cotacao' },
+      cep: '80010-000',
+      subtotal,
+      itens: 1,
+      endereco,
+    });
 
   return { service, quote, locate, distanceMeters };
 }
@@ -291,12 +303,58 @@ describe('CalculateShippingService — rota', () => {
   });
 });
 
+describe('CalculateShippingService — limite de consultas', () => {
+  const params = { cep: '80010000', subtotal: 100, itens: 1 };
+
+  it('cotação repetida em seguida → 429, sem nova consulta de rota', async () => {
+    const { service, distanceMeters } = setup();
+
+    await service.execute({ ...params, cliente: CLIENTE });
+
+    await expect(
+      service.execute({ ...params, cliente: CLIENTE }),
+    ).rejects.toMatchObject({ status: 429 });
+    expect(distanceMeters).toHaveBeenCalledTimes(1);
+  });
+
+  it('número diferente na mesma rua é outro destino', async () => {
+    const { service, distanceMeters } = setup();
+
+    for (const numero of ['1', '9000']) {
+      await service.execute({
+        ...params,
+        cliente: CLIENTE,
+        endereco: { ...ENDERECO, numero },
+      });
+    }
+
+    expect(distanceMeters).toHaveBeenCalledTimes(2);
+  });
+
+  it('outra cidade não consulta a rota nem consome o limite', async () => {
+    const { service, distanceMeters } = setup({ cidade: 'Ponta Grossa' });
+
+    for (let i = 0; i < 50; i++) {
+      await expect(
+        service.execute({ ...params, cliente: CLIENTE }),
+      ).resolves.toMatchObject({ resultado: 'OUTRA_CIDADE' });
+    }
+
+    expect(distanceMeters).not.toHaveBeenCalled();
+  });
+});
+
 describe('CalculateShippingService — erros controlados', () => {
   it('CEP inválido → 400, sem consultar provedores', async () => {
     const { service, locate, distanceMeters } = setup();
 
     await expect(
-      service.execute({ cep: '8001', subtotal: 100, itens: 1 }),
+      service.execute({
+        cliente: CLIENTE,
+        cep: '8001',
+        subtotal: 100,
+        itens: 1,
+      }),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(locate).not.toHaveBeenCalled();
     expect(distanceMeters).not.toHaveBeenCalled();

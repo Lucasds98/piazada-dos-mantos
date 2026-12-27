@@ -106,6 +106,33 @@ test("resposta que chega depois da troca de endereço é descartada", async () =
   expect(result.current.cotacao).toBeNull();
 });
 
+test("limite de consultas (429): mostra a espera e mantém a cotação válida", async () => {
+  jest.spyOn(console, "error").mockImplementation(() => {});
+  const mensagem = "Aguarde 5 segundos e tente novamente.";
+  quoteShipping.mockResolvedValueOnce(CALCULADO).mockRejectedValue({
+    response: { status: 429, data: { message: mensagem } },
+  });
+  const { result } = montar();
+
+  await calcular(result);
+  await act(async () => {
+    await result.current.calcular();
+  });
+
+  expect(result.current.error).toEqual({ tipo: "limite", mensagem });
+  expect(result.current.cotacao).toMatchObject(CALCULADO);
+
+  // Outro CEP: a cotação antiga não vale e nada libera a compra
+  await act(async () => result.current.setCep("80020000"));
+  await act(async () => {
+    await result.current.calcular();
+  });
+
+  expect(result.current.error.tipo).toBe("limite");
+  expect(result.current.cotacao).toBeNull();
+  console.error.mockRestore();
+});
+
 test("rota indisponível (503): erro genérico e nenhuma cotação", async () => {
   jest.spyOn(console, "error").mockImplementation(() => {});
   quoteShipping.mockRejectedValue({

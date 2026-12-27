@@ -156,6 +156,7 @@ export class CreateOrderService {
     const desconto = 0;
     // Frete sempre recalculado aqui (nunca vem de uma cotação anterior)
     const cotacao = await this.calculateShippingService.execute({
+      cliente: { usuarioId: usuario.id, origem: 'pedido' },
       cep: address.cep,
       subtotal,
       itens: lines.reduce((sum, line) => sum + line.quantidade, 0),

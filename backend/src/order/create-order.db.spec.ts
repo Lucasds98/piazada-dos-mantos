@@ -47,6 +47,7 @@ import {
 } from '../shipping/cep-location.resolver';
 import { CalculateShippingService } from '../shipping/services/calculate-shipping.service';
 import { QuoteShippingService } from '../shipping/services/quote-shipping.service';
+import { ShippingRateLimiter } from '../shipping/services/shipping-rate-limiter.service';
 import { ShippingSettingsService } from '../shipping/services/shipping-settings.service';
 import {
   ROUTE_DISTANCE_RESOLVER,
@@ -606,6 +607,15 @@ describeDb('POST /orders — integração real com o banco', () => {
         },
         { provide: CEP_LOCATION_RESOLVER, useValue: cepResolver },
         { provide: ROUTE_DISTANCE_RESOLVER, useValue: routeResolver },
+        // Sem limite: a suíte cria muitos pedidos com os mesmos usuários
+        {
+          provide: ShippingRateLimiter,
+          useValue: {
+            executar: (
+              ...[, , consultar]: Parameters<ShippingRateLimiter['executar']>
+            ) => consultar(),
+          },
+        },
         CreateOrderService,
         FindOrderService,
         RegisterTrackingEventService,

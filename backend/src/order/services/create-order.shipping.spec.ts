@@ -1,4 +1,8 @@
-import { ConflictException, ServiceUnavailableException } from '@nestjs/common';
+import {
+  ConflictException,
+  HttpException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { PaymentMethod, ProductAvailability } from '@prisma/client';
 
 import { PrismaService } from '../../prisma/prisma.service';
@@ -101,6 +105,18 @@ describe('CreateOrderService — sem frete calculado não há pedido', () => {
     expect($transaction).not.toHaveBeenCalled();
   });
 
+  it('limite de consultas atingido → 429 e nenhuma transação', async () => {
+    const calculate = jest
+      .fn()
+      .mockRejectedValue(new HttpException('limite', 429));
+    const { service, $transaction } = setup(calculate);
+
+    await expect(service.execute(USUARIO, DTO)).rejects.toMatchObject({
+      status: 429,
+    });
+    expect($transaction).not.toHaveBeenCalled();
+  });
+
   it('a rota é calculada até o endereço completo do pedido', async () => {
     const calculate = jest
       .fn()
@@ -111,6 +127,7 @@ describe('CreateOrderService — sem frete calculado não há pedido', () => {
       .catch(() => null);
 
     expect(calculate).toHaveBeenCalledWith({
+      cliente: { usuarioId: USUARIO.id, origem: 'pedido' },
       cep: '80010000',
       subtotal: 100,
       itens: 1,

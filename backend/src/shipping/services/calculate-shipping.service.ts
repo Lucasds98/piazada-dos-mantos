@@ -17,6 +17,10 @@ import {
   isFreteGratis,
   isLocalCoberto,
 } from '../shipping.rules';
+import {
+  type ClienteConsulta,
+  ShippingRateLimiter,
+} from './shipping-rate-limiter.service';
 import { ShippingSettingsService } from './shipping-settings.service';
 
 /**
@@ -92,8 +96,8 @@ const semNumero = (numero: string) => /^s\/?n$/i.test(numero.trim());
  *   3. CEP → localização (cidade + UF) — inexistente → 400, provedor
  *      indisponível → 503
  *   4. cidade/UF fora da cobertura → OUTRA_CIDADE (sem consultar a rota)
- *   5. distância da rota de carro — provedor indisponível → 503 (nunca
- *      linha reta)
+ *   5. distância da rota de carro, dentro do limite de consultas do cliente
+ *      (senão 429) — provedor indisponível → 503 (nunca linha reta)
  *   6. rota acima do limite → A_COMBINAR (antes do frete grátis)
  *   7. frete grátis, se ligado; senão, valor da faixa
  */
@@ -105,6 +109,7 @@ export class CalculateShippingService {
     private readonly locationResolver: CepLocationResolver,
     @Inject(ROUTE_DISTANCE_RESOLVER)
     private readonly routeResolver: RouteDistanceResolver,
+    private readonly rateLimiter: ShippingRateLimiter,
   ) {}
 
   /**
@@ -112,6 +117,7 @@ export class CalculateShippingService {
    * é uma estimativa até o ponto do CEP.
    */
   async execute(params: {
+    cliente: ClienteConsulta;
     cep: string;
     subtotal: number;
     itens: number;
@@ -156,11 +162,14 @@ export class CalculateShippingService {
       };
     }
 
-    const metros = await this.routeResolver.distanceMeters(
-      {
-        endereco: `${config.origemEndereco}, ${formatCep(config.origemCep)}, Brasil`,
-      },
-      this.destino(cep, local, endereco),
+    const origem = {
+      endereco: `${config.origemEndereco}, ${formatCep(config.origemCep)}, Brasil`,
+    };
+    const destino = this.destino(cep, local, endereco);
+    const metros = await this.rateLimiter.executar(
+      params.cliente,
+      JSON.stringify([origem, destino]),
+      () => this.routeResolver.distanceMeters(origem, destino),
     );
 
     // Faixa pela distância exata; o valor exibido é arredondado

@@ -135,6 +135,11 @@ test.each([
     { error: { tipo: "indisponivel", mensagem: "Tente mais tarde." } },
     /Calcule o frete novamente/,
   ],
+  [
+    "limite de consultas",
+    { error: { tipo: "limite", mensagem: "Aguarde 8 minutos." } },
+    /Aguarde o tempo indicado/,
+  ],
 ])("%s: bloqueia a compra e orienta o cliente", (_caso, frete, orientacao) => {
   setup(frete);
 

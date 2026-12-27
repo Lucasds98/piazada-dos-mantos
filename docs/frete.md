@@ -37,6 +37,26 @@ Cada campo pode ser salvo sozinho. O frete só é calculado quando todos os obri
 
 Cada cotação e cada tentativa de pedido em cidade atendida faz **uma consulta faturável** (Compute Routes, sem trânsito). `OUTRA_CIDADE` não consulta. Não há cache, porque os termos do Google restringem guardar resultados.
 
+### Limite de consultas por cliente
+
+Aplicado no backend (`shipping-rate-limiter.service.ts`), por conta logada, só ao que chegaria ao Google:
+
+- até **10 consultas em 10 minutos** e **40 em 24 horas**, com contagens separadas para cotação e criação de pedido;
+- **5 segundos** entre cotações do mesmo destino;
+- consultas iguais e simultâneas compartilham a mesma resposta.
+
+Acima disso a API responde 429 (`LIMITE_CONSULTAS_FRETE`) com o tempo de espera; o bloqueio vence sozinho.
+
+**O controle em memória é temporário.** A contagem existe só enquanto o processo da API está no ar:
+
+- reiniciar ou publicar uma nova versão no Render zera a contagem de todos os clientes;
+- com mais de uma instância da API, cada uma conta separado, e o limite real se multiplica;
+- o limite é por conta: várias contas somam consultas.
+
+**A cota diária do Google Cloud é a proteção adicional** e precisa estar configurada antes de cadastrar a chave no Render. Ela vale para o projeto inteiro, independe da API e é a única que garante um teto de consultas (e de custo) por dia. Quando ela se esgota, a cotação responde 503 e ninguém finaliza pedidos até a renovação, à meia-noite do horário do Pacífico.
+
+Se a loja passar a usar mais de uma instância, a contagem deve ir para um armazenamento compartilhado.
+
 No Google Cloud (feito pelo dono da conta):
 
 1. Criar um projeto e ativar o faturamento (exigência do Google).

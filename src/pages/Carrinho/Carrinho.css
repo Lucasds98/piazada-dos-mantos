@@ -471,6 +471,7 @@ a.carrinho-item-nome:hover {
 }
 
 .carrinho-frete-erro--cobertura,
+.carrinho-frete-erro--limite,
 .carrinho-frete-erro--indisponivel {
   background: rgba(243, 156, 18, 0.12);
   color: var(--warning, #f39c12);
