@@ -5,7 +5,8 @@ import { digitsOnly } from '../../address/validators/address.validators';
 
 /**
  * Cotação de frete: o CEP de destino e, no checkout, o endereço cadastrado
- * (rota até o endereço completo). Subtotal e frete NUNCA vêm do
+ * (rota até o endereço completo). Só com o CEP (carrinho) a resposta é a
+ * cobertura, sem valor de frete. Subtotal e frete NUNCA vêm do
  * cliente (forbidNonWhitelisted rejeita campos extras).
  */
 export class QuoteShippingDto {

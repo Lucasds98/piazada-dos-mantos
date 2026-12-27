@@ -38,15 +38,49 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
-test("CALCULADO: libera a cotação; carrinho envia só o CEP", async () => {
+test("CALCULADO: libera a cotação", async () => {
   quoteShipping.mockResolvedValue(CALCULADO);
+  const { result } = montar(ENDERECO);
+
+  await calcular(result);
+
+  expect(result.current.cotacao).toMatchObject(CALCULADO);
+  expect(result.current.semValor).toBeNull();
+  expect(result.current.cobertura).toBeNull();
+});
+
+test("carrinho: envia só o CEP e recebe a cobertura, que não é cotação", async () => {
+  quoteShipping.mockResolvedValue({ resultado: "COBERTO", frete: null });
   const { result } = montar();
 
   await calcular(result);
 
   expect(quoteShipping).toHaveBeenCalledWith("80010000", null);
-  expect(result.current.cotacao).toMatchObject(CALCULADO);
+  expect(result.current.cobertura).toMatchObject({ resultado: "COBERTO" });
+  expect(result.current.cotacao).toBeNull();
   expect(result.current.semValor).toBeNull();
+});
+
+test("mudar a quantidade: nenhuma chamada nova; a cobertura vale, a cotação não", async () => {
+  for (const [endereco, data, campo, vale] of [
+    [null, { resultado: "COBERTO" }, "cobertura", true],
+    [ENDERECO, CALCULADO, "cotacao", false],
+  ]) {
+    quoteShipping.mockClear();
+    quoteShipping.mockResolvedValue(data);
+    const { result, rerender } = renderHook(
+      ({ items }) => useShippingQuote(items, { endereco }),
+      { initialProps: { items: ITEMS } }
+    );
+
+    await calcular(result);
+    expect(result.current[campo]).not.toBeNull();
+
+    rerender({ items: [{ ...ITEMS[0], quantidade: 2 }] });
+
+    expect(Boolean(result.current[campo])).toBe(vale);
+    expect(quoteShipping).toHaveBeenCalledTimes(1);
+  }
 });
 
 test.each(["A_COMBINAR", "OUTRA_CIDADE"])(
@@ -112,7 +146,7 @@ test("limite de consultas (429): mostra a espera e mantém a cotação válida",
   quoteShipping.mockResolvedValueOnce(CALCULADO).mockRejectedValue({
     response: { status: 429, data: { message: mensagem } },
   });
-  const { result } = montar();
+  const { result } = montar(ENDERECO);
 
   await calcular(result);
   await act(async () => {

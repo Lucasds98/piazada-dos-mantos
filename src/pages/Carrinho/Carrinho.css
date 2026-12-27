@@ -471,7 +471,6 @@ a.carrinho-item-nome:hover {
 }
 
 .carrinho-frete-erro--cobertura,
-.carrinho-frete-erro--limite,
 .carrinho-frete-erro--indisponivel {
   background: rgba(243, 156, 18, 0.12);
   color: var(--warning, #f39c12);
@@ -479,13 +478,6 @@ a.carrinho-item-nome:hover {
 
 .carrinho-frete-info {
   color: #d4d4d4;
-}
-
-.carrinho-frete-gratis,
-.carrinho-frete-info--gratis {
-  color: var(--success, #2ecc71);
-
-  font-weight: 700;
 }
 
 .carrinho-pagina input:focus-visible {

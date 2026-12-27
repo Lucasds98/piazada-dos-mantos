@@ -32,7 +32,8 @@ function addressSignature(endereco) {
 }
 
 // Mensagem do erro da cotação; o backend é a autoridade das regras
-function quoteError(error) {
+// (acao: o que o cliente tentou fazer)
+function quoteError(error, acao) {
   const status = error?.response?.status;
   const message = error?.response?.data?.message;
   const text = typeof message === "string" && message ? message : null;
@@ -65,8 +66,7 @@ function quoteError(error) {
     // pode citar configurações internas, então o cliente vê uma mensagem genérica
     return {
       tipo: "indisponivel",
-      mensagem:
-        "Não foi possível calcular o frete agora. Tente novamente em instantes.",
+      mensagem: `Não foi possível ${acao} agora. Tente novamente em instantes.`,
     };
   }
 
@@ -85,7 +85,7 @@ function quoteError(error) {
     return { tipo: "erro", mensagem: "Sua sessão expirou. Entre novamente." };
   }
 
-  return { tipo: "erro", mensagem: "Não foi possível calcular o frete." };
+  return { tipo: "erro", mensagem: `Não foi possível ${acao}.` };
 }
 
 /**
@@ -95,7 +95,8 @@ function quoteError(error) {
  *
  * `cotacao` só existe com frete CALCULADO (o que libera a finalização);
  * `semValor` é a resposta A_COMBINAR ou OUTRA_CIDADE. Com `endereco`
- * (checkout), a rota vai até o endereço completo.
+ * (checkout), a rota vai até o endereço completo. Sem ele (carrinho), só a
+ * cobertura do CEP é conferida: `cobertura` = cidade atendida, sem valor.
  */
 export default function useShippingQuote(items, { endereco = null } = {}) {
   const [cep, setCepValue] = useState("");
@@ -103,7 +104,11 @@ export default function useShippingQuote(items, { endereco = null } = {}) {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const signature = `${cartSignature(items)}#${addressSignature(endereco)}`;
+  // A cobertura (sem endereço) depende só do CEP: mudar a quantidade não a
+  // invalida
+  const signature = endereco
+    ? `${cartSignature(items)}#${addressSignature(endereco)}`
+    : "";
   const enderecoId = endereco?.id ?? null;
   const signatureRef = useRef(signature);
   const loadingRef = useRef(false);
@@ -157,7 +162,10 @@ export default function useShippingQuote(items, { endereco = null } = {}) {
 
       if (isStale()) return;
 
-      const parsed = quoteError(err);
+      const parsed = quoteError(
+        err,
+        enderecoId ? "calcular o frete" : "verificar o CEP"
+      );
 
       // Limite de consultas: nada mudou, a cotação já exibida continua valendo
       if (parsed.tipo !== "limite") setQuote(null);
@@ -194,5 +202,6 @@ export default function useShippingQuote(items, { endereco = null } = {}) {
     error,
     cotacao: calculado ? atual : null,
     semValor: naoCalculado ? atual : null,
+    cobertura: atual?.resultado === "COBERTO" ? atual : null,
   };
 }

@@ -251,7 +251,7 @@ export default function CartDrawer() {
               Ver Carrinho
             </Link>
 
-            {/* A finalização passa por /carrinho, onde o frete é calculado.
+            {/* A finalização passa por /carrinho, onde o CEP é verificado.
                 Itens com aviso bloqueiam (revisar em /carrinho) */}
             {items.some((item) => getCartItemWarning(item, items)) ? (
               <button

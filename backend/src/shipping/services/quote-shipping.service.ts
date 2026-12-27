@@ -23,7 +23,9 @@ export class QuoteShippingService {
 
   /**
    * Cotação a partir do carrinho do usuário: revalida os itens com as
-   * regras do carrinho (preço atual do servidor) e calcula o frete.
+   * regras do carrinho (preço atual do servidor) e calcula o frete até o
+   * endereço cadastrado (checkout). Só com o CEP (carrinho), confere apenas a
+   * cobertura, sem consultar a rota (consulta paga).
    * Não grava nada; o pedido recalcula tudo de novo na confirmação.
    */
   async execute(usuarioId: number, cep: string, enderecoId?: number) {
@@ -89,6 +91,13 @@ export class QuoteShippingService {
 
         throw error;
       }
+    }
+
+    if (!endereco) {
+      return this.calculateShippingService.checkCoverage({
+        cep,
+        subtotal: money(subtotal),
+      });
     }
 
     return this.calculateShippingService.execute({

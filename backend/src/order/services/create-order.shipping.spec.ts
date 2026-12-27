@@ -24,8 +24,12 @@ const DTO = { enderecoId: 1, metodoPagamento: PaymentMethod.PIX };
  * Pedido, itens, baixa de estoque, pagamento e limpeza do carrinho acontecem
  * todos dentro de $transaction: sem transação, nada foi gravado.
  */
-function setup(calculate: jest.Mock) {
+function setup(
+  calculate: jest.Mock,
+  { abertos = 0, livre = 5, aceitaEncomenda = false } = {},
+) {
   const $transaction = jest.fn();
+  const count = jest.fn(() => Promise.resolve(abertos));
   const expireOverdueForUser = jest.fn(() => Promise.resolve());
   const item = {
     id: 1,
@@ -44,13 +48,27 @@ function setup(calculate: jest.Mock) {
   };
 
   const service = new CreateOrderService(
-    { $transaction } as unknown as PrismaService,
+    {
+      $transaction,
+      order: { count },
+      stock: {
+        findMany: jest.fn(() =>
+          Promise.resolve([
+            { variantSizeId: 30, quantidade: livre, reservado: 0 },
+          ]),
+        ),
+      },
+    } as unknown as PrismaService,
     {
       execute: jest.fn(() => Promise.resolve({ id: 5, items: [item] })),
     } as never,
     {
       resolve: jest.fn(() =>
-        Promise.resolve({ price: { total: 100 }, variantSize: { id: 30 } }),
+        Promise.resolve({
+          price: { total: 100 },
+          variant: { prazoDias: 30 },
+          variantSize: { id: 30, aceitaEncomenda, size: { nome: 'M' } },
+        }),
       ),
       totalOf: (valor: number, quantidade: number) => valor * quantidade,
     } as never,
@@ -60,7 +78,7 @@ function setup(calculate: jest.Mock) {
     { expireOverdueForUser } as never,
   );
 
-  return { service, $transaction, expireOverdueForUser };
+  return { service, $transaction, expireOverdueForUser, count };
 }
 
 describe('CreateOrderService — sem frete calculado não há pedido', () => {
@@ -75,7 +93,7 @@ describe('CreateOrderService — sem frete calculado não há pedido', () => {
           total: null,
         }),
       );
-      const { service, $transaction, expireOverdueForUser } = setup(calculate);
+      const { service, $transaction } = setup(calculate);
 
       const error = await service
         // Mesmo com um total "confirmado" enviado à mão
@@ -90,7 +108,6 @@ describe('CreateOrderService — sem frete calculado não há pedido', () => {
         message: 'Combine o frete.',
       });
       expect($transaction).not.toHaveBeenCalled();
-      expect(expireOverdueForUser).not.toHaveBeenCalled();
     },
   );
 
@@ -133,5 +150,66 @@ describe('CreateOrderService — sem frete calculado não há pedido', () => {
       itens: 1,
       endereco: ADDRESS,
     });
+  });
+});
+
+/** A rota é paga: o que já impede o pedido é recusado antes de consultá-la. */
+describe('CreateOrderService — conferências antes do frete', () => {
+  const calculado = () =>
+    jest.fn(() => Promise.resolve({ resultado: 'CALCULADO', frete: 10 }));
+
+  it.each([
+    ['limite de pedidos abertos', { abertos: 3 }, 'LIMITE_PEDIDOS_ABERTOS'],
+    [
+      'estoque acabou e aceita encomenda',
+      { livre: 0, aceitaEncomenda: true },
+      'MODO_ALTERADO',
+    ],
+    ['estoque acabou, sem encomenda', { livre: 0 }, undefined],
+  ])('%s → 409 sem calcular o frete', async (_caso, estado, code) => {
+    const calculate = calculado();
+    const { service, $transaction } = setup(calculate, estado);
+
+    const error = await service.execute(USUARIO, DTO).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ConflictException);
+    expect(
+      ((error as ConflictException).getResponse() as { code?: string }).code,
+    ).toBe(code);
+    expect(calculate).not.toHaveBeenCalled();
+    expect($transaction).not.toHaveBeenCalled();
+  });
+
+  it('conversão confirmada pelo cliente: calcula o frete uma vez e segue', async () => {
+    const calculate = calculado();
+    const { service, $transaction } = setup(calculate, {
+      livre: 0,
+      aceitaEncomenda: true,
+    });
+    $transaction.mockRejectedValue(new ConflictException('gravação'));
+
+    await expect(
+      service.execute(USUARIO, {
+        ...DTO,
+        conversoesConfirmadas: [{ itemId: 1, quantidadeEncomenda: 1 }],
+      }),
+    ).rejects.toThrow('gravação');
+    expect(calculate).toHaveBeenCalledTimes(1);
+    expect($transaction).toHaveBeenCalledTimes(1);
+  });
+
+  it('ordem: expira vencidos → conta abertos → frete → transação', async () => {
+    const calculate = calculado();
+    const { service, $transaction, expireOverdueForUser, count } =
+      setup(calculate);
+    $transaction.mockRejectedValue(new ConflictException('gravação'));
+
+    await service.execute(USUARIO, DTO).catch(() => null);
+
+    const ordem = [expireOverdueForUser, count, calculate, $transaction].map(
+      (mock) => mock.mock.invocationCallOrder[0],
+    );
+
+    expect(ordem).toEqual([...ordem].sort((a, b) => a - b));
   });
 });

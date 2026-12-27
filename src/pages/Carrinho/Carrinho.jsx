@@ -28,24 +28,21 @@ import "./Carrinho.css";
 
 const MAX_QUANTIDADE = 99;
 
-// Por que o frete ainda não libera a finalização e o que o cliente deve fazer
-// (null = há cotação válida)
-function getBloqueioFrete({ cotacao, semValor, loading, error, podeCalcular }) {
-  if (loading) return "Aguarde o cálculo do frete para continuar.";
-  if (cotacao) return null;
+// Por que o CEP ainda não libera a finalização e o que o cliente deve fazer
+// (null = cidade atendida)
+function getBloqueioCep({ cobertura, semValor, loading, error, podeCalcular }) {
+  if (loading) return "Aguarde a verificação do CEP para continuar.";
+  if (cobertura) return null;
   if (semValor) {
     return "Combine o frete pelo WhatsApp ou informe outro CEP para continuar.";
   }
   if (error?.tipo === "invalido") {
-    return "Confira o CEP e calcule o frete para continuar.";
+    return "Confira o CEP e verifique de novo para continuar.";
   }
-  if (error?.tipo === "limite") {
-    return "Aguarde o tempo indicado e calcule o frete para continuar.";
-  }
-  if (error) return "Calcule o frete novamente para continuar.";
-  if (podeCalcular) return "Clique em “Calcular frete” para continuar.";
+  if (error) return "Verifique o CEP novamente para continuar.";
+  if (podeCalcular) return "Clique em “Verificar CEP” para continuar.";
 
-  return "Informe seu CEP e calcule o frete para continuar.";
+  return "Informe e verifique seu CEP para continuar.";
 }
 
 export default function Carrinho() {
@@ -65,9 +62,10 @@ export default function Carrinho() {
     refreshCart,
   } = useCart();
 
-  // Cotação de frete (somente nesta página; invalida quando o carrinho muda)
+  // Sem endereço: confere só a cobertura do CEP. O valor do frete é calculado
+  // no checkout
   const frete = useShippingQuote(items);
-  const { cotacao, semValor } = frete;
+  const { cobertura, semValor } = frete;
 
   // Esvaziar pede confirmação na própria página (sem diálogo do navegador)
   const [confirmarLimpar, setConfirmarLimpar] = useState(false);
@@ -128,7 +126,7 @@ export default function Carrinho() {
   const precisaAtencao = items.some((item) => getCartItemWarning(item, items));
   const bloqueio = precisaAtencao
     ? "Revise os itens com aviso para continuar."
-    : getBloqueioFrete(frete);
+    : getBloqueioCep(frete);
 
   return (
     <div className="container carrinho-pagina">
@@ -275,50 +273,15 @@ export default function Carrinho() {
             <span>{quantidadeTotal}</span>
           </div>
 
-          {cotacao ? (
-            <>
-              {/* Valores da cotação: subtotal, frete e total do backend */}
-              <div className="carrinho-resumo-linha">
-                <span>Subtotal</span>
-                <span>{formatMoney(cotacao.subtotal)}</span>
-              </div>
+          <div className="carrinho-resumo-linha carrinho-resumo-total">
+            <span>Subtotal</span>
+            <strong>{formatMoney(subtotal)}</strong>
+          </div>
 
-              <div className="carrinho-resumo-linha" data-testid="resumo-frete">
-                <span>Frete</span>
-                <span
-                  className={cotacao.freteGratis ? "carrinho-frete-gratis" : ""}
-                >
-                  {cotacao.freteGratis ? "Grátis" : formatMoney(cotacao.frete)}
-                </span>
-              </div>
-
-              <div className="carrinho-resumo-linha carrinho-resumo-total">
-                <span>Total</span>
-                <strong data-testid="resumo-total">
-                  {formatMoney(cotacao.total)}
-                </strong>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="carrinho-resumo-linha carrinho-resumo-total">
-                <span>Subtotal</span>
-                <strong>
-                  {formatMoney(semValor ? semValor.subtotal : subtotal)}
-                </strong>
-              </div>
-
-              {semValor && (
-                <div
-                  className="carrinho-resumo-linha"
-                  data-testid="resumo-frete"
-                >
-                  <span>Frete</span>
-                  <span>A combinar</span>
-                </div>
-              )}
-            </>
-          )}
+          <div className="carrinho-resumo-linha" data-testid="resumo-frete">
+            <span>Frete</span>
+            <span>{semValor ? "A combinar" : "Calculado no checkout"}</span>
+          </div>
 
           <form
             className="carrinho-frete"
@@ -350,7 +313,7 @@ export default function Carrinho() {
                 disabled={!frete.podeCalcular}
                 aria-busy={frete.loading}
               >
-                {frete.loading ? "Calculando..." : "Calcular frete"}
+                {frete.loading ? "Verificando..." : "Verificar CEP"}
               </button>
             </div>
 
@@ -364,21 +327,19 @@ export default function Carrinho() {
                 </p>
               ) : semValor ? (
                 <ShippingContact cotacao={semValor} />
-              ) : cotacao?.freteGratis ? (
-                <p className="carrinho-frete-info carrinho-frete-info--gratis">
-                  Você ganhou frete grátis!
-                </p>
-              ) : cotacao && cotacao.faltaParaFreteGratis > 0 ? (
+              ) : cobertura ? (
                 <p className="carrinho-frete-info">
-                  Faltam {formatMoney(cotacao.faltaParaFreteGratis)} para você
-                  ganhar frete grátis.
+                  <strong>
+                    {cobertura.cidade}/{cobertura.uf}
+                  </strong>
+                  : {cobertura.mensagem}
                 </p>
               ) : null}
             </div>
           </form>
 
-          {/* Itens indisponíveis, acima do estoque ou falta de uma cotação
-              válida de frete bloqueiam o checkout */}
+          {/* Itens indisponíveis, acima do estoque ou CEP sem cobertura
+              confirmada bloqueiam o checkout */}
           <button
             type="button"
             className="carrinho-finalizar"

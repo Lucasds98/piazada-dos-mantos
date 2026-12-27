@@ -46,7 +46,7 @@ const positiveInt = (value?: string) => {
           },
         ),
     },
-    // Rota de carro: Google Routes. Sem a chave não há chamada (503)
+    // Rota de motocicleta: Google Routes. Sem a chave não há chamada (503)
     {
       provide: ROUTE_DISTANCE_RESOLVER,
       useFactory: () =>

@@ -9,7 +9,7 @@
  *   faixa1MaxKm < rota ≤ faixa2MaxKm         → faixa2Valor
  *   faixa2MaxKm < rota ≤ faixa3MaxKm         → faixa3Valor
  *
- * A distância é sempre a da rota de carro (RouteDistanceResolver).
+ * A distância é sempre a da rota de moto (RouteDistanceResolver).
  */
 
 /** Teto da entrega com valor calculado: acima disto é sempre a combinar. */

@@ -26,7 +26,7 @@ describe('GoogleRoutesDistanceResolver (fetch simulado)', () => {
   const resolver = (fetchFn: jest.Mock, apiKey: string | undefined = CHAVE) =>
     new GoogleRoutesDistanceResolver({ apiKey, timeoutMs: 1000 }, fetchFn);
 
-  it('rota de carro, sem trânsito, pedindo só a distância; chave no cabeçalho', async () => {
+  it('rota de moto (TWO_WHEELER), sem trânsito, pedindo só a distância; chave no cabeçalho', async () => {
     const fetchFn = jest.fn(() =>
       resposta({ routes: [{ distanceMeters: 4321 }] }),
     );
@@ -49,7 +49,7 @@ describe('GoogleRoutesDistanceResolver (fetch simulado)', () => {
     expect(JSON.parse(init.body as string)).toEqual({
       origin: { address: ORIGEM.endereco },
       destination: { location: { latLng: DESTINO } },
-      travelMode: 'DRIVE',
+      travelMode: 'TWO_WHEELER',
       routingPreference: 'TRAFFIC_UNAWARE',
       languageCode: 'pt-BR',
       regionCode: 'BR',
@@ -75,7 +75,9 @@ describe('GoogleRoutesDistanceResolver (fetch simulado)', () => {
     ['chave recusada (403)', () => resposta({ error: {} }, 403)],
     ['cota esgotada (429)', () => resposta({}, 429)],
     ['erro do Google (500)', () => resposta({}, 500)],
-    ['sem rota', () => resposta({})],
+    ['modo não aceito (400)', () => resposta({ error: {} }, 400)],
+    ['sem rota de moto', () => resposta({})],
+    ['lista de rotas vazia', () => resposta({ routes: [] })],
     ['rota sem distância', () => resposta({ routes: [{}] })],
     [
       'distância inválida',
@@ -90,9 +92,13 @@ describe('GoogleRoutesDistanceResolver (fetch simulado)', () => {
   ])(
     '%s → 503 controlado, sem distância inventada',
     async (_caso, responder) => {
+      const fetchFn = jest.fn(responder);
+
       await expect(
-        resolver(jest.fn(responder)).distanceMeters(ORIGEM, DESTINO),
+        resolver(fetchFn).distanceMeters(ORIGEM, DESTINO),
       ).rejects.toThrow(new ServiceUnavailableException(ROTA_INDISPONIVEL));
+      // Não tenta de novo com outro modo de transporte
+      expect(fetchFn).toHaveBeenCalledTimes(1);
 
       // O log não leva a chave nem o endereço
       const log = JSON.stringify(warn.mock.calls);

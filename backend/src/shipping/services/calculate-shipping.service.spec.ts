@@ -1,11 +1,13 @@
 import {
   BadRequestException,
+  Logger,
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
 
 import { SettingsService } from '../../settings/settings.service';
 import { CepLocation } from '../cep-location.resolver';
+import { GoogleRoutesDistanceResolver } from '../providers/google-routes-distance.resolver';
 import { MUNICIPIOS_RMC } from '../rmc';
 import {
   CalculateShippingService,
@@ -82,7 +84,7 @@ function setup({
   );
   // Cada chamada é de outro cliente: os limites têm testes próprios
   let usuarioId = 0;
-  const quote = (subtotal = 100, endereco?: ShippingAddress) =>
+  const quote = (subtotal = 100, endereco = ENDERECO) =>
     service.execute({
       cliente: { usuarioId: ++usuarioId, origem: 'cotacao' },
       cep: '80010-000',
@@ -219,6 +221,54 @@ describe('CalculateShippingService — cidade e estado', () => {
   });
 });
 
+describe('CalculateShippingService — cobertura pelo CEP (carrinho)', () => {
+  it.each([...MUNICIPIOS_RMC])(
+    '%s/PR → COBERTO, sem valor e sem consultar a rota',
+    async (cidade) => {
+      const { service, distanceMeters } = setup({ cidade });
+
+      await expect(
+        service.checkCoverage({ cep: '80010-000', subtotal: 100 }),
+      ).resolves.toEqual({
+        resultado: 'COBERTO',
+        cep: '80010000',
+        cidade,
+        uf: 'PR',
+        subtotal: 100,
+        mensagem: expect.stringContaining('checkout') as string,
+        frete: null,
+        total: null,
+        distanciaKm: null,
+      });
+      expect(distanceMeters).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    ['Ponta Grossa', 'PR'],
+    ['Rio Negro', 'MS'],
+  ])('%s/%s → OUTRA_CIDADE', async (cidade, uf) => {
+    await expect(
+      setup({ cidade, uf }).service.checkCoverage({
+        cep: '80010000',
+        subtotal: 100,
+      }),
+    ).resolves.toMatchObject({ resultado: 'OUTRA_CIDADE', frete: null });
+  });
+
+  it('CEP inválido → 400; frete não configurado → 503', async () => {
+    await expect(
+      setup().service.checkCoverage({ cep: '8001', subtotal: 100 }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      setup({ values: {} }).service.checkCoverage({
+        cep: '80010000',
+        subtotal: 100,
+      }),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+  });
+});
+
 describe('CalculateShippingService — frete grátis', () => {
   it('desligado (padrão): cobra a faixa mesmo em pedido alto', async () => {
     await expect(setup().quote(5000)).resolves.toMatchObject({
@@ -263,17 +313,6 @@ describe('CalculateShippingService — frete grátis', () => {
 });
 
 describe('CalculateShippingService — rota', () => {
-  it('sem endereço (carrinho): origem do painel até o ponto do CEP', async () => {
-    const { quote, distanceMeters } = setup();
-
-    await quote();
-
-    expect(distanceMeters).toHaveBeenCalledWith(
-      { endereco: 'Rua de Teste, 1, Curitiba/PR, 80000-000, Brasil' },
-      { latitude: -25.43, longitude: -49.27 },
-    );
-  });
-
   it.each([
     ['100', 'Rua XV de Novembro, 100, Centro, Curitiba/PR, 80010-000, Brasil'],
     ['S/N', 'Rua XV de Novembro, Centro, Curitiba/PR, 80010-000, Brasil'],
@@ -284,9 +323,10 @@ describe('CalculateShippingService — rota', () => {
 
       await quote(100, { ...ENDERECO, numero });
 
-      expect(distanceMeters).toHaveBeenCalledWith(expect.anything(), {
-        endereco,
-      });
+      expect(distanceMeters).toHaveBeenCalledWith(
+        { endereco: 'Rua de Teste, 1, Curitiba/PR, 80000-000, Brasil' },
+        { endereco },
+      );
     },
   );
 
@@ -303,8 +343,76 @@ describe('CalculateShippingService — rota', () => {
   });
 });
 
+/** Provedor real com fetch simulado: nenhum teste chama o Google. */
+describe('CalculateShippingService — rota de moto do Google', () => {
+  const comGoogle = (body: unknown, values = SETTINGS) => {
+    const fetchFn = jest.fn<Promise<Response>, [string, RequestInit?]>(() =>
+      Promise.resolve(new Response(JSON.stringify(body))),
+    );
+    const service = new CalculateShippingService(
+      new ShippingSettingsService(settingsServiceWith(values)),
+      {
+        locate: () =>
+          Promise.resolve({
+            latitude: -25.43,
+            longitude: -49.27,
+            cidade: 'Curitiba',
+            uf: 'PR',
+          }),
+      },
+      new GoogleRoutesDistanceResolver({ apiKey: 'ficticia' }, fetchFn),
+      new ShippingRateLimiter(),
+    );
+    const quote = (subtotal: number) =>
+      service.execute({
+        cliente: CLIENTE,
+        cep: '80010000',
+        subtotal,
+        itens: 1,
+        endereco: ENDERECO,
+      });
+
+    return { quote, fetchFn };
+  };
+
+  it.each([
+    [5000, 'CALCULADO', 10],
+    [5001, 'CALCULADO', 20],
+    [10000, 'CALCULADO', 20],
+    [10001, 'CALCULADO', 30],
+    [25000, 'CALCULADO', 30],
+    [25001, 'A_COMBINAR', null],
+  ])('%d m de moto → %s, frete %s', async (metros, resultado, frete) => {
+    const { quote, fetchFn } = comGoogle({
+      routes: [{ distanceMeters: metros }],
+    });
+
+    await expect(quote(100)).resolves.toMatchObject({ resultado, frete });
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(fetchFn.mock.calls[0][1]?.body as string)).toMatchObject({
+      travelMode: 'TWO_WHEELER',
+    });
+  });
+
+  it('sem rota de moto → 503, mesmo com frete grátis; não tenta outro modo', async () => {
+    const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+    const { quote, fetchFn } = comGoogle({}, GRATIS_300);
+
+    await expect(quote(5000)).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
+});
+
 describe('CalculateShippingService — limite de consultas', () => {
-  const params = { cep: '80010000', subtotal: 100, itens: 1 };
+  const params = {
+    cep: '80010000',
+    subtotal: 100,
+    itens: 1,
+    endereco: ENDERECO,
+  };
 
   it('cotação repetida em seguida → 429, sem nova consulta de rota', async () => {
     const { service, distanceMeters } = setup();
@@ -354,6 +462,7 @@ describe('CalculateShippingService — erros controlados', () => {
         cep: '8001',
         subtotal: 100,
         itens: 1,
+        endereco: ENDERECO,
       }),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(locate).not.toHaveBeenCalled();

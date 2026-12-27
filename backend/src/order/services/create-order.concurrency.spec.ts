@@ -43,7 +43,16 @@ function makeService(
   };
 
   const service = new CreateOrderService(
-    { $transaction } as unknown as PrismaService,
+    {
+      $transaction,
+      // Conferência prévia (antes do frete): sem impedimento
+      order: { count: jest.fn(() => Promise.resolve(0)) },
+      stock: {
+        findMany: jest.fn(() =>
+          Promise.resolve([{ variantSizeId: 30, quantidade: 5, reservado: 0 }]),
+        ),
+      },
+    } as unknown as PrismaService,
     {
       execute: jest.fn(() => Promise.resolve({ id: 5, items: [item] })),
     } as never,

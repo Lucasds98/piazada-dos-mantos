@@ -409,7 +409,7 @@ function SettingsForm({ settings, onSave, onReload }) {
           <Card.Content>
             <h2 className="admin-settings-card-titulo">Frete</h2>
             <p className="admin-settings-card-sub">
-              Entrega própria, calculada pela rota de carro entre o endereço de
+              Entrega própria, calculada pela rota de moto entre o endereço de
               origem e o do cliente.
             </p>
 

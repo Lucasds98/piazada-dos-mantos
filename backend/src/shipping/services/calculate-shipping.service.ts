@@ -2,7 +2,6 @@ import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 
 import {
   CEP_LOCATION_RESOLVER,
-  type CepLocation,
   type CepLocationResolver,
 } from '../cep-location.resolver';
 import {
@@ -63,7 +62,7 @@ export interface ShippingCalculado extends ShippingBase {
   total: number;
   freteGratis: boolean;
   faltaParaFreteGratis: number;
-  /** Rota de carro, em km. */
+  /** Rota de motocicleta, em km. */
   distanciaKm: number;
   faixa: ShippingFaixa;
 }
@@ -81,6 +80,15 @@ export interface ShippingNaoCalculado extends ShippingBase {
   distanciaKm: number | null;
 }
 
+/** Só o CEP foi conferido (carrinho): a cidade é atendida, frete por calcular. */
+export interface ShippingCoberto extends ShippingBase {
+  resultado: 'COBERTO';
+  mensagem: string;
+  frete: null;
+  total: null;
+  distanciaKm: null;
+}
+
 export type ShippingResult = ShippingCalculado | ShippingNaoCalculado;
 
 const money = (value: number) => Number(value.toFixed(2));
@@ -90,13 +98,14 @@ const formatCep = (cep: string) => `${cep.slice(0, 5)}-${cep.slice(5)}`;
 const semNumero = (numero: string) => /^s\/?n$/i.test(numero.trim());
 
 /**
- * Fonte única do cálculo de frete (cotação e criação do pedido).
+ * Fonte única do cálculo de frete (cotação do checkout e criação do pedido).
+ * O carrinho usa só `checkCoverage`, que nunca consulta a rota.
  *   1. configuração (Setting) — ausente/inválida → 503
  *   2. CEP de destino normalizado (8 dígitos) — inválido → 400
  *   3. CEP → localização (cidade + UF) — inexistente → 400, provedor
  *      indisponível → 503
  *   4. cidade/UF fora da cobertura → OUTRA_CIDADE (sem consultar a rota)
- *   5. distância da rota de carro, dentro do limite de consultas do cliente
+ *   5. distância da rota de moto, dentro do limite de consultas do cliente
  *      (senão 429) — provedor indisponível → 503 (nunca linha reta)
  *   6. rota acima do limite → A_COMBINAR (antes do frete grátis)
  *   7. frete grátis, se ligado; senão, valor da faixa
@@ -112,60 +121,52 @@ export class CalculateShippingService {
     private readonly rateLimiter: ShippingRateLimiter,
   ) {}
 
+  /** Passos 1 a 4, só pelo CEP: sem rota, sem valor e sem custo. */
+  async checkCoverage(params: {
+    cep: string;
+    subtotal: number;
+  }): Promise<ShippingCoberto | ShippingNaoCalculado> {
+    const { config, local, base } = await this.localizar(params);
+
+    if (!isLocalCoberto(local, config)) return this.outraCidade(base);
+
+    return {
+      ...base,
+      resultado: 'COBERTO',
+      mensagem:
+        'Atendemos esta região. O valor do frete é calculado no checkout, com o endereço completo.',
+      frete: null,
+      total: null,
+      distanciaKm: null,
+    };
+  }
+
   /**
-   * Com `endereco`, a rota vai até o endereço completo; sem ele (carrinho),
-   * é uma estimativa até o ponto do CEP.
+   * `endereco` é obrigatório: a consulta paga da rota só acontece até o
+   * endereço completo.
    */
   async execute(params: {
     cliente: ClienteConsulta;
     cep: string;
     subtotal: number;
     itens: number;
-    endereco?: ShippingAddress;
+    endereco: ShippingAddress;
   }): Promise<ShippingResult> {
-    const config = await this.shippingSettings.get();
-
-    const cep = params.cep.replace(/\D/g, '');
-
-    if (!/^\d{8}$/.test(cep)) {
-      throw new BadRequestException('CEP inválido. Informe 8 dígitos.');
-    }
-
+    const { config, local, base } = await this.localizar(params);
     const { endereco } = params;
-    const local = await this.locationResolver.locate(cep);
-    const base = {
-      cep,
-      cidade: local.cidade,
-      uf: local.uf,
-      subtotal: money(params.subtotal),
-    };
 
     // O CEP e o endereço digitado precisam estar na cobertura: um CEP de
     // Curitiba num endereço de outra cidade não recebe as faixas locais
     const coberto =
       isLocalCoberto(local, config) &&
-      (!endereco ||
-        isLocalCoberto(
-          { cidade: endereco.cidade, uf: endereco.estado },
-          config,
-        ));
+      isLocalCoberto({ cidade: endereco.cidade, uf: endereco.estado }, config);
 
-    if (!coberto) {
-      return {
-        ...base,
-        resultado: 'OUTRA_CIDADE',
-        mensagem:
-          'Este endereço fica fora de Curitiba e Região Metropolitana. Consulte o frete com a loja.',
-        frete: null,
-        total: null,
-        distanciaKm: null,
-      };
-    }
+    if (!coberto) return this.outraCidade(base);
 
     const origem = {
       endereco: `${config.origemEndereco}, ${formatCep(config.origemCep)}, Brasil`,
     };
-    const destino = this.destino(cep, local, endereco);
+    const destino = this.destino(base.cep, endereco);
     const metros = await this.rateLimiter.executar(
       params.cliente,
       JSON.stringify([origem, destino]),
@@ -205,15 +206,39 @@ export class CalculateShippingService {
     };
   }
 
-  private destino(
-    cep: string,
-    local: CepLocation,
-    endereco?: ShippingAddress,
-  ): RoutePoint {
-    if (!endereco) {
-      return { latitude: local.latitude, longitude: local.longitude };
+  /** Passos 1 a 3: configuração, CEP válido e a cidade dele. */
+  private async localizar(params: { cep: string; subtotal: number }) {
+    const config = await this.shippingSettings.get();
+    const cep = params.cep.replace(/\D/g, '');
+
+    if (!/^\d{8}$/.test(cep)) {
+      throw new BadRequestException('CEP inválido. Informe 8 dígitos.');
     }
 
+    const local = await this.locationResolver.locate(cep);
+    const base: ShippingBase = {
+      cep,
+      cidade: local.cidade,
+      uf: local.uf,
+      subtotal: money(params.subtotal),
+    };
+
+    return { config, local, base };
+  }
+
+  private outraCidade(base: ShippingBase): ShippingNaoCalculado {
+    return {
+      ...base,
+      resultado: 'OUTRA_CIDADE',
+      mensagem:
+        'Este endereço fica fora de Curitiba e Região Metropolitana. Consulte o frete com a loja.',
+      frete: null,
+      total: null,
+      distanciaKm: null,
+    };
+  }
+
+  private destino(cep: string, endereco: ShippingAddress): RoutePoint {
     const rua = semNumero(endereco.numero)
       ? endereco.endereco
       : `${endereco.endereco}, ${endereco.numero}`;

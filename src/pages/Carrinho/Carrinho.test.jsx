@@ -54,6 +54,7 @@ function setup(frete = {}) {
     error: null,
     cotacao: null,
     semValor: null,
+    cobertura: null,
     ...frete,
   });
 
@@ -67,34 +68,45 @@ function setup(frete = {}) {
 const finalizar = () =>
   screen.getByRole("button", { name: "Finalizar compra" });
 
-test("frete calculado: mostra o valor e libera a compra", () => {
-  setup({
-    cotacao: {
-      resultado: "CALCULADO",
-      subtotal: 100,
-      frete: 20,
-      total: 120,
-      freteGratis: false,
-      faltaParaFreteGratis: 0,
-    },
-  });
+const COBERTURA = {
+  resultado: "COBERTO",
+  cep: "80010000",
+  cidade: "Curitiba",
+  uf: "PR",
+  subtotal: 100,
+  frete: null,
+  total: null,
+  mensagem: "O frete é calculado no checkout.",
+};
 
-  expect(screen.getByTestId("resumo-frete")).toHaveTextContent(/20,00/);
-  expect(screen.getByTestId("resumo-total")).toHaveTextContent(/120,00/);
-  expect(screen.queryByText(/frete grátis/i)).not.toBeInTheDocument();
+test("cidade atendida: libera a compra sem mostrar valor de frete", () => {
+  setup({ cobertura: COBERTURA });
+
+  expect(screen.getByTestId("resumo-frete")).toHaveTextContent(
+    "Calculado no checkout"
+  );
+  expect(screen.getByTestId("resumo-frete")).not.toHaveTextContent("R$");
+  expect(screen.getByText("Curitiba/PR")).toBeInTheDocument();
+  expect(screen.getByText(/calculado no checkout\./)).toBeInTheDocument();
+  expect(screen.queryByText("Total")).not.toBeInTheDocument();
   expect(finalizar()).toBeEnabled();
+  expect(finalizar()).not.toHaveAttribute("aria-describedby");
 });
 
-test.each([
-  ["A_COMBINAR", "Frete a combinar"],
-  ["OUTRA_CIDADE", "Entrega para outra cidade"],
-])("%s: explica, leva ao WhatsApp e bloqueia a compra", (resultado, titulo) => {
+test("abrir o carrinho não verifica nada sozinho", () => {
+  const calcular = jest.fn();
+  setup({ calcular });
+
+  expect(calcular).not.toHaveBeenCalled();
+});
+
+test("OUTRA_CIDADE: explica, leva ao WhatsApp e bloqueia a compra", () => {
+  const resultado = "OUTRA_CIDADE";
   setup({ semValor: semValor(resultado) });
 
-  expect(screen.getByText(titulo)).toBeInTheDocument();
+  expect(screen.getByText("Entrega para outra cidade")).toBeInTheDocument();
   expect(screen.getByText(`Mensagem ${resultado}`)).toBeInTheDocument();
   expect(screen.getByTestId("resumo-frete")).toHaveTextContent("A combinar");
-  expect(screen.queryByTestId("resumo-total")).not.toBeInTheDocument();
   expect(finalizar()).toBeDisabled();
 
   const link = screen.getByRole("link", { name: /WhatsApp/ });
@@ -105,25 +117,18 @@ test.each([
   expect(link).toHaveAttribute("rel", "noopener noreferrer");
 });
 
-const COTACAO = {
-  resultado: "CALCULADO",
-  subtotal: 100,
-  frete: 20,
-  total: 120,
-};
-
 test.each([
-  ["CEP não informado", { podeCalcular: false }, /Informe seu CEP/],
-  ["CEP digitado, sem cotação", {}, /Clique em “Calcular frete”/],
+  ["CEP não informado", { podeCalcular: false }, /Informe e verifique seu CEP/],
+  ["CEP digitado, sem verificar", {}, /Clique em “Verificar CEP”/],
   [
-    "cotação pendente",
+    "verificação pendente",
     { loading: true, podeCalcular: false },
-    /Aguarde o cálculo/,
+    /Aguarde a verificação/,
   ],
   [
-    "recálculo pendente",
-    { loading: true, podeCalcular: false, cotacao: COTACAO },
-    /Aguarde o cálculo/,
+    "nova verificação pendente",
+    { loading: true, podeCalcular: false, cobertura: COBERTURA },
+    /Aguarde a verificação/,
   ],
   [
     "CEP inválido",
@@ -131,25 +136,13 @@ test.each([
     /Confira o CEP/,
   ],
   [
-    "falha na rota",
+    "serviço de CEP fora do ar",
     { error: { tipo: "indisponivel", mensagem: "Tente mais tarde." } },
-    /Calcule o frete novamente/,
-  ],
-  [
-    "limite de consultas",
-    { error: { tipo: "limite", mensagem: "Aguarde 8 minutos." } },
-    /Aguarde o tempo indicado/,
+    /Verifique o CEP novamente/,
   ],
 ])("%s: bloqueia a compra e orienta o cliente", (_caso, frete, orientacao) => {
   setup(frete);
 
   expect(finalizar()).toBeDisabled();
   expect(finalizar()).toHaveAccessibleDescription(orientacao);
-});
-
-test("cotação válida: sem orientação de bloqueio", () => {
-  setup({ cotacao: COTACAO });
-
-  expect(finalizar()).toBeEnabled();
-  expect(finalizar()).not.toHaveAttribute("aria-describedby");
 });

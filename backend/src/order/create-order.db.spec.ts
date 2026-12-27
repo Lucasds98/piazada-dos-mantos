@@ -2914,7 +2914,10 @@ describeDb('POST /orders — integração real com o banco', () => {
         productSizeId: pvs.SNAP,
       });
 
-      const response = await quote('a', { cep: '80010-000' }).expect(200);
+      const response = await quote('a', {
+        cep: '80010-000',
+        enderecoId: addresses.a,
+      }).expect(200);
 
       expect(response.body as QuoteBody).toEqual({
         resultado: 'CALCULADO',
@@ -2951,7 +2954,10 @@ describeDb('POST /orders — integração real com o banco', () => {
       });
 
       try {
-        const response = await quote('a', { cep: '80010000' }).expect(200);
+        const response = await quote('a', {
+          cep: '80010000',
+          enderecoId: addresses.a,
+        }).expect(200);
 
         expect(response.body as QuoteBody).toMatchObject({
           subtotal: 90,
@@ -2975,7 +2981,10 @@ describeDb('POST /orders — integração real com o banco', () => {
         quantidade: 3,
       });
 
-      const response = await quote('a', { cep: '80010000' }).expect(200);
+      const response = await quote('a', {
+        cep: '80010000',
+        enderecoId: addresses.a,
+      }).expect(200);
 
       expect(response.body as QuoteBody).toMatchObject({
         subtotal: 450,
@@ -2999,7 +3008,10 @@ describeDb('POST /orders — integração real com o banco', () => {
     });
 
     it('carrinho vazio → 400 (mesma regra do pedido)', async () => {
-      const response = await quote('a', { cep: '80010000' }).expect(400);
+      const response = await quote('a', {
+        cep: '80010000',
+        enderecoId: addresses.a,
+      }).expect(400);
 
       expect(response.body).toMatchObject({
         message: 'Seu carrinho está vazio.',
@@ -3024,7 +3036,10 @@ describeDb('POST /orders — integração real com o banco', () => {
         productSizeId: pvs.SNAP,
       });
 
-      const response = await quote('a', { cep: '80010000' }).expect(200);
+      const response = await quote('a', {
+        cep: '80010000',
+        enderecoId: addresses.a,
+      }).expect(200);
 
       expect(response.body as QuoteBody).toMatchObject({
         subtotal: 80,
@@ -3043,7 +3058,10 @@ describeDb('POST /orders — integração real com o banco', () => {
         productSizeId: pvs.SNAP,
       });
 
-      const response = await quote('a', { cep: '80010000' }).expect(200);
+      const response = await quote('a', {
+        cep: '80010000',
+        enderecoId: addresses.a,
+      }).expect(200);
 
       expect(response.body).toMatchObject({
         resultado: 'OUTRA_CIDADE',
@@ -3062,7 +3080,10 @@ describeDb('POST /orders — integração real com o banco', () => {
         quantidade: 4,
       });
 
-      const response = await quote('a', { cep: '80010000' }).expect(200);
+      const response = await quote('a', {
+        cep: '80010000',
+        enderecoId: addresses.a,
+      }).expect(200);
 
       expect(response.body).toMatchObject({
         resultado: 'OUTRA_CIDADE',
@@ -3077,8 +3098,11 @@ describeDb('POST /orders — integração real com o banco', () => {
         productSizeId: pvs.SNAP,
       });
 
-      const cotacao = (await quote('a', { cep: '80010000' }).expect(200))
-        .body as QuoteBody;
+      const cotacao = (
+        await quote('a', { cep: '80010000', enderecoId: addresses.a }).expect(
+          200,
+        )
+      ).body as QuoteBody;
       expect(cotacao.frete).toBe(10);
 
       shipping.destinoKm = 12; // mudou entre a cotação e a confirmação
@@ -3191,8 +3215,11 @@ describeDb('POST /orders — integração real com o banco', () => {
         productSizeId: pvs.SNAP,
       });
 
-      const cotacao = (await quote('a', { cep: '80010000' }).expect(200))
-        .body as QuoteBody;
+      const cotacao = (
+        await quote('a', { cep: '80010000', enderecoId: addresses.a }).expect(
+          200,
+        )
+      ).body as QuoteBody;
 
       const order = (
         await createOrder('a', { totalEsperado: cotacao.total }).expect(201)
@@ -3210,8 +3237,11 @@ describeDb('POST /orders — integração real com o banco', () => {
         productSizeId: pvs.M,
       });
 
-      const cotacao = (await quote('a', { cep: '80010000' }).expect(200))
-        .body as QuoteBody;
+      const cotacao = (
+        await quote('a', { cep: '80010000', enderecoId: addresses.a }).expect(
+          200,
+        )
+      ).body as QuoteBody;
       const { preco } = await prisma.productVariant.findUniqueOrThrow({
         where: { id: vPronta },
       });
@@ -3272,8 +3302,11 @@ describeDb('POST /orders — integração real com o banco', () => {
         productSizeId: pvs.SNAP,
       });
 
-      const cotacao = (await quote('a', { cep: '80010000' }).expect(200))
-        .body as QuoteBody;
+      const cotacao = (
+        await quote('a', { cep: '80010000', enderecoId: addresses.a }).expect(
+          200,
+        )
+      ).body as QuoteBody;
       shipping.destinoKm = 12; // outra faixa
 
       const ordersAntes = await ordersOf('a');
@@ -3297,7 +3330,9 @@ describeDb('POST /orders — integração real com o banco', () => {
         variantId: vSnap,
         productSizeId: pvs.SNAP,
       });
-      await quote('a', { cep: '80010000' }).expect(200);
+      await quote('a', { cep: '80010000', enderecoId: addresses.a }).expect(
+        200,
+      );
       shipping.destinoKm = 12;
 
       const order = (await createOrder('a').expect(201)).body as OrderBody;
@@ -3320,8 +3355,13 @@ describeDb('POST /orders — integração real com o banco', () => {
         shipping.live = liveResolver;
       });
 
-      const cotar = async (cep: string, status: number) => {
-        const response = await quote('a', { cep }).expect(status);
+      // Sem endereço: só a cobertura do CEP
+      const cotar = async (
+        cep: string,
+        status: number,
+        enderecoId?: number,
+      ) => {
+        const response = await quote('a', { cep, enderecoId }).expect(status);
 
         console.log(
           `[cotação real] CEP ${cep} → HTTP ${status}: ${JSON.stringify(response.body)}`,
@@ -3330,27 +3370,22 @@ describeDb('POST /orders — integração real com o banco', () => {
         return response.body as QuoteBody;
       };
 
-      it('CEP da própria origem (Pinhais) → faixa 1', async () => {
-        shipping.destinoKm = 0.5; // a rota continua simulada
+      it('CEP da própria origem (Pinhais) → COBERTO', async () => {
         await addToCart('a', {
           productId: pSnap,
           variantId: vSnap,
           productSizeId: pvs.SNAP,
         });
 
-        const result = await cotar('83321090', 200);
-
-        expect(result).toMatchObject({
+        expect(await cotar('83321090', 200)).toMatchObject({
+          resultado: 'COBERTO',
           subtotal: 80,
-          frete: 10,
-          total: 90,
-          faixa: 'FAIXA_1',
+          frete: null,
         });
-        expect(result.distanciaKm).toBeLessThan(1);
       });
 
       it.each(['80010000', '81530000', '82590300', '83005000'])(
-        'CEP %s (cobertura) → faixa coerente com a distância real',
+        'CEP %s (cobertura) → COBERTO, sem valor',
         async (cep) => {
           await addToCart('a', {
             productId: pSnap,
@@ -3358,12 +3393,10 @@ describeDb('POST /orders — integração real com o banco', () => {
             productSizeId: pvs.SNAP,
           });
 
-          const result = await cotar(cep, 200);
-          const km = result.distanciaKm!;
-          const esperado = km <= 7 ? 10 : km <= 10 ? 15 : 20;
-
-          expect(result.frete).toBe(esperado);
-          expect(result.total).toBe(80 + esperado);
+          expect(await cotar(cep, 200)).toMatchObject({
+            resultado: 'COBERTO',
+            frete: null,
+          });
         },
       );
 
@@ -3375,7 +3408,7 @@ describeDb('POST /orders — integração real com o banco', () => {
           quantidade: 3,
         });
 
-        expect(await cotar('80010000', 200)).toMatchObject({
+        expect(await cotar('80010000', 200, addresses.a)).toMatchObject({
           frete: 0,
           freteGratis: true,
         });
@@ -3410,7 +3443,7 @@ describeDb('POST /orders — integração real com o banco', () => {
           productSizeId: pvs.SNAP,
         });
 
-        const cotacao = await cotar('80010000', 200);
+        const cotacao = await cotar('80010000', 200, addresses.a);
         const order = (await createOrder('a').expect(201)).body as OrderBody;
 
         console.log(

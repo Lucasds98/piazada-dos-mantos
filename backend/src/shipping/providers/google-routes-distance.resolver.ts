@@ -6,10 +6,14 @@ import { RouteDistanceResolver, RoutePoint } from '../route-distance.resolver';
  * Provedor de rota: Google Routes API (Compute Routes).
  *   POST https://routes.googleapis.com/directions/v2:computeRoutes
  *
- * CADA chamada é uma consulta faturável do Google acima da franquia mensal.
+ * Rota de motocicleta (TWO_WHEELER), a mesma da entrega por Uber Moto. Sem
+ * rota de moto → 503: nunca se tenta de novo com carro ou linha reta.
+ *
+ * CADA chamada é uma consulta faturável do Google acima da franquia mensal, e
+ * TWO_WHEELER é cobrado na categoria mais cara (Compute Routes Enterprise).
  * Sem GOOGLE_ROUTES_API_KEY nenhuma chamada é feita (503). Só a distância é
- * pedida (FieldMask) e sem trânsito (TRAFFIC_UNAWARE): categoria mais barata
- * e distância estável entre a cotação e o pedido.
+ * pedida (FieldMask) e sem trânsito (TRAFFIC_UNAWARE): distância estável entre
+ * a cotação e o pedido.
  *
  * Os termos do Google restringem guardar resultados: não há cache aqui.
  *
@@ -69,7 +73,7 @@ export class GoogleRoutesDistanceResolver implements RouteDistanceResolver {
         body: JSON.stringify({
           origin: toWaypoint(origem),
           destination: toWaypoint(destino),
-          travelMode: 'DRIVE',
+          travelMode: 'TWO_WHEELER',
           routingPreference: 'TRAFFIC_UNAWARE',
           languageCode: 'pt-BR',
           regionCode: 'BR',

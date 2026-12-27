@@ -31,6 +31,7 @@ describe('QuoteShippingService', () => {
   let resolve: jest.Mock;
   let calculate: jest.Mock;
   let findOwned: jest.Mock;
+  let checkCoverage: jest.Mock;
   let service: QuoteShippingService;
 
   beforeEach(() => {
@@ -38,6 +39,7 @@ describe('QuoteShippingService', () => {
     resolve = jest.fn().mockResolvedValue({ price: { total: 120 } });
     calculate = jest.fn().mockResolvedValue({ frete: 15 });
     findOwned = jest.fn();
+    checkCoverage = jest.fn().mockResolvedValue({ resultado: 'COBERTO' });
 
     service = new QuoteShippingService(
       { execute: findCart } as unknown as FindCartService,
@@ -45,7 +47,10 @@ describe('QuoteShippingService', () => {
         resolve,
         totalOf: (unit: number, qty: number) => Number((unit * qty).toFixed(2)),
       } as unknown as CartItemRulesValidator,
-      { execute: calculate } as unknown as CalculateShippingService,
+      {
+        execute: calculate,
+        checkCoverage,
+      } as unknown as CalculateShippingService,
       { findOwned } as unknown as FindAddressService,
     );
   });
@@ -59,13 +64,29 @@ describe('QuoteShippingService', () => {
     expect(calculate).not.toHaveBeenCalled();
   });
 
+  it('só com o CEP (carrinho): confere a cobertura e nunca calcula a rota', async () => {
+    findCart.mockResolvedValue({ id: 3, items: [item()] });
+
+    await expect(service.execute(10, '80010000')).resolves.toEqual({
+      resultado: 'COBERTO',
+    });
+    expect(checkCoverage).toHaveBeenCalledWith({
+      cep: '80010000',
+      subtotal: 240,
+    });
+    expect(calculate).not.toHaveBeenCalled();
+    expect(findOwned).not.toHaveBeenCalled();
+  });
+
   it('subtotal recalculado com o preço atual do servidor (não o guardado)', async () => {
+    const endereco = { id: 4, cep: '80010000' };
+    findOwned.mockResolvedValue(endereco);
     findCart.mockResolvedValue({
       id: 3,
       items: [item(), item({ id: 2, quantidade: 1 })],
     });
 
-    await service.execute(10, '80010000');
+    await service.execute(10, '80010000', 4);
 
     expect(resolve).toHaveBeenCalledTimes(2);
     expect(calculate).toHaveBeenCalledWith({
@@ -73,9 +94,8 @@ describe('QuoteShippingService', () => {
       cep: '80010000',
       subtotal: 360, // 120 × 2 + 120 × 1
       itens: 3,
-      endereco: undefined,
+      endereco,
     });
-    expect(findOwned).not.toHaveBeenCalled();
   });
 
   describe('com o endereço do checkout', () => {

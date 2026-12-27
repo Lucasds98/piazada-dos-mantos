@@ -154,6 +154,28 @@ export class CreateOrderService {
       ),
     );
     const desconto = 0;
+
+    // Pedidos vencidos do próprio cliente expiram antes (liberam estoque e
+    // vaga no limite). Falha aqui não impede a compra: o limite é conferido
+    // de novo dentro da transação.
+    try {
+      await this.expireOrders.expireOverdueForUser(usuario.id);
+    } catch (error) {
+      this.logger.warn(
+        `Expiração sob demanda (cliente ${usuario.id}) falhou: ${(error as Error)?.message ?? error}`,
+      );
+    }
+
+    // O frete é uma consulta PAGA de rota: o que já impede o pedido é
+    // recusado antes. Conferência prévia, sem trava e sem gravar nada; a que
+    // vale é refeita dentro da transação.
+    await this.ensureOpenOrdersCount(this.prisma, usuario.id);
+    await this.applyStockConversions(
+      this.prisma,
+      lines,
+      data.conversoesConfirmadas ?? [],
+    );
+
     // Frete sempre recalculado aqui (nunca vem de uma cotação anterior)
     const cotacao = await this.calculateShippingService.execute({
       cliente: { usuarioId: usuario.id, origem: 'pedido' },
@@ -198,17 +220,6 @@ export class CreateOrderService {
     const precosAtualizados = lines.some(
       (line) => line.item.valorUnitario !== line.price.total,
     );
-
-    // Pedidos vencidos do próprio cliente expiram antes (liberam estoque e
-    // vaga no limite). Falha aqui não impede a compra: o limite é conferido
-    // de novo dentro da transação.
-    try {
-      await this.expireOrders.expireOverdueForUser(usuario.id);
-    } catch (error) {
-      this.logger.warn(
-        `Expiração sob demanda (cliente ${usuario.id}) falhou: ${(error as Error)?.message ?? error}`,
-      );
-    }
 
     for (let attempt = 1; ; attempt++) {
       try {
@@ -362,7 +373,15 @@ export class CreateOrderService {
       Prisma.sql`SELECT pg_advisory_xact_lock(${LOCK_CLIENTE_CLASSE}::int, ${usuarioId}::int)`,
     );
 
-    const abertos = await tx.order.count({
+    await this.ensureOpenOrdersCount(tx, usuarioId);
+  }
+
+  /** Só a contagem: sem a trava, serve de conferência prévia. */
+  private async ensureOpenOrdersCount(
+    db: Prisma.TransactionClient,
+    usuarioId: number,
+  ) {
+    const abertos = await db.order.count({
       where: {
         usuarioId,
         status: { in: [...OPEN_ORDER_STATUSES] },
@@ -550,7 +569,8 @@ export class CreateOrderService {
   }
 
   /**
-   * Confere o estoque das linhas pronta entrega (lido na transação). Se faltar
+   * Confere o estoque das linhas pronta entrega. Só lê: roda antes do frete
+   * (conferência prévia) e de novo na transação, que é a que vale. Se faltar
    * e o tamanho aceitar encomenda, as unidades faltantes viram sob encomenda
    * SOMENTE se o cliente confirmou exatamente essa conversão; senão 409
    * MODO_ALTERADO com o detalhe (nada é criado). Sem encomenda: 409 de estoque.
