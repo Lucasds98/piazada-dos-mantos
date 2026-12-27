@@ -50,6 +50,7 @@ import { QuoteShippingService } from '../shipping/services/quote-shipping.servic
 import { ShippingRateLimiter } from '../shipping/services/shipping-rate-limiter.service';
 import { ShippingSettingsService } from '../shipping/services/shipping-settings.service';
 import {
+  ConsultaNaoRealizadaException,
   ROUTE_DISTANCE_RESOLVER,
   RouteDistanceResolver,
 } from '../shipping/route-distance.resolver';
@@ -3172,6 +3173,16 @@ describeDb('POST /orders — integração real com o banco', () => {
           shipping.rotaError = new ServiceUnavailableException('rota');
         },
         503,
+      ],
+      [
+        'cota diária de rotas esgotada',
+        () => {
+          shipping.rotaError = new ConsultaNaoRealizadaException(
+            { statusCode: 429, code: 'COTA_DIARIA_FRETE' },
+            429,
+          );
+        },
+        429,
       ],
       [
         'provedor de CEP indisponível',

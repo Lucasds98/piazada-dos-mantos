@@ -105,8 +105,9 @@ const semNumero = (numero: string) => /^s\/?n$/i.test(numero.trim());
  *   3. CEP → localização (cidade + UF) — inexistente → 400, provedor
  *      indisponível → 503
  *   4. cidade/UF fora da cobertura → OUTRA_CIDADE (sem consultar a rota)
- *   5. distância da rota de moto, dentro do limite de consultas do cliente
- *      (senão 429) — provedor indisponível → 503 (nunca linha reta)
+ *   5. distância da rota de moto, dentro do limite de consultas do cliente e
+ *      da cota diária da loja (senão 429) — provedor indisponível → 503
+ *      (nunca linha reta)
  *   6. rota acima do limite → A_COMBINAR (antes do frete grátis)
  *   7. frete grátis, se ligado; senão, valor da faixa
  */
@@ -170,7 +171,12 @@ export class CalculateShippingService {
     const metros = await this.rateLimiter.executar(
       params.cliente,
       JSON.stringify([origem, destino]),
-      () => this.routeResolver.distanceMeters(origem, destino),
+      () =>
+        this.routeResolver.distanceMeters(
+          origem,
+          destino,
+          params.cliente.origem,
+        ),
     );
 
     // Faixa pela distância exata; o valor exibido é arredondado

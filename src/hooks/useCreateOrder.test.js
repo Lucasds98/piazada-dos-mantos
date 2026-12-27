@@ -186,6 +186,24 @@ describe("useCreateOrder — erros", () => {
     });
   });
 
+  it("429 cota diária do frete: mensagem do backend e nenhum pedido", async () => {
+    const message =
+      "Não conseguimos calcular o frete para finalizar agora, e nenhum pedido foi criado.";
+    createOrder.mockRejectedValue(
+      httpError(429, { statusCode: 429, code: "COTA_DIARIA_FRETE", message })
+    );
+    const { result } = renderHook(() => useCreateOrder());
+
+    let retorno;
+    await act(async () => {
+      retorno = await result.current.submit(DADOS);
+    });
+
+    expect(retorno.order).toBeUndefined();
+    expect(retorno.error).toEqual({ status: 429, mensagem: message });
+    expect(result.current.submitting).toBe(false);
+  });
+
   it("409 LIMITE_PEDIDOS_ABERTOS: mensagem do backend com o código", async () => {
     const error = await erroDe(
       httpError(409, {

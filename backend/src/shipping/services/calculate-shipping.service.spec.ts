@@ -326,6 +326,7 @@ describe('CalculateShippingService — rota', () => {
       expect(distanceMeters).toHaveBeenCalledWith(
         { endereco: 'Rua de Teste, 1, Curitiba/PR, 80000-000, Brasil' },
         { endereco },
+        'cotacao',
       );
     },
   );
@@ -360,7 +361,18 @@ describe('CalculateShippingService — rota de moto do Google', () => {
             uf: 'PR',
           }),
       },
-      new GoogleRoutesDistanceResolver({ apiKey: 'ficticia' }, fetchFn),
+      new GoogleRoutesDistanceResolver(
+        {
+          apiKey: 'ficticia',
+          // Fixo: fora da pausa da virada do dia
+          relogio: {
+            data: () => Date.UTC(2026, 5, 10, 19),
+            decorrido: () => 0,
+          },
+        },
+        () => Promise.resolve(),
+        fetchFn,
+      ),
       new ShippingRateLimiter(),
     );
     const quote = (subtotal: number) =>

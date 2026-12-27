@@ -47,42 +47,62 @@ Cada cotação no checkout e cada pedido que chega ao cálculo do frete, em cida
 | Moto (em uso) | Enterprise | 1.000 | US$ 15 |
 | Carro | Essentials | 10.000 | US$ 5 |
 
-Uma compra normal usa **2 consultas** (checkout e pedido); recalcular, trocar de endereço ou confirmar um novo total soma mais 1 cada. Para ficar na franquia, a cota diária precisa ser de até **32 consultas** (no máximo 16 compras por dia).
+Uma compra normal usa **2 consultas** (checkout e pedido); calcular para outro endereço, recalcular ou confirmar um novo total soma mais 1 cada. A loja se limita a **25 consultas por dia** (no máximo 775 por mês, dentro da franquia se a conta do Google não tiver outro uso da mesma categoria), o que dá cerca de 10 compras por dia.
 
 **Cobertura:** o Google lista o [Brasil](https://developers.google.com/maps/documentation/routes/coverage-two-wheeled) entre os países com rota de moto, sem detalhar cidades ou estados. O modo está em **beta**. Curitiba e a região metropolitana precisam ser validadas com consultas reais antes de publicar.
 
 Fontes: [preços](https://developers.google.com/maps/billing-and-pricing/pricing) e [categorias da Routes API](https://developers.google.com/maps/documentation/routes/usage-and-billing).
 
+### Limite diário da loja
+
+Aplicado no backend (`shipping-daily-quota.service.ts`) e gravado no banco (`shipping_route_usage`, uma linha por dia). Toda chamada ao Google reserva 1 consulta **antes**; sem reserva gravada não há chamada:
+
+- **25 consultas por dia** no total. Cotação só passa com o total abaixo de **20**; as últimas **5** ficam para finalizar pedidos;
+- vale para todas as instâncias da API e sobrevive a reinícios;
+- a consulta reservada **não é devolvida**: timeout, erro do Google e falta de rota também contam;
+- o dia vira à meia-noite do Pacífico (`America/Los_Angeles`), como a cota do Google: 5h em Brasília, ou 4h no horário de verão de lá;
+- **pausa de 6 minutos na virada**, das 23:55 às 00:01 do Pacífico, para uma consulta reservada em um dia não chegar ao Google no outro.
+
+| Situação | Resposta |
+|---|---|
+| Cota do dia esgotada | 429 `COTA_DIARIA_FRETE`; nenhum pedido é criado |
+| Pausa da virada | 429 `PAUSA_COTA_FRETE` |
+| Banco fora do ar, lento ou sem a tabela | 503, sem chamar o Google |
+
+Pedidos já criados, pagamentos, o carrinho e `OUTRA_CIDADE` não dependem da cota. Os limites também estão em um `CHECK` da tabela: mudá-los exige código **e** migration.
+
+A migration `20261227120000_shipping_route_usage` precisa ser aplicada **antes** de publicar a API; sem a tabela o frete responde 503 e nada é cobrado.
+
 ### Limite de consultas por cliente
 
 Aplicado no backend (`shipping-rate-limiter.service.ts`), por conta logada, só ao que chegaria ao Google:
 
-- até **10 consultas em 10 minutos** e **40 em 24 horas**, com contagens separadas para cotação e criação de pedido;
+- até **5 consultas em 10 minutos** e **8 em 24 horas**, com contagens separadas para cotação e criação de pedido;
+- até **10 em 24 horas** somando cotações e pedidos;
 - **5 segundos** entre cotações do mesmo destino;
-- consultas iguais e simultâneas compartilham a mesma resposta.
+- consultas iguais e simultâneas compartilham a mesma resposta;
+- o que foi recusado sem chegar ao Google (cota da loja, pausa, banco ou chave ausente) não conta para o cliente.
 
 Acima disso a API responde 429 (`LIMITE_CONSULTAS_FRETE`) com o tempo de espera; o bloqueio vence sozinho.
 
-**O controle em memória é temporário.** A contagem existe só enquanto o processo da API está no ar:
+**Este controle fica em memória.** A contagem por cliente existe só enquanto o processo da API está no ar (a da loja não: ver acima):
 
 - reiniciar ou publicar uma nova versão no Render zera a contagem de todos os clientes;
 - com mais de uma instância da API, cada uma conta separado, e o limite real se multiplica;
 - o limite é por conta: várias contas somam consultas.
 
-**A cota diária do Google Cloud é a proteção adicional** e precisa estar configurada antes de cadastrar a chave no Render. Ela vale para o projeto inteiro, independe da API e é a única que garante um teto de consultas (e de custo) por dia. Quando ela se esgota, a cotação responde 503 e ninguém finaliza pedidos até a renovação, à meia-noite do horário do Pacífico.
-
-Se a loja passar a usar mais de uma instância, a contagem deve ir para um armazenamento compartilhado.
+**A cota diária do Google Cloud é a trava definitiva** e precisa estar configurada, em 25, antes de cadastrar a chave no Render. Ela vale para o projeto inteiro, inclusive para uso da chave fora desta API, e segue o relógio do próprio Google. Quando ela se esgota, a cotação responde 503 até a renovação, à meia-noite do horário do Pacífico.
 
 No Google Cloud (feito pelo dono da conta):
 
 1. Criar um projeto e ativar o faturamento (exigência do Google).
 2. Ativar somente a **Routes API**.
 3. Criar uma chave de API restrita à Routes API. Se o plano do Render tiver IPs de saída fixos, restringir também a eles.
-4. Definir uma **cota diária** baixa para a Routes API (até 32 para não sair da franquia do modo moto) e um alerta de orçamento. O alerta só avisa; é a cota que interrompe as consultas.
+4. Definir a **cota diária** da Routes API em **25 consultas** (igual ao limite da loja) e um alerta de orçamento. O alerta só avisa; é a cota que interrompe as consultas.
 
 No Render, serviço da API → **Environment**:
 
-1. Adicionar `GOOGLE_ROUTES_API_KEY` com a chave. Opcional: `GOOGLE_ROUTES_TIMEOUT_MS` (padrão 5000).
+1. Adicionar `GOOGLE_ROUTES_API_KEY` com a chave. Opcional: `GOOGLE_ROUTES_TIMEOUT_MS` (padrão 5000, máximo 30000).
 2. Salvar, o que reinicia o serviço.
 
 A chave nunca vai para o frontend, para variáveis `REACT_APP_*` ou para o Git. Sem ela nenhuma consulta é feita e a cotação responde 503. O log do backend registra só o motivo (`Google Routes: HTTP 403.`), sem chave nem endereço.

@@ -758,6 +758,18 @@ model Setting {
   @@map("settings")
 }
 
+/// Consultas pagas de rota (frete) por dia, da loja inteira. Limites (20
+/// cotações, 25 no total) também em CHECK, criado só na migration.
+model ShippingRouteUsage {
+  /// Dia no fuso America/Los_Angeles (virada do Google)
+  dia       DateTime @id @db.Date
+  cotacoes  Int      @default(0)
+  pedidos   Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@map("shipping_route_usage")
+}
+
 enum PerfilUsuario {
   ADMIN
   CUSTOMER

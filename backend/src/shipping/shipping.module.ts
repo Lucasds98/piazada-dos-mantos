@@ -11,6 +11,7 @@ import { GoogleRoutesDistanceResolver } from './providers/google-routes-distance
 import { ROUTE_DISTANCE_RESOLVER } from './route-distance.resolver';
 import { CalculateShippingService } from './services/calculate-shipping.service';
 import { QuoteShippingService } from './services/quote-shipping.service';
+import { ShippingDailyQuota } from './services/shipping-daily-quota.service';
 import { ShippingRateLimiter } from './services/shipping-rate-limiter.service';
 import { ShippingSettingsService } from './services/shipping-settings.service';
 import { ShippingController } from './shipping.controller';
@@ -29,6 +30,7 @@ const positiveInt = (value?: string) => {
   providers: [
     ShippingSettingsService,
     ShippingRateLimiter,
+    ShippingDailyQuota,
     CalculateShippingService,
     QuoteShippingService,
     // CEP → localização: AwesomeAPI com cache em memória (ver providers/)
@@ -46,14 +48,19 @@ const positiveInt = (value?: string) => {
           },
         ),
     },
-    // Rota de motocicleta: Google Routes. Sem a chave não há chamada (503)
+    // Rota de motocicleta: Google Routes. Sem a chave ou sem reserva na cota
+    // diária da loja não há chamada
     {
       provide: ROUTE_DISTANCE_RESOLVER,
-      useFactory: () =>
-        new GoogleRoutesDistanceResolver({
-          apiKey: process.env.GOOGLE_ROUTES_API_KEY,
-          timeoutMs: positiveInt(process.env.GOOGLE_ROUTES_TIMEOUT_MS),
-        }),
+      inject: [ShippingDailyQuota],
+      useFactory: (quota: ShippingDailyQuota) =>
+        new GoogleRoutesDistanceResolver(
+          {
+            apiKey: process.env.GOOGLE_ROUTES_API_KEY,
+            timeoutMs: positiveInt(process.env.GOOGLE_ROUTES_TIMEOUT_MS),
+          },
+          (consulta) => quota.reservar(consulta),
+        ),
     },
   ],
   // Fonte única do frete, usada também na criação do pedido.

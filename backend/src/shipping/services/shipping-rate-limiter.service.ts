@@ -2,6 +2,11 @@ import { createHash } from 'node:crypto';
 
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 
+import {
+  ConsultaNaoRealizadaException,
+  type OrigemConsulta,
+} from '../route-distance.resolver';
+
 const SEGUNDO = 1000;
 const MINUTO = 60 * SEGUNDO;
 const HORA = 60 * MINUTO;
@@ -11,9 +16,15 @@ const HORA = 60 * MINUTO;
  * têm contagens separadas: quem cotou muito ainda consegue finalizar.
  */
 export const LIMITES_CONSULTA = Object.freeze([
-  { maximo: 10, janelaMs: 10 * MINUTO },
-  { maximo: 40, janelaMs: 24 * HORA },
+  { maximo: 5, janelaMs: 10 * MINUTO },
+  { maximo: 8, janelaMs: 24 * HORA },
 ]);
+
+/** Cotações e pedidos somados: uma conta não gasta a cota diária da loja. */
+export const LIMITE_COMBINADO = Object.freeze({
+  maximo: 10,
+  janelaMs: 24 * HORA,
+});
 
 /** Intervalo mínimo entre cotações do mesmo destino. */
 export const INTERVALO_MESMO_DESTINO_MS = 5 * SEGUNDO;
@@ -21,11 +32,14 @@ export const INTERVALO_MESMO_DESTINO_MS = 5 * SEGUNDO;
 /** Acima deste número de clientes em memória, os vencidos são descartados. */
 const LIMPAR_ACIMA_DE = 1000;
 
-const MAIOR_JANELA_MS = Math.max(...LIMITES_CONSULTA.map((l) => l.janelaMs));
+const MAIOR_JANELA_MS = Math.max(
+  LIMITE_COMBINADO.janelaMs,
+  ...LIMITES_CONSULTA.map((l) => l.janelaMs),
+);
 
 export interface ClienteConsulta {
   usuarioId: number;
-  origem: 'cotacao' | 'pedido';
+  origem: OrigemConsulta;
 }
 
 interface Consulta {
@@ -55,7 +69,7 @@ function tempo(ms: number) {
  *   - o mesmo destino só pode ser cotado de novo após um intervalo curto;
  *   - acima dos limites → 429 com o tempo de espera, que vence sozinho.
  *
- * Fica em memória, por processo: reinício zera a contagem e, com mais de uma
+ * O teto da loja inteira é outro: ShippingDailyQuota, gravado no banco. Fica em memória, por processo: reinício zera a contagem e, com mais de uma
  * instância da API, cada uma conta separado. Guarda só o resumo (hash) do
  * destino e nunca a resposta do provedor.
  */
@@ -79,7 +93,7 @@ export class ShippingRateLimiter {
 
     // Registra antes de consultar: requisições paralelas não furam o limite,
     // e uma consulta que falhou também conta (pode ter sido cobrada)
-    this.registrar(cliente, chave, resumo);
+    const registro = this.registrar(cliente, chave, resumo);
 
     const consulta = consultar();
 
@@ -87,6 +101,17 @@ export class ShippingRateLimiter {
 
     try {
       return await consulta;
+    } catch (error) {
+      // Cota da loja, pausa ou banco: não chegou ao provedor, o cliente não
+      // perde uma tentativa por isso
+      if (error instanceof ConsultaNaoRealizadaException) {
+        this.historico.set(
+          chave,
+          (this.historico.get(chave) ?? []).filter((c) => c !== registro),
+        );
+      }
+
+      throw error;
     } finally {
       this.emAndamento.delete(chaveConsulta);
     }
@@ -97,18 +122,26 @@ export class ShippingRateLimiter {
 
     if (this.historico.size > LIMPAR_ACIMA_DE) this.limparVencidos(agora);
 
-    const consultas = (this.historico.get(chave) ?? []).filter(
-      ({ em }) => em > agora - MAIOR_JANELA_MS,
-    );
+    const consultas = this.recentes(chave, agora);
+    const outraOrigem = cliente.origem === 'pedido' ? 'cotacao' : 'pedido';
+    const somadas = [
+      ...consultas,
+      ...this.recentes(`${outraOrigem}:${cliente.usuarioId}`, agora),
+    ].sort((a, b) => a.em - b.em);
 
     // Em cada janela, a n-ésima consulta mais recente precisa vencer; vale a
     // maior espera
-    const esperaLimite = Math.max(
-      ...LIMITES_CONSULTA.map(({ maximo, janelaMs }) => {
-        const limitante = consultas.at(-maximo);
+    const espera = (
+      lista: Consulta[],
+      { maximo, janelaMs }: { maximo: number; janelaMs: number },
+    ) => {
+      const limitante = lista.at(-maximo);
 
-        return limitante ? limitante.em + janelaMs - agora : 0;
-      }),
+      return limitante ? limitante.em + janelaMs - agora : 0;
+    };
+    const esperaLimite = Math.max(
+      espera(somadas, LIMITE_COMBINADO),
+      ...LIMITES_CONSULTA.map((limite) => espera(consultas, limite)),
     );
 
     if (esperaLimite > 0) {
@@ -127,19 +160,29 @@ export class ShippingRateLimiter {
     // confirmar um novo total ou itens sob encomenda
     if (cliente.origem === 'cotacao') {
       const ultima = consultas.findLast((c) => c.destino === destino);
-      const espera = ultima
+      const esperaDestino = ultima
         ? ultima.em + INTERVALO_MESMO_DESTINO_MS - agora
         : 0;
 
-      if (espera > 0) {
+      if (esperaDestino > 0) {
         throw this.recusa(
-          espera,
-          `Você acabou de calcular o frete para este endereço. Aguarde ${tempo(espera)} e tente novamente.`,
+          esperaDestino,
+          `Você acabou de calcular o frete para este endereço. Aguarde ${tempo(esperaDestino)} e tente novamente.`,
         );
       }
     }
 
-    this.historico.set(chave, [...consultas, { em: agora, destino }]);
+    const registro: Consulta = { em: agora, destino };
+
+    this.historico.set(chave, [...consultas, registro]);
+
+    return registro;
+  }
+
+  private recentes(chave: string, agora: number) {
+    return (this.historico.get(chave) ?? []).filter(
+      ({ em }) => em > agora - MAIOR_JANELA_MS,
+    );
   }
 
   private recusa(esperaMs: number, message: string) {

@@ -1,5 +1,6 @@
 import { HttpException, Logger } from '@nestjs/common';
 
+import { ConsultaNaoRealizadaException } from '../route-distance.resolver';
 import {
   ClienteConsulta,
   ShippingRateLimiter,
@@ -61,23 +62,23 @@ describe('ShippingRateLimiter', () => {
     await expect(executar('a')).resolves.toBe(3000);
   });
 
-  it('10 consultas passam; a 11ª em 10 minutos é recusada sem consultar', async () => {
-    await consultas(10);
+  it('5 consultas passam; a 6ª em 10 minutos é recusada sem consultar', async () => {
+    await consultas(5);
 
     await expect(recusa('novo')).resolves.toEqual({
       statusCode: 429,
       code: 'LIMITE_CONSULTAS_FRETE',
       message:
         'Você já calculou o frete muitas vezes. Tente novamente em 10 minutos ou fale com a loja pelo WhatsApp.',
-      aguardarSegundos: 590,
+      aguardarSegundos: 595,
     });
-    expect(consultar).toHaveBeenCalledTimes(10);
+    expect(consultar).toHaveBeenCalledTimes(5);
   });
 
   it('o bloqueio vence sozinho e insistir não o prolonga', async () => {
-    await consultas(10); // a 1ª há 10 s
+    await consultas(5); // a 1ª há 5 s
 
-    jest.advanceTimersByTime(10 * MINUTO - 10_000 - 1);
+    jest.advanceTimersByTime(10 * MINUTO - 5000 - 1);
     await recusa('novo');
     await recusa('novo');
     jest.advanceTimersByTime(1);
@@ -85,19 +86,48 @@ describe('ShippingRateLimiter', () => {
     await expect(executar('novo')).resolves.toBe(3000);
   });
 
-  it('40 em 24 horas: a 41ª é recusada e liberada quando a janela anda', async () => {
-    for (let i = 0; i < 4; i++) {
-      await consultas(10);
-      jest.advanceTimersByTime(10 * MINUTO);
-    }
+  it('8 em 24 horas: a 9ª é recusada e liberada quando a janela anda', async () => {
+    await consultas(5);
+    jest.advanceTimersByTime(10 * MINUTO);
+    await consultas(3);
 
     const { message } = await recusa('novo');
 
     expect(message).toContain('Tente novamente em 24 horas');
-    expect(consultar).toHaveBeenCalledTimes(40);
+    expect(consultar).toHaveBeenCalledTimes(8);
 
     jest.advanceTimersByTime(24 * HORA);
     await expect(executar('novo')).resolves.toBe(3000);
+  });
+
+  it('10 em 24 horas somando cotações e pedidos', async () => {
+    await consultas(5);
+    await consultas(3, PEDIDO);
+    jest.advanceTimersByTime(10 * MINUTO);
+    await consultas(2, PEDIDO); // 5 cotações + 5 pedidos
+
+    // Nenhum dos dois chegou a 8, mas a conta chegou a 10
+    expect((await recusa('novo', PEDIDO)).message).toContain('24 horas');
+    expect((await recusa('novo')).message).toContain('24 horas');
+    expect(consultar).toHaveBeenCalledTimes(10);
+
+    // Outra conta não é afetada
+    await expect(
+      executar('novo', { usuarioId: 2, origem: 'cotacao' }),
+    ).resolves.toBe(3000);
+  });
+
+  it('recusa sem chegar ao provedor não gasta tentativa nem exige intervalo', async () => {
+    consultar.mockRejectedValue(
+      new ConsultaNaoRealizadaException('sem cota', 429),
+    );
+
+    for (let i = 0; i < 20; i++) {
+      await expect(executar('a')).rejects.toThrow('sem cota');
+    }
+
+    consultar.mockResolvedValue(3000);
+    await expect(executar('a')).resolves.toBe(3000);
   });
 
   it('mesmo destino: espera 5 segundos; outro destino passa na hora', async () => {
@@ -134,24 +164,24 @@ describe('ShippingRateLimiter', () => {
       Array.from({ length: 30 }, (_, i) => executar(`destino ${i}`)),
     );
 
-    expect(resultados.filter((r) => r.status === 'fulfilled')).toHaveLength(10);
-    expect(consultar).toHaveBeenCalledTimes(10);
+    expect(resultados.filter((r) => r.status === 'fulfilled')).toHaveLength(5);
+    expect(consultar).toHaveBeenCalledTimes(5);
   });
 
   it('falha do provedor é repassada, conta no limite e não fica presa', async () => {
     consultar.mockRejectedValue(new Error('rota'));
 
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 5; i++) {
       await expect(executar('a')).rejects.toThrow('rota');
       jest.advanceTimersByTime(5000);
     }
 
     await recusa('a');
-    expect(consultar).toHaveBeenCalledTimes(10);
+    expect(consultar).toHaveBeenCalledTimes(5);
   });
 
   it('clientes são independentes', async () => {
-    await consultas(10);
+    await consultas(5);
     await recusa('novo');
 
     await expect(
@@ -160,20 +190,23 @@ describe('ShippingRateLimiter', () => {
   });
 
   it('esgotar as cotações não impede finalizar; o pedido tem limite próprio', async () => {
-    await consultas(10);
+    await consultas(5);
     await recusa('novo');
 
     // Reenvio imediato (confirmar novo total) não tem intervalo mínimo
-    for (let i = 0; i < 10; i++) await executar('a', PEDIDO);
+    for (let i = 0; i < 4; i++) await executar('a', PEDIDO);
+
+    // 5 cotações + 5 pedidos: vale a maior espera (a do limite somado)
+    await executar('a', PEDIDO);
 
     const { message } = await recusa('a', PEDIDO);
     expect(message).toMatch(
-      /^Foram muitas tentativas de finalizar a compra\. .*10 minutos/,
+      /^Foram muitas tentativas de finalizar a compra\. .*24 horas/,
     );
   });
 
   it('nem o log nem a resposta trazem o endereço', async () => {
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 5; i++) {
       await executar(ENDERECO);
       jest.advanceTimersByTime(5000);
     }

@@ -1,9 +1,10 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import { ConflictException, Logger, NotFoundException } from '@nestjs/common';
 import { PaymentMethod, ProductAvailability } from '@prisma/client';
 
 import { GoogleRoutesDistanceResolver } from '../../shipping/providers/google-routes-distance.resolver';
 import { CalculateShippingService } from '../../shipping/services/calculate-shipping.service';
 import { QuoteShippingService } from '../../shipping/services/quote-shipping.service';
+import { ShippingDailyQuota } from '../../shipping/services/shipping-daily-quota.service';
 import { ShippingRateLimiter } from '../../shipping/services/shipping-rate-limiter.service';
 import { ShippingSettingsService } from '../../shipping/services/shipping-settings.service';
 import { CreateOrderService } from './create-order.service';
@@ -27,6 +28,14 @@ const CEP = '80010000';
  */
 function loja() {
   const estado = { quantidade: 1, livre: 5, abertos: 0, preco: 100 };
+  // Contador da loja: a regra real está no SQL; aqui só a resposta do banco
+  const contador = jest.fn(() =>
+    Promise.resolve([{ reservado: true, pausa: false }]),
+  );
+  const quota = new ShippingDailyQuota({
+    $transaction: (fn: (tx: unknown) => unknown) =>
+      fn({ $executeRaw: () => Promise.resolve(0), $queryRaw: contador }),
+  } as never);
   const fetchFn = jest.fn<Promise<Response>, [string, RequestInit?]>(() =>
     Promise.resolve(
       new Response(JSON.stringify({ routes: [{ distanceMeters: 4000 }] })),
@@ -92,7 +101,15 @@ function loja() {
           uf: 'PR',
         }),
     },
-    new GoogleRoutesDistanceResolver({ apiKey: 'ficticia' }, fetchFn),
+    new GoogleRoutesDistanceResolver(
+      {
+        apiKey: 'ficticia',
+        // Fixo: fora da pausa da virada do dia
+        relogio: { data: () => Date.UTC(2026, 5, 10, 19), decorrido: () => 0 },
+      },
+      (consulta) => quota.reservar(consulta),
+      fetchFn,
+    ),
     new ShippingRateLimiter(),
   );
   const quote = new QuoteShippingService(
@@ -122,6 +139,7 @@ function loja() {
 
   return {
     estado,
+    contador,
     fetchFn,
     $transaction,
     carrinho: () => quote.execute(USUARIO.id, CEP),
@@ -192,6 +210,47 @@ describe('Consultas pagas de rota por compra', () => {
 
       expect(fetchFn).not.toHaveBeenCalled();
       expect($transaction).not.toHaveBeenCalled();
+    },
+  );
+
+  it('cada chamada ao Google tem a sua reserva; o carrinho não reserva', async () => {
+    const { carrinho, checkout, finalizar, contador, fetchFn } = loja();
+
+    await carrinho();
+    expect(contador).not.toHaveBeenCalled();
+
+    await checkout();
+    await finalizar(110);
+
+    expect(contador).toHaveBeenCalledTimes(2);
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ['cota do dia esgotada', { reservado: false, pausa: false }, 429],
+    ['pausa da virada', { reservado: false, pausa: true }, 429],
+    ['banco fora do ar', new Error('conexão'), 503],
+  ])(
+    '%s: nenhuma chamada e nenhum pedido, mesmo insistindo',
+    async (_caso, resposta, status) => {
+      jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+      jest.spyOn(Logger.prototype, 'error').mockImplementation();
+      const { checkout, finalizar, contador, fetchFn, $transaction } = loja();
+      contador.mockImplementation(() =>
+        resposta instanceof Error
+          ? Promise.reject(resposta)
+          : Promise.resolve([resposta]),
+      );
+
+      // Mais que o limite por conta: a recusa da loja não vira "muitas tentativas"
+      for (let i = 0; i < 12; i++) {
+        await expect(checkout()).rejects.toMatchObject({ status });
+        expect((await finalizar(110)).getStatus()).toBe(status);
+      }
+
+      expect(fetchFn).not.toHaveBeenCalled();
+      expect($transaction).not.toHaveBeenCalled();
+      jest.restoreAllMocks();
     },
   );
 
