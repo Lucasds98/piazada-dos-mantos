@@ -69,6 +69,11 @@ export const deleteVariantSize = async (
 // Imagens da variante (VariantImage)
 // ------------------------------------------------------------------
 
+// Só o envio de imagens espera mais que o timeout global (10s): inclui a
+// subida dos arquivos e o backend processa e envia uma imagem por vez. Se o
+// cliente desistir antes, o servidor NÃO aborta e as imagens podem ser salvas.
+export const VARIANT_IMAGES_UPLOAD_TIMEOUT_MS = 120000;
+
 // Envia novas imagens; substitui a galeria atual da variante
 export const uploadVariantImages = async (productId, variantId, files) => {
   const formData = new FormData();
@@ -82,6 +87,7 @@ export const uploadVariantImages = async (productId, variantId, files) => {
       headers: {
         "Content-Type": "multipart/form-data",
       },
+      timeout: VARIANT_IMAGES_UPLOAD_TIMEOUT_MS,
     }
   );
   return data;

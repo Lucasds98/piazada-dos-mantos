@@ -99,3 +99,14 @@
 
   font-weight: 600;
 }
+
+/* Envio sem confirmação do servidor: aviso com o botão de atualizar a lista */
+.variant-gallery-unconfirmed {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  gap: 8px;
+}

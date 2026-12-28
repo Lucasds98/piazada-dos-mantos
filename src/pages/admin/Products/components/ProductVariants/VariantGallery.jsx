@@ -20,6 +20,10 @@ export default function VariantGallery({ variant, api, legacyImages = 0 }) {
   const [busyImageId, setBusyImageId] = useState(null);
   const [uploadKey, setUploadKey] = useState(0);
 
+  // Último envio sem confirmação do servidor: { listReloaded } ou null
+  const [unconfirmed, setUnconfirmed] = useState(null);
+  const [checking, setChecking] = useState(false);
+
   const images = [...(variant.images ?? [])].sort(
     (a, b) => a.ordem - b.ordem || a.id - b.id
   );
@@ -34,6 +38,7 @@ export default function VariantGallery({ variant, api, legacyImages = 0 }) {
 
     try {
       setUploading(true);
+      setUnconfirmed(null);
 
       await api.uploadImages(variant.id, files.slice(0, MAX_IMAGES));
 
@@ -44,12 +49,31 @@ export default function VariantGallery({ variant, api, legacyImages = 0 }) {
     } catch (error) {
       console.error(error, error?.response?.data);
 
+      if (error?.unconfirmed) {
+        setUnconfirmed({ listReloaded: error.listReloaded });
+        toast("Envio sem confirmação. Confira as imagens antes de reenviar.", {
+          icon: "⚠️",
+          duration: 8000,
+        });
+        return;
+      }
+
       toast.error(
         getApiErrorMessage(error, "Não foi possível enviar as imagens.")
       );
     } finally {
       setUploading(false);
     }
+  }
+
+  // Só consulta a lista; não envia nada
+  async function handleCheck() {
+    setChecking(true);
+
+    const listReloaded = await api.reload();
+
+    setUnconfirmed({ listReloaded });
+    setChecking(false);
   }
 
   async function runImageAction(imageId, action, successMessage, fallback) {
@@ -160,6 +184,32 @@ export default function VariantGallery({ variant, api, legacyImages = 0 }) {
             Enviar novas imagens substituirá as imagens atuais desta versão. As
             imagens das outras versões não são alteradas.
           </span>
+        </div>
+      )}
+
+      {unconfirmed && (
+        <div className="variant-gallery-warning" role="alert">
+          <FiAlertTriangle />
+          <div className="variant-gallery-unconfirmed">
+            <strong>Não recebemos a confirmação do envio.</strong>
+            <span>
+              As imagens podem ter sido salvas ou ainda estar sendo processadas.{" "}
+              {unconfirmed.listReloaded
+                ? "A lista acima foi atualizada agora."
+                : "Não foi possível atualizar a lista acima; ela pode estar desatualizada."}{" "}
+              Aguarde cerca de um minuto, atualize a lista e confira as imagens.
+              Só envie de novo se elas não aparecerem.
+            </span>
+            <Button
+              size="sm"
+              variant="outlined"
+              loading={checking}
+              disabled={uploading}
+              onClick={handleCheck}
+            >
+              Atualizar lista
+            </Button>
+          </div>
         </div>
       )}
 
