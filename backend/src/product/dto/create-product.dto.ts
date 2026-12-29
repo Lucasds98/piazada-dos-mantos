@@ -1,6 +1,8 @@
+import { Transform } from 'class-transformer';
 import {
   IsBoolean,
   IsInt,
+  IsNotEmpty,
   IsOptional,
   IsString,
   MaxLength,
@@ -27,7 +29,12 @@ export class CreateProductDto {
   @IsString()
   sku?: string;
 
+  // Sem espaços nas pontas: "24-25-01 " não pode burlar a unicidade por time
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @IsString()
+  @IsNotEmpty()
   @MaxLength(100)
   folder!: string;
 

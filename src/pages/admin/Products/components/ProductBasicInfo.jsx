@@ -71,6 +71,7 @@ export default function ProductBasicInfo() {
           helperText="Ex.: 25-26-01, 25-26-01-f, 22-23-es..."
           {...register("folder", {
             required: "Informe o código da pasta.",
+            validate: (value) => !!value.trim() || "Informe o código da pasta.",
             maxLength: {
               value: 100,
               message: "Máximo de 100 caracteres.",

@@ -1,10 +1,19 @@
 import http from "./http";
 
+// Entrar, validar a sessão e sair esperam mais que o timeout global (10s): com
+// a API inativa, a primeira resposta só chega depois que o servidor inicia.
+// Desistir antes fazia o login falhar várias vezes seguidas.
+export const AUTH_TIMEOUT_MS = 60000;
+
 export async function login({ email, senha }) {
-  const response = await http.post("/auth/login", {
-    email,
-    senha,
-  });
+  const response = await http.post(
+    "/auth/login",
+    {
+      email,
+      senha,
+    },
+    { timeout: AUTH_TIMEOUT_MS }
+  );
 
   return response.data;
 }
@@ -20,7 +29,9 @@ export async function register({ nome, email, senha }) {
 }
 
 export async function me() {
-  const response = await http.get("/auth/me");
+  const response = await http.get("/auth/me", {
+    timeout: AUTH_TIMEOUT_MS,
+  });
   return response.data;
 }
 
@@ -36,6 +47,7 @@ export async function logout(token) {
     {
       headers: { Authorization: `Bearer ${token}` },
       skipAuthRedirect: true,
+      timeout: AUTH_TIMEOUT_MS,
     }
   );
 

@@ -10,6 +10,7 @@ import { UpdateProductDto } from '../dto/update-product.dto';
 
 import { ProductMapper } from '../mapper/product.mapper';
 import { ProductRelationsValidator } from '../validators/product-relations.validator';
+import { assertFolderAvailable, rethrowFolderConflict } from './product-folder';
 
 @Injectable()
 export class UpdateProductService {
@@ -61,20 +62,32 @@ export class UpdateProductService {
 
     await this.relationsValidator.validate(data);
 
-    const product = await this.prisma.product.update({
-      where: {
-        id,
+    // Trocar só o time ou só o código também pode gerar conflito
+    await assertFolderAvailable(
+      this.prisma,
+      {
+        teamId: data.teamId ?? exists.teamId,
+        folder: data.folder ?? exists.folder,
       },
-      data,
-      include: {
-        brand: true,
-        category: true,
-        team: true,
-        season: true,
-        competition: true,
-        supplier: true,
-      },
-    });
+      id,
+    );
+
+    const product = await this.prisma.product
+      .update({
+        where: {
+          id,
+        },
+        data,
+        include: {
+          brand: true,
+          category: true,
+          team: true,
+          season: true,
+          competition: true,
+          supplier: true,
+        },
+      })
+      .catch(rethrowFolderConflict);
 
     return ProductMapper.toResponse(product);
   }

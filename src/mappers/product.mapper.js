@@ -34,7 +34,7 @@ export function toProductPayload(product) {
     descricao: product.descricao ?? null,
     descricaoCurta: product.descricaoCurta ?? null,
     sku: product.sku ?? null,
-    folder: product.folder,
+    folder: product.folder.trim(),
 
     brandId: product.brandId,
     categoryId: product.categoryId,

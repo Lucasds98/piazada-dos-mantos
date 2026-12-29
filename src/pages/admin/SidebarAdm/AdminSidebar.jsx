@@ -2,9 +2,10 @@ import "./AdminSidebar.css";
 
 import { useEffect, useRef } from "react";
 import { NavLink } from "react-router-dom";
-import { FiX } from "react-icons/fi";
+import { FiLogOut, FiX } from "react-icons/fi";
 
 import adminMenu from "../../../config/adminMenu";
+import useAuth from "../../../hooks/useAuth";
 
 /**
  * Navegação do admin (itens em config/adminMenu.js).
@@ -16,6 +17,9 @@ import adminMenu from "../../../config/adminMenu";
 export default function AdminSidebar({ id, compacto, aberto, onFechar }) {
   const asideRef = useRef(null);
   const fecharRef = useRef(null);
+
+  // Sair desmonta o painel: o PrivateRoute leva ao login
+  const { logout } = useAuth();
 
   // Ao abrir, o foco entra no menu
   useEffect(() => {
@@ -103,6 +107,19 @@ export default function AdminSidebar({ id, compacto, aberto, onFechar }) {
           </div>
         ))}
       </nav>
+
+      <div className="admin-sidebar-rodape">
+        <button
+          type="button"
+          className="admin-sidebar-sair"
+          title={trilho ? "Sair" : undefined}
+          onClick={logout}
+        >
+          <FiLogOut aria-hidden="true" />
+
+          <span className="admin-sidebar-label">Sair</span>
+        </button>
+      </div>
     </aside>
   );
 }

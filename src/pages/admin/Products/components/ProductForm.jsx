@@ -5,7 +5,9 @@ import { FiArrowLeft, FiSave } from "react-icons/fi";
 import toast from "react-hot-toast";
 
 import useProductForm from "../../../../hooks/product/useProductForm";
-import useProductActions from "../../../../hooks/product/useProductActions";
+import useProductActions, {
+  PASTA_DUPLICADA,
+} from "../../../../hooks/product/useProductActions";
 import { toProductFormValues } from "../../../../mappers/product.mapper";
 
 import { Button, Container, FormSection } from "../../../../components/Ui";
@@ -36,7 +38,14 @@ export default function ProductForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product]);
 
-  const { create, update } = useProductActions();
+  const { create, update, isFolderTaken } = useProductActions();
+
+  // Mostra o conflito no próprio campo, com o foco nele
+  function avisarPastaDuplicada(message) {
+    methods.setError("folder", { type: "duplicada", message });
+    methods.setFocus("folder");
+    toast.error(message);
+  }
 
   async function onSubmit(data) {
     const isEdit = mode === "edit" && product;
@@ -44,6 +53,13 @@ export default function ProductForm({
     let savedProduct;
 
     try {
+      const pasta = { teamId: data.teamId, folder: data.folder.trim() };
+
+      if (await isFolderTaken(pasta, isEdit ? product.id : undefined)) {
+        avisarPastaDuplicada(PASTA_DUPLICADA);
+        return;
+      }
+
       if (isEdit) {
         savedProduct = await update(product.id, data);
       } else {
@@ -54,6 +70,11 @@ export default function ProductForm({
       console.error(error, error?.response?.data);
 
       const apiMessage = error?.response?.data?.message;
+
+      if (error?.response?.data?.code === "PASTA_DUPLICADA") {
+        avisarPastaDuplicada(apiMessage);
+        return;
+      }
 
       toast.error(
         (typeof apiMessage === "string" && apiMessage) ||

@@ -22,13 +22,27 @@ http.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+// A requisição usou o token que está salvo agora (ou nenhum dos dois existe)
+function isCurrentSession(config) {
+  const token = localStorage.getItem("token");
+  const enviado = config?.headers?.Authorization;
+
+  return token ? enviado === `Bearer ${token}` : !enviado;
+}
+
 // Trata respostas de erro (token expirado, inválido, etc.)
 http.interceptors.response.use(
   (response) => response,
   (error) => {
     // skipAuthRedirect: o logout trata o próprio 401 (token já invalidado);
     // não redireciona nem apaga um token de um login feito logo depois
-    if (error.response?.status === 401 && !error.config?.skipAuthRedirect) {
+    // Só a sessão atual é encerrada: um 401 atrasado de uma sessão anterior
+    // não pode apagar o token de um login feito depois
+    if (
+      error.response?.status === 401 &&
+      !error.config?.skipAuthRedirect &&
+      isCurrentSession(error.config)
+    ) {
       console.warn("Sessão expirada. Redirecionando para login...");
 
       localStorage.removeItem("token");

@@ -6,6 +6,7 @@ import "./Login.css";
 
 import useAuth from "../../hooks/useAuth";
 import { getSafeRedirect } from "../../utils/authRedirect";
+import getLoginErrorMessage from "../../utils/loginError";
 import { DESTINO_APOS_LOGIN, MODO_MANUTENCAO } from "../../config/maintenance";
 
 import AuthLayout from "../../components/auth/AuthLayout";
@@ -17,6 +18,9 @@ import {
   Checkbox,
   Button,
 } from "../../components/Ui";
+
+// Depois disto, avisa que o servidor ainda está respondendo
+const AVISO_DEMORA_MS = 8000;
 
 export default function Login() {
   const navigate = useNavigate();
@@ -31,6 +35,18 @@ export default function Login() {
 
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [demorando, setDemorando] = useState(false);
+
+  useEffect(() => {
+    if (!loading) return undefined;
+
+    const timer = setTimeout(() => setDemorando(true), AVISO_DEMORA_MS);
+
+    return () => {
+      clearTimeout(timer);
+      setDemorando(false);
+    };
+  }, [loading]);
 
   useEffect(() => {
     const rememberedEmail = localStorage.getItem("rememberEmail");
@@ -85,7 +101,7 @@ export default function Login() {
         replace: true,
       });
     } catch (err) {
-      toast.error(err?.response?.data?.message || "E-mail ou senha inválidos.");
+      toast.error(getLoginErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -144,6 +160,13 @@ export default function Login() {
           >
             Entrar
           </Button>
+
+          {demorando && (
+            <p className="login-demora" role="status">
+              O servidor está demorando para responder. Isso pode levar até um
+              minuto; aguarde.
+            </p>
+          )}
         </form>
 
         {/* Cadastro público fora do ar durante a manutenção */}
