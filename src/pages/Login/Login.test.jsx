@@ -94,3 +94,87 @@ test("login bem-sucedido volta para a origem", async () => {
     "Teste@1234"
   );
 });
+
+describe("avisos do formulário", () => {
+  const email = () => screen.getByLabelText("E-mail");
+  const senha = () => screen.getByLabelText("Senha");
+  const entrar = () =>
+    userEvent.click(screen.getByRole("button", { name: "Entrar" }));
+
+  beforeEach(() => {
+    localStorage.clear();
+    jest.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  afterEach(() => console.error.mockRestore());
+
+  test("campos vazios: aviso em cada campo, foco no primeiro e sem envio", () => {
+    renderLogin("/login");
+    entrar();
+
+    expect(screen.getByText("Informe seu e-mail.")).toBeInTheDocument();
+    expect(screen.getByText("Informe sua senha.")).toBeInTheDocument();
+    expect(email()).toHaveFocus();
+    expect(email()).toHaveAttribute("aria-invalid", "true");
+    expect(login).not.toHaveBeenCalled();
+  });
+
+  test("e-mail fora do formato: avisa sem enviar", () => {
+    renderLogin("/login");
+    userEvent.type(email(), "ficticio");
+    userEvent.type(senha(), "Teste@1234");
+    entrar();
+
+    expect(screen.getByText(/formato nome@site.com/)).toBeInTheDocument();
+    expect(login).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    [
+      "credenciais recusadas: mensagem da API",
+      {
+        response: { status: 401, data: { message: "Credenciais inválidas." } },
+      },
+      "Credenciais inválidas.",
+    ],
+    [
+      "sem conexão: não culpa a senha",
+      new Error("Network Error"),
+      /Não foi possível conectar ao servidor/,
+    ],
+  ])("%s", async (_nome, erro, mensagem) => {
+    login.mockRejectedValueOnce(erro);
+    renderLogin("/login");
+    userEvent.type(email(), "ficticio@piazada-teste.invalid");
+    userEvent.type(senha(), "Teste@1234");
+    entrar();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(mensagem);
+    expect(senha()).toHaveValue("Teste@1234");
+
+    // Corrigir o campo tira o aviso
+    userEvent.type(senha(), "5");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  test("enviando: botão ocupado e sem segundo envio", async () => {
+    let concluir;
+    login.mockReturnValueOnce(
+      new Promise((resolve) => {
+        concluir = resolve;
+      })
+    );
+    renderLogin("/login");
+    userEvent.type(email(), "ficticio@piazada-teste.invalid");
+    userEvent.type(senha(), "Teste@1234");
+    entrar();
+
+    const botao = await screen.findByRole("button", { name: "Entrando..." });
+    expect(botao).toBeDisabled();
+    userEvent.click(botao);
+    expect(login).toHaveBeenCalledTimes(1);
+
+    concluir();
+    expect(await screen.findByText(/^Página: /)).toBeInTheDocument();
+  });
+});

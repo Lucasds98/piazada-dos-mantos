@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { FiMenu } from "react-icons/fi";
 
+import "../styles/admin-theme.css";
 import "./adminLayout.css";
 import AdminSidebar from "../pages/admin/SidebarAdm/AdminSidebar";
 import adminMenu from "../config/adminMenu";

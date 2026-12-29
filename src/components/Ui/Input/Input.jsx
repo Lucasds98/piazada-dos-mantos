@@ -22,7 +22,11 @@ const Input = forwardRef(
           fullWidth ? "mantos-input-wrapper--full" : ""
         } ${className}`}
       >
-        {label && <label className="mantos-input-label">{label}</label>}
+        {label && (
+          <label className="mantos-input-label" htmlFor={props.id}>
+            {label}
+          </label>
+        )}
 
         <div
           className={`mantos-input-container ${

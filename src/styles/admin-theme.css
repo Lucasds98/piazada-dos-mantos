@@ -1,0 +1,320 @@
+/*
+ * Identidade visual do painel (estádio à noite). Tudo fica sob .admin-layout:
+ * os componentes de Ui são os mesmos da loja, que não é alterada por aqui.
+ *
+ * Não use transform, filter ou backdrop-filter em elementos que envolvem as
+ * páginas: os modais são position: fixed e ficariam presos dentro deles.
+ */
+
+.admin-layout {
+  --adm-fundo: #070a12;
+  --adm-superficie: #10141f;
+  --adm-superficie-alta: #171c29;
+  --adm-campo: #0c101a;
+
+  --adm-linha: rgba(255, 255, 255, 0.08);
+  --adm-linha-forte: rgba(255, 255, 255, 0.16);
+
+  --adm-texto: #f5f7fa;
+  --adm-texto-suave: #b4bdcc;
+  --adm-texto-fraco: #8f9bae;
+
+  --adm-vermelho: #d61f26;
+  --adm-vermelho-claro: #ff4b53;
+  --adm-vermelho-fundo: rgba(214, 31, 38, 0.14);
+  --adm-foco: #ff8a90;
+
+  --adm-raio: 16px;
+  --adm-raio-campo: 10px;
+
+  background: var(--adm-fundo);
+  color: var(--adm-texto);
+}
+
+/* FUNDO: luz dos refletores e gramado, parados (não custa nada ao rolar) */
+
+.admin-layout::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse 55% 42% at 82% -8%,
+      rgba(255, 250, 225, 0.1),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 50% 46% at 36% -14%,
+      rgba(214, 31, 38, 0.2),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 80% 28% at 60% 108%,
+      rgba(34, 197, 94, 0.09),
+      transparent 70%
+    );
+}
+
+/* TÍTULOS DAS PÁGINAS */
+
+.admin-layout .entity-title h1 {
+  color: var(--adm-texto);
+
+  font-size: clamp(26px, 2.6vw, 34px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+
+.admin-layout .entity-title p {
+  max-width: 70ch;
+
+  color: var(--adm-texto-suave);
+}
+
+/* CARTÕES */
+
+.admin-layout .mantos-card {
+  border-color: var(--adm-linha);
+  border-radius: var(--adm-raio);
+
+  background: linear-gradient(
+    180deg,
+    var(--adm-superficie-alta) 0%,
+    var(--adm-superficie) 160px
+  );
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.32);
+}
+
+/* CAMPOS: mesma altura, borda e foco em todos */
+
+.admin-layout .mantos-search,
+.admin-layout .mantos-select,
+.admin-layout .mantos-input-container,
+.admin-layout .mantos-password-container,
+.admin-layout .entity-pagination-select {
+  border-color: var(--adm-linha-forte);
+  border-radius: var(--adm-raio-campo);
+
+  background-color: var(--adm-campo);
+}
+
+.admin-layout .mantos-search,
+.admin-layout .mantos-select,
+.admin-layout .mantos-input-container {
+  height: 46px;
+}
+
+.admin-layout .mantos-search:hover,
+.admin-layout .mantos-select:hover:not(:disabled),
+.admin-layout .mantos-input-container:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.admin-layout .mantos-search:focus-within,
+.admin-layout .mantos-select:focus,
+.admin-layout .mantos-input-container:focus-within,
+.admin-layout .mantos-password-container:focus-within,
+.admin-layout .entity-pagination-select:focus-visible {
+  border-color: var(--adm-vermelho-claro);
+
+  box-shadow: 0 0 0 3px rgba(214, 31, 38, 0.24);
+}
+
+.admin-layout .mantos-search__icon,
+.admin-layout .mantos-search__input::placeholder,
+.admin-layout .mantos-input::placeholder,
+.admin-layout .mantos-password-input::placeholder {
+  color: var(--adm-texto-fraco);
+}
+
+.admin-layout .mantos-search:focus-within .mantos-search__icon {
+  color: var(--adm-vermelho-claro);
+}
+
+/* Lista aberta do select nativo */
+.admin-layout option {
+  background: var(--adm-superficie-alta);
+  color: var(--adm-texto);
+}
+
+/* BOTÕES */
+
+.admin-layout .ui-button {
+  border-radius: var(--adm-raio-campo);
+
+  letter-spacing: 0;
+}
+
+.admin-layout .ui-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.admin-layout .ui-button--md {
+  height: 46px;
+}
+
+.admin-layout .ui-button--primary.ui-button--contained {
+  background: linear-gradient(180deg, #e3262e, #c2181f);
+  box-shadow: 0 8px 22px rgba(214, 31, 38, 0.28);
+}
+
+.admin-layout .ui-button--primary.ui-button--contained:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ef2d37, #d01c23);
+  box-shadow: 0 12px 30px rgba(214, 31, 38, 0.4);
+}
+
+.admin-layout .ui-button--outlined.ui-button--primary,
+.admin-layout .ui-button--text.ui-button--primary {
+  color: #ff8a90;
+}
+
+.admin-layout .ui-button:focus-visible,
+.admin-layout .table-action:focus-visible,
+.admin-layout .mantos-modal-close:focus-visible,
+.admin-layout .mantos-pagination button:focus-visible {
+  outline: 2px solid var(--adm-foco);
+  outline-offset: 2px;
+}
+
+/* PAGINAÇÃO */
+
+.admin-layout .mantos-pagination-btn,
+.admin-layout .mantos-pagination-page {
+  border: 1px solid var(--adm-linha);
+
+  background: var(--adm-superficie-alta);
+
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-layout .mantos-pagination-btn:hover:not(:disabled),
+.admin-layout .mantos-pagination-page:hover {
+  border-color: var(--adm-linha-forte);
+
+  background: #222939;
+}
+
+.admin-layout .mantos-pagination-page--active {
+  border-color: var(--adm-vermelho);
+
+  background: var(--adm-vermelho);
+}
+
+/* MODAIS E GAVETAS */
+
+.admin-layout .mantos-modal-overlay,
+.admin-layout .mantos-drawer-backdrop {
+  /* Mais escuro no lugar do desfoque, que pesa em computadores modestos */
+  background: rgba(3, 5, 10, 0.82);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.admin-layout .mantos-modal,
+.admin-layout .mantos-drawer {
+  border-color: var(--adm-linha-forte);
+
+  background: linear-gradient(
+    180deg,
+    var(--adm-superficie-alta) 0%,
+    var(--adm-superficie) 180px
+  );
+}
+
+/* Fio vermelho no topo: a mesma assinatura do cartão de login */
+.admin-layout .mantos-modal::before,
+.admin-layout .mantos-drawer::before {
+  height: 2px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--adm-vermelho-claro),
+    transparent
+  );
+}
+
+.admin-layout .mantos-modal-title {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* Campos empilhados direto no formulário do modal */
+.admin-layout .mantos-modal form > [class*="-wrapper"] + [class*="-wrapper"] {
+  margin-top: 16px;
+}
+
+/* CARREGANDO: luz passando sobre a superfície do painel */
+
+.admin-layout .mantos-skeleton {
+  background: linear-gradient(90deg, #171c29 30%, #2a3244 50%, #171c29 70%);
+  background-size: 300% 100%;
+}
+
+/* ESTADO VAZIO: círculo central do campo atrás do ícone */
+
+.admin-layout .mantos-empty-state__icon {
+  position: relative;
+
+  border: 2px solid var(--adm-linha-forte);
+
+  background: var(--adm-superficie-alta);
+  color: var(--adm-texto-suave);
+}
+
+.admin-layout .mantos-empty-state__icon::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  width: 260px;
+  height: 2px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--adm-linha-forte) 32% 68%,
+    transparent
+  );
+
+  transform: translate(-50%, -50%);
+  z-index: -1;
+}
+
+.admin-layout .mantos-empty-state__title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.admin-layout .mantos-empty-state__description {
+  color: var(--adm-texto-suave);
+}
+
+/* ENTRADA DA PÁGINA: só opacidade (ver aviso no topo) e uma vez por tela */
+
+.admin-layout .admin-content > * {
+  animation: adm-entrada 0.32s ease-out;
+}
+
+@keyframes adm-entrada {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-layout *,
+  .admin-layout *::before,
+  .admin-layout *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

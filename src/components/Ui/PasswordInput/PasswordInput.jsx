@@ -18,7 +18,11 @@ export default function PasswordInput({
         fullWidth ? "mantos-password-wrapper--full" : ""
       } ${className}`}
     >
-      {label && <label className="mantos-password-label">{label}</label>}
+      {label && (
+        <label className="mantos-password-label" htmlFor={props.id}>
+          {label}
+        </label>
+      )}
 
       <div
         className={`mantos-password-container ${
@@ -34,6 +38,7 @@ export default function PasswordInput({
         <button
           type="button"
           className="mantos-password-toggle"
+          aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
           onClick={() => setShowPassword(!showPassword)}
         >
           {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}

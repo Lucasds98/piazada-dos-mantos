@@ -57,10 +57,12 @@ export default function EntityTable({
 
             <th
               style={{
-                width: 90,
+                width: 120,
                 textAlign: "center",
               }}
-            ></th>
+            >
+              Ações
+            </th>
           </tr>
         </thead>
 
@@ -84,6 +86,7 @@ export default function EntityTable({
                     type="button"
                     className="table-action edit"
                     title="Editar"
+                    aria-label="Editar"
                     onClick={() => onEdit?.(row)}
                   >
                     <FiEdit2 />
@@ -93,6 +96,7 @@ export default function EntityTable({
                     type="button"
                     className="table-action delete"
                     title="Excluir"
+                    aria-label="Excluir"
                     onClick={() => onDelete?.(row)}
                   >
                     <FiTrash2 />

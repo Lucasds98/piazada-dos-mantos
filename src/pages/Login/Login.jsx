@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
+import { FiAlertTriangle } from "react-icons/fi";
 
 import "./Login.css";
 
 import useAuth from "../../hooks/useAuth";
 import { getSafeRedirect } from "../../utils/authRedirect";
+import getApiErrorMessage from "../../utils/getApiErrorMessage";
 import { DESTINO_APOS_LOGIN, MODO_MANUTENCAO } from "../../config/maintenance";
 
 import AuthLayout from "../../components/auth/AuthLayout";
+import SoccerBall from "../../components/StadiumScene/SoccerBall";
 
 import {
   Card,
@@ -32,6 +35,9 @@ export default function Login() {
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  // { email, senha }: mensagem de cada campo; { geral }: erro do envio
+  const [errors, setErrors] = useState({});
+
   useEffect(() => {
     const rememberedEmail = localStorage.getItem("rememberEmail");
 
@@ -52,18 +58,28 @@ export default function Login() {
       ...prev,
       [name]: value,
     }));
+
+    setErrors({});
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
 
+    const { email, senha } = e.currentTarget.elements;
+    const invalid = {};
+
     if (!form.email.trim()) {
-      toast.error("Informe seu e-mail.");
-      return;
+      invalid.email = "Informe seu e-mail.";
+    } else if (email.validity.typeMismatch) {
+      invalid.email = "Confira o e-mail: ele deve ter o formato nome@site.com.";
     }
 
-    if (!form.senha.trim()) {
-      toast.error("Informe sua senha.");
+    if (!form.senha.trim()) invalid.senha = "Informe sua senha.";
+
+    setErrors(invalid);
+
+    if (invalid.email || invalid.senha) {
+      (invalid.email ? email : senha).focus();
       return;
     }
 
@@ -85,7 +101,11 @@ export default function Login() {
         replace: true,
       });
     } catch (err) {
-      toast.error(err?.response?.data?.message || "E-mail ou senha inválidos.");
+      setErrors({
+        geral: err?.response
+          ? getApiErrorMessage(err, "E-mail ou senha inválidos.")
+          : "Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.",
+      });
     } finally {
       setLoading(false);
     }
@@ -98,8 +118,15 @@ export default function Login() {
       subtitle="Entre na sua conta para acessar seus pedidos, favoritos e muito mais."
     >
       <Card className="login-card">
-        <form className="login-form" onSubmit={handleSubmit} autoComplete="on">
+        {/* noValidate: os avisos aparecem junto de cada campo */}
+        <form
+          className="login-form"
+          onSubmit={handleSubmit}
+          autoComplete="on"
+          noValidate
+        >
           <Input
+            id="login-email"
             label="E-mail"
             name="email"
             type="email"
@@ -107,18 +134,24 @@ export default function Login() {
             value={form.email}
             onChange={handleChange}
             autoComplete="email"
+            error={errors.email}
+            aria-invalid={Boolean(errors.email)}
             required
             fullWidth
             autoFocus
           />
 
           <PasswordInput
+            id="login-senha"
             label="Senha"
             name="senha"
             placeholder="Digite sua senha"
             value={form.senha}
             onChange={handleChange}
             autoComplete="current-password"
+            error={Boolean(errors.senha)}
+            helperText={errors.senha}
+            aria-invalid={Boolean(errors.senha)}
             required
             fullWidth
           />
@@ -135,14 +168,29 @@ export default function Login() {
             </Link>
           </div>
 
+          {errors.geral && (
+            <p className="login-erro" role="alert">
+              <FiAlertTriangle aria-hidden="true" />
+              <span>{errors.geral}</span>
+            </p>
+          )}
+
           <Button
             type="submit"
-            loading={loading}
+            className="login-entrar"
             disabled={loading}
+            aria-busy={loading}
             fullWidth
             size="lg"
           >
-            Entrar
+            {loading ? (
+              <span className="login-enviando">
+                <SoccerBall className="login-bola" />
+                Entrando...
+              </span>
+            ) : (
+              "Entrar"
+            )}
           </Button>
         </form>
 

@@ -5,6 +5,7 @@ import { NavLink } from "react-router-dom";
 import { FiX } from "react-icons/fi";
 
 import adminMenu from "../../../config/adminMenu";
+import logo from "../../../assets/logos/logo-192.webp";
 
 /**
  * Navegação do admin (itens em config/adminMenu.js).
@@ -65,7 +66,10 @@ export default function AdminSidebar({ id, compacto, aberto, onFechar }) {
       {...(aberto && { role: "dialog", "aria-modal": "true" })}
     >
       <div className="admin-sidebar-topo">
-        <span className="admin-sidebar-marca">Piazada Admin</span>
+        <span className="admin-sidebar-marca">
+          <img src={logo} alt="" width="40" height="40" />
+          <span className="admin-sidebar-label">Piazada Admin</span>
+        </span>
 
         <button
           ref={fecharRef}
