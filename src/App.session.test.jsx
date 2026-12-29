@@ -300,8 +300,8 @@ describe("Mensagens do login", () => {
     await abrir("/login");
     await entrar("senha-errada");
 
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith("E-mail ou senha inválidos.")
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "E-mail ou senha inválidos."
     );
     expect(localStorage.getItem("token")).toBeNull();
     expect(window.location.pathname).toBe("/login");
@@ -315,12 +315,7 @@ describe("Mensagens do login", () => {
     await abrir("/login");
     await entrar();
 
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith(
-        expect.stringContaining(mensagem)
-      )
-    );
-    expect(toast.error).toHaveBeenCalledTimes(1);
+    expect(await screen.findByRole("alert")).toHaveTextContent(mensagem);
   });
 
   test("servidor fora do ar (502) não é tratado como senha errada", async () => {
@@ -328,10 +323,8 @@ describe("Mensagens do login", () => {
     await abrir("/login");
     await entrar();
 
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith(
-        expect.stringContaining("O servidor não conseguiu concluir o login")
-      )
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "O servidor não conseguiu concluir o login"
     );
   });
 

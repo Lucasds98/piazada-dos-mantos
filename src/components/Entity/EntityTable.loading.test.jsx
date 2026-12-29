@@ -82,7 +82,7 @@ describe("EntityTable — estados de carregamento", () => {
     const cabecalhos = screen
       .getAllByRole("columnheader")
       .map((th) => th.textContent);
-    expect(cabecalhos).toEqual(["Nome", "Sigla", "Status", ""]);
+    expect(cabecalhos).toEqual(["Nome", "Sigla", "Status", "Ações"]);
     expect(skeletonRows()).toHaveLength(5);
     expect(screen.queryByText("Carregando...")).not.toBeInTheDocument();
     expect(

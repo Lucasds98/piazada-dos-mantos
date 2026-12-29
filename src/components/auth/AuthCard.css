@@ -2,193 +2,224 @@
   position: relative;
 
   width: 100%;
-  max-width: 460px;
+  padding: clamp(26px, 4vw, 40px);
 
-  padding: 42px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
 
-  border-radius: 28px;
-
-  background: rgba(17, 24, 39, 0.88);
-
-  border: 1px solid rgba(255, 255, 255, 0.08);
-
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-
+  background: linear-gradient(
+    180deg,
+    rgba(16, 20, 32, 0.9),
+    rgba(9, 12, 21, 0.94)
+  );
   box-shadow:
-    0 30px 60px rgba(0, 0, 0, 0.45),
-    0 0 0 1px rgba(255, 255, 255, 0.03);
+    0 40px 90px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 
-  transition: all 0.35s ease;
+  animation: auth-card-entrada 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-.auth-card:hover {
-  transform: translateY(-3px);
-
-  box-shadow:
-    0 40px 70px rgba(0, 0, 0, 0.55),
-    0 0 0 1px rgba(212, 175, 55, 0.12);
-}
-
-/* ==========================
-   LOGO
-========================== */
-
-.auth-card-logo {
+/* Fio vermelho no topo do cartão */
+.auth-card::before {
+  content: "";
   position: absolute;
+  top: -1px;
+  right: 24px;
+  left: 24px;
 
-  top: 28px;
-  right: 28px;
+  height: 2px;
 
-  width: 62px;
+  background: linear-gradient(90deg, transparent, #ff4b53, transparent);
 
-  user-select: none;
-  pointer-events: none;
-
-  opacity: 0.95;
-
-  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35));
-
-  transition: 0.3s;
+  animation: auth-card-fio 0.9s 0.45s ease-out both;
 }
 
-.auth-card:hover .auth-card-logo {
-  transform: scale(1.05);
-}
-
-/* ==========================
-   HEADER
-========================== */
+/* HEADER */
 
 .auth-card-header {
-  margin-bottom: 36px;
-
-  text-align: left;
-
-  padding-right: 80px;
+  margin-bottom: 28px;
 }
 
-.auth-card-header h2 {
+.auth-card-logo {
+  display: block;
+
+  width: 64px;
+  height: 64px;
+  margin-bottom: 20px;
+
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 5px rgba(214, 31, 38, 0.12),
+    0 12px 34px rgba(214, 31, 38, 0.35);
+  object-fit: cover;
+}
+
+.auth-card-header h1 {
   margin: 0;
 
   color: #fff;
 
-  font-size: 34px;
+  font-size: clamp(26px, 3vw, 34px);
   font-weight: 800;
-
-  letter-spacing: -0.5px;
-
-  line-height: 1.15;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .auth-card-header p {
-  margin-top: 12px;
+  margin: 10px 0 0;
 
-  color: rgba(255, 255, 255, 0.7);
-
-  font-size: 16px;
-
-  line-height: 1.7;
-}
-
-/* ==========================
-   BODY
-========================== */
-
-.auth-card-body {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.auth-card-body form {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.auth-card-body button {
-  margin-top: 8px;
-}
-
-/* ==========================
-   FOOTER
-========================== */
-
-.auth-card-footer {
-  margin-top: 32px;
-
-  text-align: center;
+  color: #c7cfdb;
 
   font-size: 15px;
-
-  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.6;
 }
 
-.auth-card-footer a {
-  color: #d4af37;
+/* Dentro do cartão, o Card das telas não desenha outra caixa */
+.auth-card-body .mantos-card {
+  overflow: visible;
 
-  text-decoration: none;
+  padding: 0;
 
-  font-weight: 700;
+  border: 0;
+  border-radius: 0;
 
-  transition: 0.25s;
+  background: none;
+  box-shadow: none;
 }
 
-.auth-card-footer a:hover {
-  color: #f4d76b;
+.auth-card-body .mantos-card::before {
+  display: none;
 }
 
-/* ==========================
-   RESPONSIVO
-========================== */
+/* CAMPOS: os dois tipos com a mesma altura e o mesmo foco */
 
-@media (max-width: 992px) {
-  .auth-card {
-    max-width: 100%;
+.auth-card .mantos-input-label,
+.auth-card .mantos-password-label {
+  color: #dfe4ec;
 
-    padding: 36px 28px;
+  font-size: 14px;
+  font-weight: 600;
+}
 
-    border-radius: 22px;
+.auth-card .mantos-input-container,
+.auth-card .mantos-password-container {
+  height: 52px;
+
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+
+  background: rgba(255, 255, 255, 0.045);
+
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.auth-card .mantos-input-container:hover,
+.auth-card .mantos-password-container:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.auth-card .mantos-input-container:focus-within,
+.auth-card .mantos-password-container:focus-within {
+  border-color: #ff4b53;
+
+  background: rgba(214, 31, 38, 0.07);
+  box-shadow: 0 0 0 4px rgba(214, 31, 38, 0.2);
+}
+
+.auth-card .mantos-input-container--error,
+.auth-card .mantos-password-container--error {
+  border-color: #ff6b72;
+}
+
+.auth-card .mantos-input::placeholder,
+.auth-card .mantos-password-input::placeholder {
+  color: #8f9bae;
+}
+
+/* Preenchimento automático do navegador sem o fundo claro */
+.auth-card input:-webkit-autofill {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  transition: background-color 99999s;
+}
+
+.auth-card .mantos-input-helper--error,
+.auth-card .mantos-password-helper--error {
+  color: #ff9ca1;
+
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.auth-card .mantos-password-toggle:focus-visible,
+.auth-card a:focus-visible {
+  border-radius: 8px;
+  outline: 2px solid #ff8a90;
+  outline-offset: 2px;
+}
+
+@keyframes auth-card-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.985);
   }
+}
 
-  .auth-card-logo {
-    top: 24px;
-    right: 24px;
-
-    width: 56px;
-  }
-
-  .auth-card-header {
-    padding-right: 70px;
+@keyframes auth-card-fio {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
   }
 }
 
 @media (max-width: 576px) {
   .auth-card {
-    padding: 28px 22px;
-
-    border-radius: 18px;
+    border-radius: 20px;
   }
 
   .auth-card-logo {
-    width: 48px;
+    width: 54px;
+    height: 54px;
+    margin-bottom: 16px;
+  }
+}
 
-    top: 18px;
-    right: 18px;
+/* Notebook com a janela baixa: o botão de entrar cabe sem rolar */
+@media (min-width: 993px) and (max-height: 760px) {
+  .auth-card {
+    padding: 26px 34px;
   }
 
   .auth-card-header {
-    margin-bottom: 28px;
-
-    padding-right: 60px;
+    min-height: 56px;
+    margin-bottom: 18px;
+    padding-right: 76px;
   }
 
-  .auth-card-header h2 {
-    font-size: 28px;
+  .auth-card-logo {
+    position: absolute;
+    top: 26px;
+    right: 34px;
+
+    width: 56px;
+    height: 56px;
+    margin: 0;
   }
 
-  .auth-card-header p {
-    font-size: 15px;
+  .auth-card .mantos-input-container,
+  .auth-card .mantos-password-container {
+    height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-card,
+  .auth-card::before {
+    animation: none;
   }
 }

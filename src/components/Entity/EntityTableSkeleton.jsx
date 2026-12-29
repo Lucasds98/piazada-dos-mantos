@@ -32,7 +32,7 @@ export default function EntityTableSkeleton({
                 </th>
               ))}
 
-              <th style={{ width: 90, textAlign: "center" }}></th>
+              <th style={{ width: 120, textAlign: "center" }}>Ações</th>
             </tr>
           </thead>
 
@@ -61,8 +61,8 @@ export default function EntityTableSkeleton({
 
                 <td>
                   <div className="entity-actions">
-                    <Skeleton width={34} height={34} radius={10} />
-                    <Skeleton width={34} height={34} radius={10} />
+                    <Skeleton width={36} height={36} radius={8} />
+                    <Skeleton width={36} height={36} radius={8} />
                   </div>
                 </td>
               </tr>

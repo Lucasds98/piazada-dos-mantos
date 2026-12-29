@@ -8,9 +8,9 @@ export default function getLoginErrorMessage(error) {
   if (status === 400 || status === 401) {
     const message = error.response.data?.message;
 
-    return typeof message === "string" && status === 400
-      ? message
-      : "E-mail ou senha inválidos.";
+    return (
+      (typeof message === "string" && message) || "E-mail ou senha inválidos."
+    );
   }
 
   if (status) {
