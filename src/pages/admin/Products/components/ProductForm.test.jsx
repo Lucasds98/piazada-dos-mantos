@@ -50,7 +50,9 @@ const PRODUTO = {
 const campoPasta = () => screen.getByPlaceholderText("25-26-01");
 const seletor = (nome) => document.querySelector(`select[name="${nome}"]`);
 
-function novoProduto({ time, pasta = PASTA }) {
+const campoSku = () => screen.getByPlaceholderText("FLA-HOME-2025");
+
+function novoProduto({ time, pasta = PASTA, sku = "" }) {
   render(<ProductForm mode="create" />, { wrapper: MemoryRouter });
 
   userEvent.type(
@@ -58,6 +60,7 @@ function novoProduto({ time, pasta = PASTA }) {
     "Camisa Fictícia"
   );
   userEvent.type(campoPasta(), pasta);
+  if (sku) userEvent.type(campoSku(), sku);
   userEvent.selectOptions(seletor("brandId"), "1");
   userEvent.selectOptions(seletor("categoryId"), "1");
   userEvent.selectOptions(seletor("teamId"), String(time));
@@ -147,4 +150,53 @@ test("edição trocando o time para um que já usa o código: bloqueia", async (
 
   expect(await screen.findByText(DUPLICADA)).toBeInTheDocument();
   expect(updateProduct).not.toHaveBeenCalled();
+});
+
+describe("SKU e código da pasta são campos diferentes", () => {
+  const AVISO = /Este é o Código da Pasta/;
+
+  test("o código da pasta não é copiado para o SKU", async () => {
+    novoProduto({ time: 2 });
+
+    await waitFor(() =>
+      expect(createProduct).toHaveBeenCalledWith(
+        expect.objectContaining({ teamId: 2, folder: PASTA, sku: "" })
+      )
+    );
+  });
+
+  test("código da pasta digitado no SKU: explica no campo e não envia", async () => {
+    novoProduto({ time: 2, sku: PASTA });
+
+    expect(await screen.findByText(AVISO)).toBeInTheDocument();
+    expect(createProduct).not.toHaveBeenCalled();
+
+    // Basta apagar o SKU para cadastrar com o mesmo código de pasta
+    userEvent.clear(campoSku());
+    userEvent.click(screen.getByRole("button", { name: "Salvar Produto" }));
+
+    await waitFor(() => expect(createProduct).toHaveBeenCalledTimes(1));
+  });
+
+  test("SKU próprio é aceito", async () => {
+    novoProduto({ time: 2, sku: "CAM-24-25-01" });
+
+    await waitFor(() =>
+      expect(createProduct).toHaveBeenCalledWith(
+        expect.objectContaining({ folder: PASTA, sku: "CAM-24-25-01" })
+      )
+    );
+  });
+
+  test("produto já salvo com SKU igual à pasta continua editável", async () => {
+    editar({ ...PRODUTO, sku: PASTA });
+    salvar();
+
+    await waitFor(() =>
+      expect(updateProduct).toHaveBeenCalledWith(
+        10,
+        expect.objectContaining({ sku: PASTA })
+      )
+    );
+  });
 });

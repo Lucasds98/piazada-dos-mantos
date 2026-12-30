@@ -66,6 +66,7 @@ export default function VariantInfo() {
         <Input
           label="SKU"
           placeholder="CAP-2324-01-TOR"
+          helperText="Único em toda a loja: inclua o time e a versão, não só o código da pasta."
           error={errors.sku?.message}
           {...register("sku", {
             validate: (value) => !!value?.trim() || "Informe o SKU.",

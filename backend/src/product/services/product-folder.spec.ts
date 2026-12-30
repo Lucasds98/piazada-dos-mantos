@@ -26,6 +26,7 @@ type Linha = {
   slug: string;
   teamId: number;
   folder: string;
+  sku?: string;
   deletedAt: Date | null;
 };
 type Dados = Partial<Omit<Linha, 'id'>>;
@@ -76,7 +77,21 @@ function criarServicos({ verificacaoCega = false } = {}) {
         );
       },
     ),
-    findFirst: jest.fn(() => Promise.resolve(null)),
+    // Verificações de slug e de SKU, que valem para a loja inteira
+    findFirst: jest.fn(
+      ({
+        where,
+      }: {
+        where: { sku?: string; slug?: string; NOT?: { id: number } };
+      }) =>
+        Promise.resolve(
+          linhas.find(
+            (linha) =>
+              linha.id !== where.NOT?.id &&
+              (where.sku ? linha.sku === where.sku : linha.slug === where.slug),
+          ) ?? null,
+        ),
+    ),
     create: jest.fn(({ data }: { data: Dados }) =>
       Promise.resolve().then(() => {
         const linha = {
@@ -186,6 +201,52 @@ describe('Código da pasta único por time', () => {
     expect(await conflito(create.execute(novo(ATHLETICO)))).toMatchObject({
       code: 'PASTA_DUPLICADA',
       message: expect.stringContaining('produto excluído') as string,
+    });
+  });
+
+  describe('SKU e código da pasta são regras separadas', () => {
+    const comSku = (teamId: number, sku: string) => ({ ...novo(teamId), sku });
+
+    test.each([
+      ['sem SKU nos dois', '', ''],
+      ['SKU só no primeiro, igual à pasta', PASTA, ''],
+      ['SKUs diferentes', 'CAP-24-25-01', 'CAM-24-25-01'],
+    ])(
+      'Athletico-PR e Atlético-MG com 24-25-01: permitido (%s)',
+      async (_nome, primeiro, segundo) => {
+        const { create, linhas } = criarServicos();
+
+        await create.execute(comSku(ATHLETICO, primeiro));
+        await create.execute(comSku(ATLETICO_MG, segundo));
+
+        expect(linhas.map(({ teamId, folder }) => [teamId, folder])).toEqual([
+          [ATHLETICO, PASTA],
+          [ATLETICO_MG, PASTA],
+        ]);
+      },
+    );
+
+    // Caso relatado: a pasta era aceita, mas foi digitada também no SKU
+    test('mesmo SKU em times diferentes: recusado pela regra do SKU', async () => {
+      const { create, product } = criarServicos();
+
+      await create.execute(comSku(ATHLETICO, PASTA));
+
+      await expect(create.execute(comSku(ATLETICO_MG, PASTA))).rejects.toThrow(
+        'Já existe um produto com este SKU.',
+      );
+      expect(product.create).toHaveBeenCalledTimes(1);
+    });
+
+    test('SKUs diferentes não liberam a pasta repetida no mesmo time', async () => {
+      const { create, linhas } = criarServicos();
+
+      await create.execute(comSku(ATHLETICO, 'CAP-1'));
+
+      expect(
+        await conflito(create.execute(comSku(ATHLETICO, 'CAP-2'))),
+      ).toMatchObject(EM_USO);
+      expect(linhas).toHaveLength(1);
     });
   });
 

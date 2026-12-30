@@ -58,10 +58,19 @@ export default function ProductBasicInfo() {
 
       <FormGrid columns={2}>
         <Input
-          label="SKU"
+          label="SKU (opcional)"
           placeholder="FLA-HOME-2025"
           error={errors.sku?.message}
-          {...register("sku")}
+          helperText="Único em toda a loja. Não repita aqui o Código da Pasta; se não usar SKU, deixe em branco."
+          {...register("sku", {
+            // O código da pasta se repete entre times e o SKU não pode. Só
+            // confere o que foi digitado agora: um SKU antigo não trava a edição
+            validate: (value, { folder }) =>
+              !dirtyFields.sku ||
+              !value?.trim() ||
+              value.trim() !== folder?.trim() ||
+              "Este é o Código da Pasta, que pode se repetir em outros times. Deixe o SKU em branco ou informe um código próprio.",
+          })}
         />
 
         <Input
