@@ -10,6 +10,7 @@ import {
   PaymentStatus,
 } from '@prisma/client';
 
+import { RegisterOrderNotificationService } from '../../order-notification/services/register-order-notification.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import {
   InfinitePayClient,
@@ -66,6 +67,10 @@ function setup(
   const service = new ConfirmPaymentService(
     client as unknown as PrismaService,
     infinitePay,
+    // Avisos de encomenda: cobertos em order-notification/
+    {
+      orderPaid: () => Promise.resolve(),
+    } as unknown as RegisterOrderNotificationService,
   );
 
   return { db, client, service, paymentCheck };

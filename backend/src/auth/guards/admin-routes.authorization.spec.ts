@@ -12,6 +12,7 @@ import { UsersService } from '../../users/users.service';
 import { BrandController } from '../../brand/brand.controller';
 import { CategoryController } from '../../category/category.controller';
 import { CountryController } from '../../country/country.controller';
+import { OrderNotificationController } from '../../order-notification/order-notification.controller';
 import { LeagueController } from '../../league/league.controller';
 import { ProductController } from '../../product/product.controller';
 import { ProductVariantController } from '../../product/product-variant.controller';
@@ -76,6 +77,8 @@ const ADMIN_ROUTES: [string, Method, string][] = [
   ['Marcas', 'post', '/brands'],
   ['Marcas', 'patch', '/brands/1'],
   ['Marcas', 'delete', '/brands/1'],
+  ['Avisos de encomenda', 'get', '/orders/5/aviso-encomenda'],
+  ['Avisos de encomenda', 'post', '/orders/5/aviso-encomenda/reenvio'],
 ];
 
 // Leituras usadas pela loja/admin que devem continuar públicas
@@ -125,6 +128,7 @@ describe('Autorização ADMIN das operações administrativas', () => {
         CountryController,
         SportsController,
         BrandController,
+        OrderNotificationController,
       ],
       providers: [
         JwtStrategy,

@@ -116,6 +116,19 @@ export async function correctLastTrackingEvent(id, { observacao }) {
   return data;
 }
 
+// Aviso de encomenda paga (e-mail ao administrador) com cada envio:
+// { ativo, configurado, destinatario (mascarado), aviso (ou null) }
+export async function getOrderNotification(id) {
+  const { data } = await http.get(`/orders/${id}/aviso-encomenda`);
+  return data;
+}
+
+// Reenvio manual (com envio em andamento → 409). Mesma resposta acima.
+export async function resendOrderNotification(id) {
+  const { data } = await http.post(`/orders/${id}/aviso-encomenda/reenvio`);
+  return data;
+}
+
 // Rastreio da transportadora: campo vazio = remove (previsão em AAAA-MM-DD)
 export async function updateCarrierTracking(
   id,

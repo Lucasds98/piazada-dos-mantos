@@ -13,6 +13,7 @@ import {
 } from '@prisma/client';
 
 import { canChangeStatus } from '../../order/order-status.rules';
+import { RegisterOrderNotificationService } from '../../order-notification/services/register-order-notification.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { toCents } from '../infinitepay/infinitepay.amount';
 import {
@@ -106,6 +107,7 @@ export class ConfirmPaymentService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly infinitePay: InfinitePayClient,
+    private readonly notifications: RegisterOrderNotificationService,
   ) {}
 
   static isIdentifier(value: unknown): value is string {
@@ -330,6 +332,9 @@ export class ConfirmPaymentService {
           usuario: INFINITEPAY_ACTOR,
         },
       });
+      // Encomenda: só registra o aviso ao ADMIN (envio fora daqui, sem
+      // nunca afetar a confirmação)
+      await this.notifications.orderPaid(tx, order.id);
     }
 
     return 'CONFIRMADO';

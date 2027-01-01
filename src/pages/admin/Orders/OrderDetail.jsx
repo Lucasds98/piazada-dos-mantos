@@ -16,7 +16,7 @@ import useOrder from "../../../hooks/useOrder";
 import { maskCep } from "../../../mappers/address.mapper";
 import { formatMoney, getPersonalizationLabel } from "../../../utils/cartItem";
 import { resolveImageUrl } from "../../../utils/imageUrl";
-import { saleModeLabel } from "../../../utils/saleMode";
+import { SOB_ENCOMENDA, saleModeLabel } from "../../../utils/saleMode";
 import {
   formatOrderDate,
   formatOrderDateTime,
@@ -29,6 +29,7 @@ import {
 } from "../../../utils/order";
 
 import CarrierModal from "./components/CarrierModal";
+import NotificationPanel from "./components/NotificationPanel";
 import StatusPanel from "./components/StatusPanel";
 import TrackingPanel from "./components/TrackingPanel";
 
@@ -253,6 +254,12 @@ function OrderDetailContent({ id }) {
               </ul>
             </Card.Content>
           </Card>
+
+          {/* O aviso só existe para pedido pago com item sob encomenda */}
+          {order.pagamento?.status === "PAID" &&
+            (order.itens ?? []).some(
+              (item) => item.modoVenda === SOB_ENCOMENDA
+            ) && <NotificationPanel orderId={order.id} />}
 
           {(order.historico ?? []).length > 0 && (
             <Card className="admin-order-card">

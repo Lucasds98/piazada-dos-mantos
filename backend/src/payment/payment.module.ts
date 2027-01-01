@@ -1,6 +1,7 @@
 import { Logger, Module } from '@nestjs/common';
 
 import { OrderCancellationService } from '../order/services/order-cancellation.service';
+import { OrderNotificationModule } from '../order-notification/order-notification.module';
 import { PrismaService } from '../prisma/prisma.service';
 
 import { InfinitePayClient } from './infinitepay/infinitepay.client';
@@ -18,6 +19,8 @@ import { ExpireOrdersService } from './services/expire-orders.service';
 import { VerifyOrderPaymentService } from './services/verify-order-payment.service';
 
 @Module({
+  // Aviso ao ADMIN de encomenda paga
+  imports: [OrderNotificationModule],
   controllers: [PaymentController, InfinitePayWebhookController],
   providers: [
     PrismaService,

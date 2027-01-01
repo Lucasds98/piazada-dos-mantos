@@ -558,6 +558,7 @@ model Order {
   pagamento Payment?
 
   acompanhamento OrderTrackingEvent[]
+  avisoEncomenda OrderNotification?
 
   @@index([usuarioId])
   @@index([status])
@@ -646,6 +647,52 @@ model OrderTrackingEvent {
 
   @@unique([orderId, evento])
   @@map("order_tracking_events")
+}
+
+/// Aviso por e-mail ao ADMIN: pedido pago com item sob encomenda.
+/// Um por pedido: confirmação repetida nunca cria outro.
+model OrderNotification {
+  id                 Int                        @id @default(autoincrement())
+  orderId            Int                        @unique
+  // Itens sob encomenda copiados na confirmação (sem dados do cliente)
+  conteudo           Json
+  status             OrderNotificationStatus    @default(PENDENTE)
+  // Envios feitos no ciclo atual (o reenvio manual reinicia a contagem)
+  tentativas         Int                        @default(0)
+  // Quando o próximo envio pode sair (só vale em PENDENTE)
+  proximaTentativaEm DateTime?
+  // Quando o envio em andamento foi reservado (só vale em ENVIANDO)
+  reservadoEm        DateTime?
+  // Último envio aceito pelo servidor de e-mail
+  enviadoEm          DateTime?
+  // Motivo da última falha: código e texto próprios, nunca a resposta crua
+  erroCodigo         String?
+  erro               String?
+  createdAt          DateTime                   @default(now())
+  updatedAt          DateTime                   @updatedAt
+  order              Order                      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  registros          OrderNotificationAttempt[]
+
+  @@index([status, proximaTentativaEm])
+  @@map("order_notifications")
+}
+
+/// Histórico: cada envio, automático ou pedido pelo ADMIN.
+model OrderNotificationAttempt {
+  id             Int                            @id @default(autoincrement())
+  notificationId Int
+  origem         OrderNotificationOrigin
+  // E-mail do ADMIN que pediu o reenvio (só em MANUAL)
+  usuario        String?
+  resultado      OrderNotificationAttemptResult
+  erroCodigo     String?
+  erro           String?
+  createdAt      DateTime                       @default(now())
+  finalizadaEm   DateTime?
+  notification   OrderNotification              @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+
+  @@index([notificationId])
+  @@map("order_notification_attempts")
 }
 
 model OrderHistory {
@@ -843,6 +890,31 @@ enum PaymentMethod {
   DEBIT_CARD
   BOLETO
   CASH
+}
+
+enum OrderNotificationStatus {
+  PENDENTE
+  ENVIANDO
+  // Aceito pelo servidor de e-mail (não garante a entrega)
+  ENVIADO
+  FALHA
+  // Sem confirmação do servidor: nunca é reenviado sozinho
+  INCERTO
+}
+
+enum OrderNotificationOrigin {
+  AUTOMATICA
+  MANUAL
+}
+
+enum OrderNotificationAttemptResult {
+  // Reenvio pedido pelo ADMIN, ainda não enviado
+  AGUARDANDO
+  EM_ANDAMENTO
+  ENVIADO
+  FALHA_TEMPORARIA
+  FALHA_DEFINITIVA
+  INCERTO
 }
 
 enum NotificationType {

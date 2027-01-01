@@ -53,6 +53,7 @@ import { AwesomeApiCepLocationResolver } from '../shipping/providers/awesome-api
 import { CachedCepLocationResolver } from '../shipping/providers/cached-cep-location.resolver';
 import { ShippingController } from '../shipping/shipping.controller';
 import { MailService } from '../mail/mail.service';
+import { RegisterOrderNotificationService } from '../order-notification/services/register-order-notification.service';
 import { ProductVariantSizeController } from '../product-variant-size/product-variant-size.controller';
 import { CreateProductVariantSizeService } from '../product-variant-size/services/create-product-variant-size.service';
 import { DeleteProductVariantSizeService } from '../product-variant-size/services/delete-product-variant-size.service';
@@ -605,6 +606,11 @@ describeDb('POST /orders — integração real com o banco', () => {
         { provide: MailService, useValue: mail },
         // Pagamento, cancelamento seguro e expiração (sem agendador)
         { provide: InfinitePayClient, useValue: infinitePay },
+        // Aviso de encomenda: fora do escopo destes testes
+        {
+          provide: RegisterOrderNotificationService,
+          useValue: { orderPaid: jest.fn() },
+        },
         ConfirmPaymentService,
         CreateCheckoutService,
         OrderCancellationService,
