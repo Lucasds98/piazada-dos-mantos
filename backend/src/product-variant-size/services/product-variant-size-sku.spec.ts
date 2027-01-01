@@ -65,8 +65,15 @@ describe('SKU do tamanho: único somente dentro da mesma variante', () => {
         apply: jest.fn(),
       } as unknown as StockMovementService);
 
-      prisma.productVariant.findFirst.mockResolvedValue({ id: 8 });
-      prisma.size.findUnique.mockResolvedValue({ id: 2, ativo: true });
+      prisma.productVariant.findFirst.mockResolvedValue({
+        id: 8,
+        product: { tipo: null },
+      });
+      prisma.size.findUnique.mockResolvedValue({
+        id: 2,
+        grade: 'ADULTO',
+        ativo: true,
+      });
       // 1ª chamada: tamanho já vinculado? (não) | depois: retorno final
       prisma.productVariantSize.findUnique
         .mockResolvedValueOnce(null)
@@ -85,7 +92,10 @@ describe('SKU do tamanho: único somente dentro da mesma variante', () => {
     });
 
     it('bloqueia o mesmo SKU em outro tamanho da mesma variante (409)', async () => {
-      prisma.productVariant.findFirst.mockResolvedValue({ id: 7 });
+      prisma.productVariant.findFirst.mockResolvedValue({
+        id: 7,
+        product: { tipo: null },
+      });
 
       // "CAP-P" já é do tamanho P da variante 7; aqui seria o tamanho G
       await expect(

@@ -5,6 +5,7 @@ import {
   LIMITE_ESTOQUE_BAIXO,
   formatarNumero,
 } from "../../../../utils/dashboard";
+import { rotuloTamanho } from "../../../../utils/sizeRules";
 
 const MAX_LINHAS = 6;
 
@@ -71,7 +72,7 @@ export default function AlertasEstoque({ resumo }) {
                 {item.produto?.nome}
                 <small>{item.variante?.nome}</small>
               </p>
-              <span>Tam. {item.tamanho?.nome}</span>
+              <span>Tam. {rotuloTamanho(item.tamanho)}</span>
               <strong>{formatarNumero(item.disponivel)} un.</strong>
             </li>
           ))}

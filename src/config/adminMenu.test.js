@@ -1,10 +1,10 @@
 import adminMenu from "./adminMenu";
 
-test("menu do admin tem Tamanhos em Cadastros, apontando para /admin/sizes", () => {
-  const cadastros = adminMenu.find((grupo) => grupo.title === "Cadastros");
-  const item = cadastros.items.find((i) => i.label === "Tamanhos");
+test("tamanhos são administrados em Configurações, sem item próprio no menu", () => {
+  const itens = adminMenu.flatMap((grupo) => grupo.items);
 
-  expect(item).toBeDefined();
-  expect(item.to).toBe("/admin/sizes");
-  expect(item.icon).toBeDefined();
+  expect(itens.map((item) => item.to)).not.toContain("/admin/sizes");
+  expect(itens.find((item) => item.label === "Configurações").to).toBe(
+    "/admin/settings"
+  );
 });

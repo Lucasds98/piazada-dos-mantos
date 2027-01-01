@@ -174,6 +174,10 @@ model Product {
   folder     String
   imageCount Int     @default(0)
 
+  // Define a grade de tamanhos: KIT_INFANTIL usa a INFANTIL; qualquer outro
+  // tipo (ou sem tipo, como os produtos antigos) usa a ADULTO
+  tipo ProductType?
+
   ativo      Boolean @default(true)
   destaque   Boolean @default(false)
   lancamento Boolean @default(false)
@@ -345,17 +349,26 @@ model ProductPatch {
 }
 
 model Size {
-  id               Int      @id @default(autoincrement())
-  nome             String   @unique
-  slug             String   @unique
+  id               Int       @id @default(autoincrement())
+  grade            SizeGrade @default(ADULTO)
+  nome             String
+  slug             String    @unique
   codigoFornecedor String?
+  // Somente a posição de exibição dentro da grade (não interfere no preço)
   ordem            Int
-  ativo            Boolean  @default(true)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  ativo            Boolean   @default(true)
+
+  // Adicional de preço: especial = false → nenhum; especial = true → o valor
+  // próprio (adicional) ou, sem ele, o padrão TAMANHO_ESPECIAL_PRECO
+  especial  Boolean  @default(false)
+  adicional Decimal? @db.Decimal(10, 2)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   variantes ProductVariantSize[]
 
+  @@unique([grade, nome])
   @@map("sizes")
 }
 
@@ -829,6 +842,12 @@ enum ProductType {
   JACKET
   SHORTS
   ACCESSORY
+  KIT_INFANTIL
+}
+
+enum SizeGrade {
+  ADULTO
+  INFANTIL
 }
 
 enum SleeveType {

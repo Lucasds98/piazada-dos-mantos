@@ -41,7 +41,9 @@ export class UpdateSizeService {
               },
               {
                 OR: [
-                  ...(data.nome !== undefined ? [{ nome: data.nome }] : []),
+                  ...(data.nome !== undefined
+                    ? [{ grade: size.grade, nome: data.nome }]
+                    : []),
                   ...(data.slug !== undefined ? [{ slug: data.slug }] : []),
                 ],
               },
@@ -59,7 +61,7 @@ export class UpdateSizeService {
       // Só confere quando a ordem muda: editar outros campos de um registro
       // antigo que já repete a ordem continua possível
       if (data.ordem !== undefined && data.ordem !== size.ordem) {
-        await ensureOrdemLivre(tx, data.ordem, id);
+        await ensureOrdemLivre(tx, size.grade, data.ordem, id);
       }
 
       return tx.size.update({

@@ -95,11 +95,13 @@ export class PriceCalculationService {
     let adicionalPatch = 0;
     let adicionalPersonalizacao = 0;
 
-    const tamanhoEspecialPreco =
-      await this.storeSettingsService.getSpecialSizePrice();
-
-    if (variantSize.size.ordem > 5) {
-      adicionalTamanho = tamanhoEspecialPreco;
+    // Definido no próprio tamanho (nunca pela posição na grade): valor
+    // próprio ou, sem ele, o padrão das configurações
+    if (variantSize.size.especial) {
+      adicionalTamanho =
+        variantSize.size.adicional !== null
+          ? Number(variantSize.size.adicional)
+          : await this.storeSettingsService.getSpecialSizePrice();
     }
 
     if (params.patchId) {

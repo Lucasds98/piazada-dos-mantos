@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { Button, Input, Modal, Textarea } from "../../../../components/Ui";
+import { rotuloTamanho } from "../../../../utils/sizeRules";
 
 const TIPOS = [
   {
@@ -88,7 +89,7 @@ export default function StockMovementModal({
         <p className="admin-stock-alvo">
           <strong>{item.produto.nome}</strong>
           <span>
-            {item.variante.nome} · Tam. {item.tamanho.nome}
+            {item.variante.nome} · Tam. {rotuloTamanho(item.tamanho)}
             {item.sku ? ` · SKU ${item.sku}` : ""}
           </span>
         </p>

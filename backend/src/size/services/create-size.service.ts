@@ -1,5 +1,7 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 
+import { SizeGrade } from '@prisma/client';
+
 import { PrismaService } from '../../prisma/prisma.service';
 
 import { CreateSizeDto } from '../dto/create-size.dto';
@@ -8,6 +10,10 @@ import {
   lockSizes,
   normalizeCodigoFornecedor,
 } from '../size.rules';
+
+// Cadastro avulso (POST /sizes): sempre na grade adulto. As duas grades são
+// administradas por PUT /sizes/grades/:grade
+const GRADE = SizeGrade.ADULTO;
 
 @Injectable()
 export class CreateSizeService {
@@ -20,7 +26,7 @@ export class CreateSizeService {
 
       const existingSize = await tx.size.findFirst({
         where: {
-          OR: [{ nome: data.nome }, { slug: data.slug }],
+          OR: [{ grade: GRADE, nome: data.nome }, { slug: data.slug }],
         },
       });
 
@@ -30,10 +36,11 @@ export class CreateSizeService {
         );
       }
 
-      await ensureOrdemLivre(tx, data.ordem);
+      await ensureOrdemLivre(tx, GRADE, data.ordem);
 
       return tx.size.create({
         data: {
+          grade: GRADE,
           nome: data.nome,
           slug: data.slug,
           codigoFornecedor: normalizeCodigoFornecedor(data.codigoFornecedor),

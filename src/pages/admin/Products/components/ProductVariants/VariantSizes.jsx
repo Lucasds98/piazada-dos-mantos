@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { FiInfo, FiSave } from "react-icons/fi";
 import toast from "react-hot-toast";
 
@@ -17,6 +18,12 @@ import {
   availableStock,
   getSizeSaleState,
 } from "../../../../../utils/saleMode";
+
+import {
+  GRADE_ADULTO,
+  GRADE_INFANTIL,
+  gradeDoTamanho,
+} from "../../../../../utils/sizeRules";
 
 import "./VariantSizes.css";
 
@@ -196,9 +203,20 @@ export default function VariantSizes({
   // Estado do catálogo de tamanhos ({ loading, error, reload }): separa
   // "carregando", "falhou" e "não há tamanhos cadastrados"
   sizesStatus = {},
+  // Grade do tipo do produto; pendente = tipo alterado e ainda não salvo
+  gradeTamanhos = { grade: GRADE_ADULTO, pendente: false },
   api,
 }) {
-  const linkedSizes = variant.sizes ?? [];
+  const { grade, pendente } = gradeTamanhos;
+  const nomeGrade = grade === GRADE_INFANTIL ? "infantil" : "adulto";
+
+  // Tamanhos da outra grade (o tipo do produto mudou): guardados com SKU e
+  // pedidos, mas fora da loja
+  const todosVinculados = variant.sizes ?? [];
+  const linkedSizes = todosVinculados.filter(
+    (item) => gradeDoTamanho(item.size) === grade
+  );
+  const guardados = todosVinculados.length - linkedSizes.length;
 
   const temPrazo = variant.prazoDias > 0;
 
@@ -253,6 +271,29 @@ export default function VariantSizes({
         </p>
       </div>
 
+      {pendente ? (
+        <p className="variant-sizes-rule sem-prazo" role="status">
+          <FiInfo />
+          <span>
+            O tipo do produto mudou: salve as alterações do produto para usar a
+            grade {nomeGrade}.
+          </span>
+        </p>
+      ) : (
+        guardados > 0 && (
+          <p className="variant-sizes-rule">
+            <FiInfo />
+            <span>
+              {guardados === 1
+                ? "1 tamanho da outra grade está guardado"
+                : `${guardados} tamanhos da outra grade estão guardados`}{" "}
+              (SKU e histórico) e não aparece na loja, porque o tipo do produto
+              usa a grade {nomeGrade}.
+            </span>
+          </p>
+        )
+      )}
+
       {sizesStatus.loading && !catalog.length ? (
         <SkeletonRegion
           label="Carregando tamanhos..."
@@ -278,7 +319,13 @@ export default function VariantSizes({
           </Button>
         </div>
       ) : !catalog.length ? (
-        <p className="variant-sizes-empty">Nenhum tamanho cadastrado.</p>
+        <div>
+          <p className="variant-sizes-empty">Nenhum tamanho cadastrado.</p>
+          <p className="variant-sizes-empty">
+            Monte a grade {nomeGrade} em{" "}
+            <Link to="/admin/settings#grades-de-tamanhos">Configurações</Link>.
+          </p>
+        </div>
       ) : (
         <div
           className="variant-sizes-options"
@@ -293,75 +340,81 @@ export default function VariantSizes({
                 size.ativo === false ? `${size.nome} (inativo)` : size.nome
               }
               checked={!!linkedOf(size)}
-              disabled={busySizeId !== null}
+              disabled={pendente || busySizeId !== null}
               onChange={() => handleToggle(size)}
             />
           ))}
         </div>
       )}
 
-      <div className="variant-section-title variant-sizes-stock-title">
-        <h4>Estoque físico e encomenda</h4>
-      </div>
+      {/* Estoque da grade nova só depois de o tipo estar salvo */}
+      {!pendente && (
+        <>
+          <div className="variant-section-title variant-sizes-stock-title">
+            <h4>Estoque físico e encomenda</h4>
+          </div>
 
-      <p className="variant-sizes-rule">
-        <FiInfo />
-        <span>
-          Com estoque físico disponível, o tamanho é vendido como pronta
-          entrega. Sem estoque, ele é vendido sob encomenda
-          {temPrazo ? ` (prazo de ${variant.prazoDias} dias)` : ""} se
-          &quot;Aceita encomenda&quot; estiver marcado; caso contrário, aparece
-          esgotado. Se o cliente pedir mais do que o estoque, o restante segue
-          sob encomenda.
-        </span>
-      </p>
+          <p className="variant-sizes-rule">
+            <FiInfo />
+            <span>
+              Com estoque físico disponível, o tamanho é vendido como pronta
+              entrega. Sem estoque, ele é vendido sob encomenda
+              {temPrazo ? ` (prazo de ${variant.prazoDias} dias)` : ""} se
+              &quot;Aceita encomenda&quot; estiver marcado; caso contrário,
+              aparece esgotado. Se o cliente pedir mais do que o estoque, o
+              restante segue sob encomenda.
+            </span>
+          </p>
 
-      {!temPrazo && (
-        <p className="variant-sizes-rule sem-prazo">
-          <FiInfo />
-          <span>
-            Esta versão ainda não tem prazo de encomenda salvo, por isso nenhum
-            tamanho pode aceitar encomenda. Preencha &quot;Prazo da encomenda
-            (dias)&quot; acima e clique em &quot;Salvar alterações&quot; da
-            versão; depois marque &quot;Aceita encomenda&quot; nos tamanhos sem
-            estoque que o fornecedor fabrica e salve a linha.
-          </span>
-        </p>
-      )}
+          {!temPrazo && (
+            <p className="variant-sizes-rule sem-prazo">
+              <FiInfo />
+              <span>
+                Esta versão ainda não tem prazo de encomenda salvo, por isso
+                nenhum tamanho pode aceitar encomenda. Preencha &quot;Prazo da
+                encomenda (dias)&quot; acima e clique em &quot;Salvar
+                alterações&quot; da versão; depois marque &quot;Aceita
+                encomenda&quot; nos tamanhos sem estoque que o fornecedor
+                fabrica e salve a linha.
+              </span>
+            </p>
+          )}
 
-      {!offered.length ? (
-        <p className="variant-sizes-empty">
-          Nenhum tamanho oferecido. Marque acima os tamanhos desta versão; sem
-          tamanhos ela não pode ser comprada.
-        </p>
-      ) : (
-        <div className="variant-sizes-table-wrapper">
-          <table className="variant-sizes-table">
-            <thead>
-              <tr>
-                <th>Tamanho</th>
-                <th>SKU do tamanho</th>
-                <th>Estoque físico</th>
-                <th>Reservado</th>
-                <th>Encomenda</th>
-                <th>Na loja</th>
-                <th />
-              </tr>
-            </thead>
+          {!offered.length ? (
+            <p className="variant-sizes-empty">
+              Nenhum tamanho oferecido. Marque acima os tamanhos desta versão;
+              sem tamanhos ela não pode ser comprada.
+            </p>
+          ) : (
+            <div className="variant-sizes-table-wrapper">
+              <table className="variant-sizes-table">
+                <thead>
+                  <tr>
+                    <th>Tamanho</th>
+                    <th>SKU do tamanho</th>
+                    <th>Estoque físico</th>
+                    <th>Reservado</th>
+                    <th>Encomenda</th>
+                    <th>Na loja</th>
+                    <th />
+                  </tr>
+                </thead>
 
-            <tbody>
-              {offered.map((variantSize) => (
-                <StockRow
-                  key={variantSize.id}
-                  variantSize={variantSize}
-                  temPrazo={temPrazo}
-                  variantId={variant.id}
-                  api={api}
-                />
-              ))}
-            </tbody>
-          </table>
-        </div>
+                <tbody>
+                  {offered.map((variantSize) => (
+                    <StockRow
+                      key={variantSize.id}
+                      variantSize={variantSize}
+                      temPrazo={temPrazo}
+                      variantId={variant.id}
+                      api={api}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

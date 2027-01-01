@@ -14,6 +14,7 @@ import {
 import { EntitySearch } from "../../../components/Entity";
 
 import useSizes from "../../../hooks/useSizes";
+import { rotuloTamanho } from "../../../utils/sizeRules";
 import useStock from "../../../hooks/useStock";
 
 import StockHistory from "./components/StockHistory";
@@ -57,7 +58,11 @@ export default function Stock() {
   const { sizes } = useSizes();
 
   const tamanhoOptions = useMemo(
-    () => sizes.map((size) => ({ value: String(size.id), label: size.nome })),
+    () =>
+      sizes.map((size) => ({
+        value: String(size.id),
+        label: rotuloTamanho(size),
+      })),
     [sizes]
   );
 

@@ -1,5 +1,6 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { Prisma } from '@prisma/client';
 import request from 'supertest';
 import { App } from 'supertest/types';
 
@@ -19,10 +20,44 @@ const VARIANTS = [
   { id: 10, productId: 1, preco: 199.9, disponibilidade: 'PRONTA_ENTREGA' },
   { id: 11, productId: 1, preco: 229.9, disponibilidade: 'SOB_ENCOMENDA' },
 ];
+const NORMAL = { especial: false, adicional: null };
 const VARIANT_SIZES = [
-  { id: 100, variantId: 10, size: { id: 2, nome: 'M', ordem: 2 } },
-  { id: 110, variantId: 11, size: { id: 2, nome: 'M', ordem: 2 } },
-  { id: 101, variantId: 10, size: { id: 3, nome: 'G', ordem: 3 } },
+  { id: 100, variantId: 10, size: { id: 2, nome: 'M', ordem: 2, ...NORMAL } },
+  { id: 110, variantId: 11, size: { id: 2, nome: 'M', ordem: 2, ...NORMAL } },
+  { id: 101, variantId: 10, size: { id: 3, nome: 'G', ordem: 3, ...NORMAL } },
+  // Adicional de tamanho: depende do tamanho, nunca da posição
+  {
+    id: 120,
+    variantId: 10,
+    size: { id: 4, nome: '14', ordem: 9, ...NORMAL },
+  },
+  {
+    id: 121,
+    variantId: 10,
+    size: { id: 5, nome: '3XL', ordem: 1, especial: true, adicional: null },
+  },
+  {
+    id: 122,
+    variantId: 10,
+    size: {
+      id: 6,
+      nome: '16',
+      ordem: 2,
+      especial: true,
+      adicional: new Prisma.Decimal('7.50'),
+    },
+  },
+  {
+    id: 123,
+    variantId: 10,
+    size: {
+      id: 7,
+      nome: '18',
+      ordem: 7,
+      especial: true,
+      adicional: new Prisma.Decimal(0),
+    },
+  },
 ].map((vs) => ({ ...vs, aceitaEncomenda: vs.id !== 100 }));
 
 const prisma = {
@@ -87,6 +122,24 @@ describe('POST /products/:productId/variants/:variantId/calculate-price — pers
   afterAll(async () => {
     await app.close();
   });
+
+  it.each([
+    ['posição acima de 5 sem adicional', 120, 0],
+    ['1ª posição com o adicional padrão', 121, TAMANHO_ESPECIAL],
+    ['valor próprio', 122, 7.5],
+    ['valor próprio zero (não cai no padrão)', 123, 0],
+  ])(
+    'adicional de tamanho: %s',
+    async (_caso, productSizeId, adicionalTamanho) => {
+      const response = await calculate(10, { productSizeId }).expect(201);
+
+      expect(response.body).toMatchObject({
+        precoBase: 199.9,
+        adicionalTamanho,
+        total: Number((199.9 + adicionalTamanho).toFixed(2)),
+      });
+    },
+  );
 
   it('1. sob encomenda + personalização: inclui o adicional', async () => {
     const response = await calculate(11, {

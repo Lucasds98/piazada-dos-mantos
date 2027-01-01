@@ -1,5 +1,5 @@
 import { ConflictException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma, SizeGrade } from '@prisma/client';
 
 /**
  * pg_advisory_xact_lock(classe, objeto): gravações de tamanhos em fila.
@@ -17,16 +17,18 @@ export async function lockSizes(tx: Prisma.TransactionClient) {
 }
 
 /**
- * A ordem define a posição na grade e o adicional (ordem > 5): dois
- * tamanhos não podem ter a mesma. Deve rodar depois de lockSizes.
+ * A ordem define a posição de exibição: dois tamanhos da mesma grade não
+ * podem ter a mesma. Deve rodar depois de lockSizes.
  */
 export async function ensureOrdemLivre(
   tx: Prisma.TransactionClient,
+  grade: SizeGrade,
   ordem: number,
   ignoreId?: number,
 ) {
   const ocupado = await tx.size.findFirst({
     where: {
+      grade,
       ordem,
       ...(ignoreId !== undefined && { id: { not: ignoreId } }),
     },

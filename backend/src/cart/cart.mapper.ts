@@ -1,6 +1,7 @@
 import { Prisma, ProductAvailability } from '@prisma/client';
 
 import { ProductMapper } from '../product/mapper/product.mapper';
+import { tamanhoDaGradeDoProduto } from '../size/size-grade';
 import { availableStock, prazoDoModo } from '../product-variant-size/sale-mode';
 
 /** Relações necessárias para o frontend renderizar cada item do carrinho. */
@@ -81,6 +82,7 @@ export class CartMapper {
       !product.ativo ||
       !variant.ativo ||
       !productSize.size.ativo ||
+      !tamanhoDaGradeDoProduto(productSize.size, product.tipo) ||
       (patch !== null && !patch.ativo);
 
     return {

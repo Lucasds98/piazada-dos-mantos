@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { FormProvider } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { FormProvider, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { FiArrowLeft, FiSave } from "react-icons/fi";
 import toast from "react-hot-toast";
@@ -38,6 +38,14 @@ export default function ProductForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product]);
 
+  // Tipo gravado: a troca no formulário só vale para os tamanhos depois de salvar
+  const [tipoSalvo, setTipoSalvo] = useState(product?.tipo ?? null);
+  const tipo = useWatch({ control: methods.control, name: "tipo" });
+
+  useEffect(() => {
+    setTipoSalvo(product?.tipo ?? null);
+  }, [product]);
+
   const { create, update, isFolderTaken } = useProductActions();
 
   // Mostra o conflito no próprio campo, com o foco nele
@@ -62,6 +70,7 @@ export default function ProductForm({
 
       if (isEdit) {
         savedProduct = await update(product.id, data);
+        setTipoSalvo(savedProduct.tipo ?? null);
       } else {
         savedProduct = await create(data);
       }
@@ -163,7 +172,11 @@ export default function ProductForm({
             estoque e imagens próprios) é salva separadamente. */}
         {mode === "edit" && product && (
           <div className="product-form-body product-form-variants">
-            <ProductVariants product={product} />
+            <ProductVariants
+              product={product}
+              tipo={tipo}
+              tipoSalvo={tipoSalvo}
+            />
           </div>
         )}
       </Container>

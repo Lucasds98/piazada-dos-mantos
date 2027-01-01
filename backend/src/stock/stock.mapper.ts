@@ -42,6 +42,7 @@ export class StockMapper {
       tamanho: {
         id: row.size.id,
         nome: row.size.nome,
+        grade: row.size.grade,
         ordem: row.size.ordem,
       },
       sku: row.sku ?? row.variant.sku ?? null,

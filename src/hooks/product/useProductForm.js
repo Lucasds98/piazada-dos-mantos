@@ -15,6 +15,7 @@ export default function useProductForm(initialValues = {}) {
 
       sku: "",
       folder: "",
+      tipo: "",
 
       ativo: true,
       destaque: false,

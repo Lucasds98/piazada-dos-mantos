@@ -1,25 +1,21 @@
 import http from "./http";
 
-// Buscar o catálogo global de tamanhos (inclui inativos)
+// Buscar os tamanhos das duas grades (inclui inativos)
 export const getSizes = async () => {
   const { data } = await http.get("/sizes");
   return data;
 };
 
-// Criar tamanho (somente ADMIN)
-export const createSize = async (payload) => {
-  const { data } = await http.post("/sizes", payload);
+// Grades adulto e infantil para o painel (somente ADMIN). Resposta:
+// [{ grade, versao, tamanhos: [{ id, nome, ..., versoesVinculadas }] }]
+export const getSizeGrades = async () => {
+  const { data } = await http.get("/sizes/grades");
   return data;
 };
 
-// Atualizar tamanho (somente ADMIN)
-export const updateSize = async (id, payload) => {
-  const { data } = await http.patch(`/sizes/${id}`, payload);
-  return data;
-};
-
-// Excluir tamanho (somente ADMIN; recusado se estiver em alguma versão)
-export const deleteSize = async (id) => {
-  const { data } = await http.delete(`/sizes/${id}`);
+// Salvar a grade inteira, na ordem de exibição (somente ADMIN). Se ela mudou
+// desde a leitura (`versao`), o backend responde 409 CONFLITO_GRADE.
+export const updateSizeGrade = async (grade, payload) => {
+  const { data } = await http.put(`/sizes/grades/${grade}`, payload);
   return data;
 };

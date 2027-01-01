@@ -16,6 +16,8 @@ import {
   suggestVariantModel,
 } from "../../../../../mappers/productVariant.mapper";
 
+import { gradeDoProduto, gradeDoTamanho } from "../../../../../utils/sizeRules";
+
 import VariantCard from "./VariantCard";
 
 import "./ProductVariants.css";
@@ -35,12 +37,17 @@ function nextVersionDefaults(variants, suggestedModel) {
   return { modelo, manga };
 }
 
-export default function ProductVariants({ product }) {
+// tipo: o escolhido no formulário; tipoSalvo: o que está gravado no produto
+export default function ProductVariants({
+  product,
+  tipo = product.tipo,
+  tipoSalvo = product.tipo,
+}) {
   const variantsApi = useProductVariants(product.id);
 
   // Uma única busca do catálogo de tamanhos, compartilhada pelas versões
   const {
-    sizes,
+    sizes: todosTamanhos,
     loading: sizesLoading,
     error: sizesError,
     reload: reloadSizes,
@@ -50,6 +57,16 @@ export default function ProductVariants({ product }) {
     error: sizesError,
     reload: reloadSizes,
   };
+
+  // A grade vem do tipo do produto, sem escolha manual. Com o tipo alterado e
+  // ainda não salvo, mostra a grade nova sem permitir vincular (o backend
+  // valida pelo tipo gravado)
+  const grade = gradeDoProduto(tipo);
+  const gradeTamanhos = {
+    grade,
+    pendente: grade !== gradeDoProduto(tipoSalvo),
+  };
+  const sizes = todosTamanhos.filter((size) => gradeDoTamanho(size) === grade);
 
   // Versões novas ainda não salvas (somente no navegador)
   const [drafts, setDrafts] = useState([]);
@@ -141,6 +158,7 @@ export default function ProductVariants({ product }) {
                 variant={variant}
                 sizes={sizes}
                 sizesStatus={sizesStatus}
+                gradeTamanhos={gradeTamanhos}
                 api={variantsApi}
                 legacyImages={legacyImages}
               />
@@ -155,6 +173,7 @@ export default function ProductVariants({ product }) {
                 defaults={{ modelo: suggestedModel, manga: "SHORT" }}
                 sizes={sizes}
                 sizesStatus={sizesStatus}
+                gradeTamanhos={gradeTamanhos}
                 api={variantsApi}
               />
             )}
@@ -167,6 +186,7 @@ export default function ProductVariants({ product }) {
                 nextOrder={variants.length + index}
                 sizes={sizes}
                 sizesStatus={sizesStatus}
+                gradeTamanhos={gradeTamanhos}
                 api={variantsApi}
                 onCreated={() => removeDraft(key)}
                 onCancel={() => removeDraft(key)}

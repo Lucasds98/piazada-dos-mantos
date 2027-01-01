@@ -1,10 +1,13 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { ProductType } from '@prisma/client';
 
 import { PrismaService } from '../../prisma/prisma.service';
+import { gradeDoProduto } from '../../size/size-grade';
 
 import { UpdateProductDto } from '../dto/update-product.dto';
 
@@ -72,6 +75,10 @@ export class UpdateProductService {
       id,
     );
 
+    if (data.tipo !== undefined) {
+      await this.ensureTrocaDeGrade(id, exists.tipo, data.tipo);
+    }
+
     const product = await this.prisma.product
       .update({
         where: {
@@ -90,5 +97,41 @@ export class UpdateProductService {
       .catch(rethrowFolderConflict);
 
     return ProductMapper.toResponse(product);
+  }
+
+  /**
+   * Trocar entre KIT_INFANTIL e os demais tipos muda a grade de tamanhos. Os
+   * tamanhos da grade anterior saem da loja, mas continuam guardados (SKU e
+   * pedidos). Com estoque ou reserva a troca é recusada: as unidades
+   * ficariam sem venda.
+   */
+  private async ensureTrocaDeGrade(
+    id: number,
+    atual: ProductType | null,
+    novo: ProductType | null,
+  ) {
+    const gradeAnterior = gradeDoProduto(atual);
+
+    if (gradeAnterior === gradeDoProduto(novo)) return;
+
+    const comEstoque = await this.prisma.productVariantSize.findMany({
+      where: {
+        variant: { productId: id },
+        size: { grade: gradeAnterior },
+        estoque: {
+          OR: [{ quantidade: { gt: 0 } }, { reservado: { gt: 0 } }],
+        },
+      },
+      select: { size: { select: { nome: true } } },
+      orderBy: { size: { ordem: 'asc' } },
+    });
+
+    if (comEstoque.length) {
+      const nomes = [...new Set(comEstoque.map((item) => item.size.nome))];
+
+      throw new ConflictException(
+        `Não é possível trocar o tipo: há estoque ou reserva nos tamanhos ${nomes.join(', ')} da grade atual. Zere o estoque desses tamanhos antes.`,
+      );
+    }
   }
 }

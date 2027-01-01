@@ -50,6 +50,7 @@ export default function VariantCard({
   variant,
   sizes,
   sizesStatus,
+  gradeTamanhos,
   api,
   first = false,
   defaults,
@@ -258,6 +259,7 @@ export default function VariantCard({
             variant={variant}
             sizes={sizes}
             sizesStatus={sizesStatus}
+            gradeTamanhos={gradeTamanhos}
             api={api}
           />
 

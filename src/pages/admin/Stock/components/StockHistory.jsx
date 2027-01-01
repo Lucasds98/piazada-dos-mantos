@@ -9,6 +9,7 @@ import {
 import useStockMovements from "../../../../hooks/useStockMovements";
 import { stockActionError } from "../../../../hooks/useStock";
 import { formatOrderDate } from "../../../../utils/order";
+import { rotuloTamanho } from "../../../../utils/sizeRules";
 
 // Tipos gravados no backend (inclui os que esta tela não cria, como venda)
 const TIPO_LABELS = {
@@ -112,7 +113,7 @@ export default function StockHistory({ item, onClose }) {
     <Modal
       open
       onClose={onClose}
-      title={`Histórico — ${item.produto.nome} · Tam. ${item.tamanho.nome}`}
+      title={`Histórico — ${item.produto.nome} · Tam. ${rotuloTamanho(item.tamanho)}`}
       width={900}
     >
       <div className="admin-stock-historico-corpo">{content}</div>

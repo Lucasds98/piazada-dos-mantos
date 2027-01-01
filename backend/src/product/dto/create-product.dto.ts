@@ -1,6 +1,8 @@
+import { ProductType } from '@prisma/client';
 import { Transform } from 'class-transformer';
 import {
   IsBoolean,
+  IsEnum,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -37,6 +39,11 @@ export class CreateProductDto {
   @IsNotEmpty()
   @MaxLength(100)
   folder!: string;
+
+  // Define a grade de tamanhos (KIT_INFANTIL → infantil); null = sem tipo
+  @IsOptional()
+  @IsEnum(ProductType)
+  tipo?: ProductType | null;
 
   @IsOptional()
   @IsBoolean()

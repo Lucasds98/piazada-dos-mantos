@@ -24,6 +24,7 @@ export class DeleteProductVariantSizeService {
       },
       include: {
         estoque: true,
+        _count: { select: { CartItem: true, OrderItem: true } },
       },
     });
 
@@ -37,6 +38,13 @@ export class DeleteProductVariantSizeService {
     ) {
       throw new ConflictException(
         'Não é possível remover um tamanho que possui estoque ou quantidade reservada.',
+      );
+    }
+
+    // Pedidos e carrinhos apontam para este registro (FK RESTRICT)
+    if (variantSize._count.OrderItem > 0 || variantSize._count.CartItem > 0) {
+      throw new ConflictException(
+        'Não é possível remover um tamanho que já está em pedidos ou carrinhos. Deixe o estoque em 0 e desmarque "Aceita encomenda" para parar de vendê-lo.',
       );
     }
 

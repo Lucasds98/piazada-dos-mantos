@@ -66,7 +66,7 @@ jest.mock("./layouts/AdminLayout", () => {
   };
 });
 
-jest.mock("./pages/admin/Sizes", () => () => <p>Tela de tamanhos</p>);
+jest.mock("./pages/admin/Settings", () => () => <p>Tela de tamanhos</p>);
 
 const VISITANTE = { isAuthenticated: false, loading: false, user: null };
 const CLIENTE = {
@@ -93,13 +93,15 @@ beforeEach(() => {
 });
 
 describe("/admin/sizes", () => {
-  test("administrador vê a tela de tamanhos dentro do painel", () => {
+  test("administrador é levado às grades, em Configurações", () => {
     auth = ADMIN;
 
     abrir("/admin/sizes");
 
     expect(screen.getByText("Layout do painel")).toBeInTheDocument();
     expect(screen.getByText("Tela de tamanhos")).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/admin/settings");
+    expect(window.location.hash).toBe("#grades-de-tamanhos");
   });
 
   test("visitante é levado ao login", () => {

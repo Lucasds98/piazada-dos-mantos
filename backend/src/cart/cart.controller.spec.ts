@@ -138,9 +138,14 @@ function createDatabase() {
       { id: 1, nome: 'P', ordem: 1, ativo: true },
       { id: 2, nome: 'M', ordem: 2, ativo: true },
       { id: 3, nome: 'G', ordem: 3, ativo: true },
-      { id: 6, nome: '2G', ordem: 6, ativo: true },
+      { id: 6, nome: '2G', ordem: 6, ativo: true, especial: true },
       { id: 9, nome: 'Desativado', ordem: 3, ativo: false },
-    ],
+    ].map((size) => ({
+      grade: 'ADULTO',
+      especial: false,
+      adicional: null,
+      ...size,
+    })),
     variantSizes: [
       // M: 5 em estoque, 2 reservados → 3 disponíveis
       { id: 100, variantId: 10, sizeId: 2, sku: 'A-M' },

@@ -11,6 +11,7 @@ import {
   availableStock,
   splitQuantity,
 } from '../../product-variant-size/sale-mode';
+import { tamanhoDaGradeDoProduto } from '../../size/size-grade';
 import { PriceCalculationService } from '../../settings/price-calculation.service';
 import { MAX_CART_ITEM_QUANTITY } from '../dto/add-cart-item.dto';
 
@@ -84,6 +85,7 @@ export class CartItemRulesValidator {
       select: {
         id: true,
         ativo: true,
+        tipo: true,
       },
     });
 
@@ -130,7 +132,10 @@ export class CartItemRulesValidator {
       throw new NotFoundException('Tamanho não encontrado para esta oferta.');
     }
 
-    if (!variantSize.size.ativo) {
+    if (
+      !variantSize.size.ativo ||
+      !tamanhoDaGradeDoProduto(variantSize.size, product.tipo)
+    ) {
       throw new ConflictException('Este tamanho não está disponível.');
     }
 

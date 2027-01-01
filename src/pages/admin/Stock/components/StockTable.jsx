@@ -1,5 +1,6 @@
 import { Badge } from "../../../../components/Ui";
 import { getVariantLabel } from "../../../../utils/cartItem";
+import { rotuloTamanho } from "../../../../utils/sizeRules";
 import { PRONTA_ENTREGA, SOB_ENCOMENDA } from "../../../../utils/saleMode";
 
 // Modo atual na loja (calculado no backend: estoque + aceita encomenda)
@@ -50,7 +51,7 @@ export default function StockTable({ items, onMove, onHistory }) {
                   </span>
                 </td>
 
-                <td>{item.tamanho.nome}</td>
+                <td>{rotuloTamanho(item.tamanho)}</td>
 
                 <td>
                   <span
@@ -91,7 +92,7 @@ export default function StockTable({ items, onMove, onHistory }) {
                       type="button"
                       className="admin-stock-acao admin-stock-acao--primaria"
                       onClick={() => onMove(item)}
-                      aria-label={`Movimentar ${item.produto.nome} ${item.tamanho.nome}`}
+                      aria-label={`Movimentar ${item.produto.nome} ${rotuloTamanho(item.tamanho)}`}
                     >
                       Movimentar
                     </button>
@@ -100,7 +101,7 @@ export default function StockTable({ items, onMove, onHistory }) {
                       type="button"
                       className="admin-stock-acao"
                       onClick={() => onHistory(item)}
-                      aria-label={`Histórico de ${item.produto.nome} ${item.tamanho.nome}`}
+                      aria-label={`Histórico de ${item.produto.nome} ${rotuloTamanho(item.tamanho)}`}
                     >
                       Histórico
                     </button>

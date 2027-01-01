@@ -1,0 +1,118 @@
+.grade-tamanhos {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+
+  min-width: 0;
+  padding: 16px;
+
+  border: 1px solid #334155;
+  border-radius: 12px;
+}
+
+.grade-tamanhos + .grade-tamanhos {
+  margin-top: 18px;
+}
+
+.grade-tamanhos > .ui-button {
+  align-self: flex-start;
+}
+
+.grade-tamanhos > .admin-settings-card-sub {
+  margin: 0;
+}
+
+.grade-tamanhos-titulo {
+  margin: 0;
+
+  color: #e2e8f0;
+
+  font-size: 16px;
+}
+
+.grade-tamanhos-vazia {
+  margin: 0;
+
+  color: #94a3b8;
+
+  font-size: 14px;
+}
+
+.grade-tamanhos-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.grade-tamanhos-linha {
+  display: grid;
+  grid-template-columns:
+    auto minmax(90px, 1fr) minmax(150px, 1.4fr) minmax(100px, 0.9fr)
+    minmax(100px, 1fr) auto;
+  gap: 4px 12px;
+  align-items: start;
+
+  padding: 12px;
+
+  border-radius: 10px;
+
+  background: #1e293b;
+}
+
+.grade-tamanhos-ordem,
+.grade-tamanhos-acoes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  /* Alinha aos campos, abaixo dos rótulos */
+  padding-top: 32px;
+}
+
+.grade-tamanhos-ordem span {
+  min-width: 18px;
+
+  color: #cbd5e1;
+
+  font-weight: 700;
+  text-align: center;
+}
+
+.grade-tamanhos-uso {
+  grid-column: 1 / -1;
+
+  color: #94a3b8;
+}
+
+@container admin-content (max-width: 860px) {
+  .grade-tamanhos-linha {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grade-tamanhos-ordem,
+  .grade-tamanhos-acoes {
+    grid-column: 1 / -1;
+
+    padding-top: 0;
+  }
+
+  .grade-tamanhos-acoes {
+    justify-content: space-between;
+  }
+
+  .grade-tamanhos-sem-valor {
+    display: none;
+  }
+}
+
+@container admin-content (max-width: 420px) {
+  .grade-tamanhos-linha {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

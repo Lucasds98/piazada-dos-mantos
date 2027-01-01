@@ -100,8 +100,15 @@ describe('Estoque dos tamanhos da variante (serviço único de estoque)', () => 
         stockService,
       );
 
-      prisma.productVariant.findFirst.mockResolvedValue({ id: 7 });
-      prisma.size.findUnique.mockResolvedValue({ id: 2, ativo: true });
+      prisma.productVariant.findFirst.mockResolvedValue({
+        id: 7,
+        product: { tipo: null },
+      });
+      prisma.size.findUnique.mockResolvedValue({
+        id: 2,
+        grade: 'ADULTO',
+        ativo: true,
+      });
       prisma.productVariantSize.findUnique
         .mockResolvedValueOnce(null)
         .mockResolvedValue({ id: 30 });
@@ -148,6 +155,7 @@ describe('Estoque dos tamanhos da variante (serviço único de estoque)', () => 
       prisma.productVariant.findFirst.mockResolvedValue({
         id: 7,
         prazoDias: 30,
+        product: { tipo: null },
       });
 
       await service.execute(

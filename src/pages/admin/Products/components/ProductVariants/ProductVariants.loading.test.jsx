@@ -1,5 +1,6 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 
 import ProductVariants from "./ProductVariants";
 import { getVariants } from "../../../../../api/productVariants";
@@ -83,7 +84,7 @@ describe("Versões do produto — carregamento, vazio e erro", () => {
     const resposta = adiado();
     getVariants.mockReturnValueOnce(resposta.promise);
 
-    render(<ProductVariants product={PRODUTO} />);
+    render(<ProductVariants product={PRODUTO} />, { wrapper: MemoryRouter });
 
     expect(
       screen.getByText("Carregando versões do produto...")
@@ -107,7 +108,7 @@ describe("Versões do produto — carregamento, vazio e erro", () => {
   test("sem versões: mostra o cartão de primeira versão (vazio, não carregando)", async () => {
     getVariants.mockResolvedValueOnce([]);
 
-    render(<ProductVariants product={PRODUTO} />);
+    render(<ProductVariants product={PRODUTO} />, { wrapper: MemoryRouter });
 
     const [primeiro] = await screen.findAllByTestId("variant-card");
     expect(primeiro).toHaveAttribute("data-first", "sim");
@@ -121,7 +122,7 @@ describe("Versões do produto — carregamento, vazio e erro", () => {
       .mockRejectedValueOnce(new Error("falha de rede"))
       .mockResolvedValueOnce([versao(1, "Versão A")]);
 
-    render(<ProductVariants product={PRODUTO} />);
+    render(<ProductVariants product={PRODUTO} />, { wrapper: MemoryRouter });
 
     expect(
       await screen.findByText(
@@ -142,7 +143,7 @@ describe("Versões do produto — carregamento, vazio e erro", () => {
       versao(2, "Versão B"),
     ]);
 
-    render(<ProductVariants product={PRODUTO} />);
+    render(<ProductVariants product={PRODUTO} />, { wrapper: MemoryRouter });
 
     await screen.findByText("Versão B");
     expect(getSizes).toHaveBeenCalledTimes(1);
@@ -155,7 +156,7 @@ describe("Tamanhos da versão — carregamento, vazio e erro", () => {
     getSizes.mockReturnValueOnce(catalogo.promise);
     getVariants.mockResolvedValueOnce([versao(1, "Versão A")]);
 
-    render(<ProductVariants product={PRODUTO} />);
+    render(<ProductVariants product={PRODUTO} />, { wrapper: MemoryRouter });
 
     const cartao = (await screen.findAllByTestId("variant-card"))[0];
     expect(within(cartao).getByRole("status")).toHaveTextContent(
@@ -181,7 +182,7 @@ describe("Tamanhos da versão — carregamento, vazio e erro", () => {
       .mockResolvedValueOnce(TAMANHOS);
     getVariants.mockResolvedValueOnce([versao(1, "Versão A")]);
 
-    render(<ProductVariants product={PRODUTO} />);
+    render(<ProductVariants product={PRODUTO} />, { wrapper: MemoryRouter });
 
     const alerta = await screen.findByRole("alert");
     expect(alerta).toHaveTextContent("Não foi possível carregar os tamanhos.");
@@ -203,7 +204,7 @@ describe("Tamanhos da versão — carregamento, vazio e erro", () => {
   test("com tamanhos: conteúdo real (checkboxes), sem skeleton", async () => {
     getVariants.mockResolvedValueOnce([versao(1, "Versão A")]);
 
-    render(<ProductVariants product={PRODUTO} />);
+    render(<ProductVariants product={PRODUTO} />, { wrapper: MemoryRouter });
 
     expect(
       await screen.findByRole("checkbox", { name: "P" })

@@ -2,7 +2,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { Test } from '@nestjs/testing';
-import { PerfilUsuario, Prisma } from '@prisma/client';
+import { PerfilUsuario, Prisma, SizeGrade } from '@prisma/client';
 import request from 'supertest';
 import { App } from 'supertest/types';
 
@@ -15,7 +15,9 @@ import { SizeController } from './size.controller';
 import { LOCK_TAMANHOS } from './size.rules';
 import { CreateSizeService } from './services/create-size.service';
 import { DeleteSizeService } from './services/delete-size.service';
+import { FindSizeGradesService } from './services/find-size-grades.service';
 import { FindSizeService } from './services/find-size.service';
+import { UpdateSizeGradeService } from './services/update-size-grade.service';
 import { UpdateSizeService } from './services/update-size.service';
 
 // Lido pelo JwtStrategy no construtor
@@ -26,6 +28,7 @@ const CLIENTE = 10;
 
 type SizeRow = {
   id: number;
+  grade: SizeGrade;
   nome: string;
   slug: string;
   codigoFornecedor: string | null;
@@ -34,6 +37,7 @@ type SizeRow = {
 };
 
 type Where = {
+  grade?: SizeGrade;
   id?: number | { not: number };
   nome?: string;
   slug?: string;
@@ -58,6 +62,7 @@ function matches(row: SizeRow, where: Where): boolean {
   if (where.AND && !where.AND.every((w) => matches(row, w))) return false;
   if (typeof where.id === 'number' && row.id !== where.id) return false;
   if (typeof where.id === 'object' && row.id === where.id.not) return false;
+  if (where.grade !== undefined && row.grade !== where.grade) return false;
   if (where.nome !== undefined && row.nome !== where.nome) return false;
   if (where.slug !== undefined && row.slug !== where.slug) return false;
   if (where.ordem !== undefined && row.ordem !== where.ordem) return false;
@@ -84,6 +89,7 @@ const ESPERA_PORTAO_MS = 300;
 function createDatabase({ simularTrava = true, portaoOrdem = 0 } = {}) {
   let sizes: SizeRow[] = GRADE.map(([nome, ordem, codigoFornecedor], i) => ({
     id: i + 1,
+    grade: SizeGrade.ADULTO,
     nome,
     slug: nome.toLowerCase(),
     codigoFornecedor,
@@ -251,6 +257,8 @@ describe('Tamanhos (/sizes)', () => {
         FindSizeService,
         UpdateSizeService,
         DeleteSizeService,
+        FindSizeGradesService,
+        UpdateSizeGradeService,
         { provide: PrismaService, useValue: db.prisma },
       ],
     }).compile();
@@ -395,6 +403,19 @@ describe('Tamanhos (/sizes)', () => {
       );
     });
 
+    it('mesmo nome e mesma posição na grade infantil não conflitam', async () => {
+      db.add({
+        grade: SizeGrade.INFANTIL,
+        nome: '5XL',
+        slug: 'infantil-5xl',
+        codigoFornecedor: null,
+        ordem: 8,
+        ativo: true,
+      });
+
+      await post(NOVO).expect(201);
+    });
+
     it('a trava de tamanhos é obtida antes das conferências', async () => {
       await post(NOVO).expect(201);
 
@@ -465,6 +486,7 @@ describe('Tamanhos (/sizes)', () => {
 
     it('registro antigo que já repete a ordem pode ter outros campos editados', async () => {
       const legado = db.add({
+        grade: SizeGrade.ADULTO,
         nome: 'XG',
         slug: 'xg',
         codigoFornecedor: null,

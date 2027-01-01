@@ -1,46 +1,61 @@
-import { toSizePayload } from "./size.mapper";
+import { toSizeGradePayload, toSizeRow } from "./size.mapper";
 
-describe("toSizePayload", () => {
-  test("somente os campos do CreateSizeDto, com texto aparado e ordem numérica", () => {
-    expect(
-      toSizePayload({
-        id: 3,
-        nome: " 3XL ",
-        slug: " 3xl ",
-        codigoFornecedor: " XXXL ",
-        ordem: "6",
-        ativo: false,
-        createdAt: "2026-12-25T00:00:00.000Z",
-        updatedAt: "2026-12-25T00:00:00.000Z",
-      })
-    ).toEqual({
-      nome: "3XL",
-      slug: "3xl",
-      codigoFornecedor: "XXXL",
-      ordem: 6,
-      ativo: false,
-    });
+const size = (id, campos = {}) => ({
+  id,
+  nome: `T${id}`,
+  codigoFornecedor: null,
+  ativo: true,
+  especial: false,
+  adicional: null,
+  versoesVinculadas: 0,
+  ...campos,
+});
+
+const GRADE = {
+  versao: "v1",
+  tamanhos: [
+    size(1),
+    size(2, { especial: true }),
+    size(3, { especial: true, adicional: 7.5, codigoFornecedor: "XG" }),
+  ],
+};
+
+test("sem edição, o payload repete o que veio do backend", () => {
+  const payload = toSizeGradePayload(GRADE.tamanhos.map(toSizeRow), GRADE);
+
+  expect(payload).toEqual({
+    versao: "v1",
+    tamanhos: GRADE.tamanhos.map(({ versoesVinculadas, ...campos }) => campos),
+    removidos: [],
   });
+});
 
-  test("código do fornecedor ausente vira null e ativo padrão é true", () => {
-    expect(
-      toSizePayload({ nome: "P", slug: "p", codigoFornecedor: null, ordem: 1 })
-    ).toEqual({
-      nome: "P",
-      slug: "p",
-      codigoFornecedor: null,
-      ordem: 1,
-      ativo: true,
-    });
-  });
+test("ordem da lista, tamanho novo sem id, remoção explícita e textos aparados", () => {
+  const [um, , tres] = GRADE.tamanhos.map(toSizeRow);
 
-  test.each(["", "   ", undefined])(
-    "código do fornecedor %p vira null (cadastro sem código ou limpar na edição)",
-    (codigoFornecedor) => {
-      expect(
-        toSizePayload({ nome: "G", slug: "g", codigoFornecedor, ordem: 3 })
-          .codigoFornecedor
-      ).toBeNull();
-    }
+  const payload = toSizeGradePayload(
+    [
+      { ...tres, valorAdicional: " 12,90 " },
+      { ...um, nome: "  4   anos " },
+      { ...um, id: undefined, nome: "Novo", codigoFornecedor: " " },
+    ],
+    GRADE
   );
+
+  expect(payload.tamanhos.map((t) => [t.id, t.nome, t.adicional])).toEqual([
+    [3, "T3", 12.9],
+    [1, "4 anos", null],
+    [undefined, "Novo", null],
+  ]);
+  expect(payload.tamanhos[2].codigoFornecedor).toBeNull();
+  expect(payload.removidos).toEqual([2]);
+});
+
+test("deixar de usar o valor próprio descarta o valor digitado", () => {
+  const row = { ...toSizeRow(GRADE.tamanhos[2]), tipoAdicional: "PADRAO" };
+
+  expect(toSizeGradePayload([row], GRADE).tamanhos[0]).toMatchObject({
+    especial: true,
+    adicional: null,
+  });
 });

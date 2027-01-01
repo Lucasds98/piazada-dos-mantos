@@ -17,6 +17,7 @@ import useAdminSettings from "../../../hooks/useAdminSettings";
 import { formatMoney } from "../../../utils/cartItem";
 import { formatOrderDate } from "../../../utils/order";
 
+import GradesTamanhos from "./components/GradesTamanhos";
 import CidadesField from "./components/CidadesField";
 import useUnsavedChangesGuard from "./useUnsavedChangesGuard";
 import {
@@ -75,6 +76,9 @@ function getSaveError(err) {
 export default function Settings() {
   const { settings, loading, error, reload, saveSettings } = useAdminSettings();
 
+  // Alterações não salvas nas grades: a proteção de saída da tela é uma só
+  const [gradesPendentes, setGradesPendentes] = useState(0);
+
   let content;
 
   if (loading && !settings) {
@@ -100,11 +104,19 @@ export default function Settings() {
     );
   } else {
     content = (
-      <SettingsForm
-        settings={settings}
-        onSave={saveSettings}
-        onReload={reload}
-      />
+      <div className="admin-settings-form">
+        <SettingsForm
+          settings={settings}
+          onSave={saveSettings}
+          onReload={reload}
+          gradesPendentes={gradesPendentes}
+        />
+
+        <GradesTamanhos
+          adicionalPadrao={settings.valores?.tamanhoEspecialPreco ?? null}
+          onPendentes={setGradesPendentes}
+        />
+      </div>
     );
   }
 
@@ -113,7 +125,8 @@ export default function Settings() {
       <header className="admin-settings-cabecalho">
         <h1>Configurações</h1>
         <p>
-          Parâmetros comerciais usados no cálculo de preços e de frete da loja.
+          Parâmetros comerciais usados no cálculo de preços e de frete da loja,
+          e as grades de tamanhos dos produtos.
         </p>
         {settings?.atualizadoEm && (
           <p className="admin-settings-atualizado">
@@ -128,7 +141,7 @@ export default function Settings() {
   );
 }
 
-function SettingsForm({ settings, onSave, onReload }) {
+function SettingsForm({ settings, onSave, onReload, gradesPendentes }) {
   const {
     control,
     register,
@@ -167,7 +180,8 @@ function SettingsForm({ settings, onSave, onReload }) {
   // Sair com alterações pendentes (link, voltar/avançar ou fechar a aba)
   // pede confirmação; sem alterações (salvou, cancelou ou voltou aos
   // valores originais), a proteção fica desligada
-  const saida = useUnsavedChangesGuard(temAlteracoes);
+  const saida = useUnsavedChangesGuard(temAlteracoes || gradesPendentes > 0);
+  const naoSalvas = alteracoes.length + gradesPendentes;
 
   // Pergunta de saída: o foco começa na opção segura e, ao continuar
   // editando, volta para onde estava (ex.: o link do menu lateral)
@@ -522,7 +536,7 @@ function SettingsForm({ settings, onSave, onReload }) {
               {campoMoney(
                 "tamanhoEspecialPreco",
                 "Tamanho especial",
-                "Somado nos tamanhos acima de XGG (ex.: 2G, 3G, 4G)."
+                "Valor padrão do adicional por tamanho. Vale para os tamanhos marcados com adicional padrão nas grades abaixo."
               )}
             </div>
           </Card.Content>
@@ -639,9 +653,9 @@ function SettingsForm({ settings, onSave, onReload }) {
           className="admin-settings-saida"
         >
           <p className="admin-settings-modal-texto">
-            {alteracoes.length === 1
+            {naoSalvas === 1
               ? "Há 1 alteração não salva. Se sair agora, ela será descartada."
-              : `Há ${alteracoes.length} alterações não salvas. Se sair agora, elas serão descartadas.`}
+              : `Há ${naoSalvas} alterações não salvas. Se sair agora, elas serão descartadas.`}
           </p>
 
           <div className="admin-settings-modal-acoes">

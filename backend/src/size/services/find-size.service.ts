@@ -10,6 +10,9 @@ export class FindSizeService {
     return this.prisma.size.findMany({
       orderBy: [
         {
+          grade: 'asc',
+        },
+        {
           ordem: 'asc',
         },
         {

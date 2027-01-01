@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { PrismaService } from '../../prisma/prisma.service';
+import { tamanhoDaGradeDoProduto } from '../../size/size-grade';
 
 import { ProductMapper } from '../mapper/product.mapper';
 
@@ -134,6 +135,16 @@ export class FindProductService {
       throw new NotFoundException('Produto não encontrado.');
     }
 
-    return ProductMapper.toResponse(product);
+    // Só a grade do tipo do produto (tamanhos da outra grade ficam guardados
+    // quando o tipo muda, mas não são vendidos)
+    return ProductMapper.toResponse({
+      ...product,
+      variants: product.variants.map((variant) => ({
+        ...variant,
+        sizes: variant.sizes.filter(({ size }) =>
+          tamanhoDaGradeDoProduto(size, product.tipo),
+        ),
+      })),
+    });
   }
 }

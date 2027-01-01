@@ -45,7 +45,6 @@ import Leagues from "./pages/admin/Leagues";
 import Teams from "./pages/admin/Teams";
 import Brands from "./pages/admin/Brands";
 import Categories from "./pages/admin/Categories";
-import Sizes from "./pages/admin/Sizes";
 
 // Products
 import Products from "./pages/admin/Products";
@@ -273,7 +272,13 @@ function App() {
 
                 <Route path="/admin/categories" element={<Categories />} />
 
-                <Route path="/admin/sizes" element={<Sizes />} />
+                {/* Os tamanhos são administrados em Configurações */}
+                <Route
+                  path="/admin/sizes"
+                  element={
+                    <Navigate to="/admin/settings#grades-de-tamanhos" replace />
+                  }
+                />
 
                 {/* Produtos */}
 

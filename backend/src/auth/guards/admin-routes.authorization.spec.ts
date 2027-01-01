@@ -40,7 +40,7 @@ const USERS: Record<string, User> = {
   },
 };
 
-type Method = 'get' | 'post' | 'patch' | 'delete';
+type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
 
 // [grupo, método, rota] — operações administrativas (escrita e leituras internas)
 const ADMIN_ROUTES: [string, Method, string][] = [
@@ -56,6 +56,8 @@ const ADMIN_ROUTES: [string, Method, string][] = [
   ['Tamanhos (catálogo)', 'post', '/sizes'],
   ['Tamanhos (catálogo)', 'patch', '/sizes/1'],
   ['Tamanhos (catálogo)', 'delete', '/sizes/1'],
+  ['Tamanhos (grades)', 'get', '/sizes/grades'],
+  ['Tamanhos (grades)', 'put', '/sizes/grades/INFANTIL'],
   // Configurações internas: só ADMIN lê (a loja recebe valores já calculados)
   ['Configurações (leitura)', 'get', '/settings/PERSONALIZACAO_PRECO'],
   ['Categorias', 'post', '/categories'],

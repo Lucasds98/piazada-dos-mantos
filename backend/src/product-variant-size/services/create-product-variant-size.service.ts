@@ -5,9 +5,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import { StockMovementType, Usuario } from '@prisma/client';
+import { Prisma, StockMovementType, Usuario } from '@prisma/client';
 
 import { PrismaService } from '../../prisma/prisma.service';
+import { gradeDoProduto, NOME_DA_GRADE } from '../../size/size-grade';
 import { StockMovementService } from '../../stock/services/stock-movement.service';
 import { CreateProductVariantSizeDto } from '../dto/create-product-variant-size.dto';
 
@@ -31,6 +32,9 @@ export class CreateProductVariantSizeService {
         product: {
           deletedAt: null,
         },
+      },
+      include: {
+        product: { select: { tipo: true } },
       },
     });
 
@@ -58,6 +62,15 @@ export class CreateProductVariantSizeService {
     if (!size.ativo) {
       throw new ConflictException(
         'Não é possível vincular um tamanho inativo.',
+      );
+    }
+
+    // A grade vem do tipo do produto: o admin não escolhe
+    const grade = gradeDoProduto(variant.product.tipo);
+
+    if (size.grade !== grade) {
+      throw new ConflictException(
+        `O tamanho ${size.nome} não é da grade ${NOME_DA_GRADE[grade]}, usada por este tipo de produto.`,
       );
     }
 
@@ -90,7 +103,7 @@ export class CreateProductVariantSizeService {
       }
     }
 
-    const result = await this.prisma.$transaction(async (tx) => {
+    const criar = async (tx: Prisma.TransactionClient) => {
       const variantSize = await tx.productVariantSize.create({
         data: {
           variantId,
@@ -123,7 +136,21 @@ export class CreateProductVariantSizeService {
       }
 
       return variantSize;
-    });
+    };
+
+    const result = await this.prisma
+      .$transaction(criar)
+      .catch((error: unknown) => {
+        // Tamanho removido da grade entre a conferência e a gravação (FK)
+        if (
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === 'P2003'
+        ) {
+          throw new NotFoundException('Tamanho não encontrado.');
+        }
+
+        throw error;
+      });
 
     return this.prisma.productVariantSize.findUnique({
       where: {

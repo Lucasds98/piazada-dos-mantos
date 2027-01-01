@@ -19,6 +19,8 @@ export class ProductMapper {
 
       imageCount: product.imageCount,
 
+      tipo: product.tipo ?? null,
+
       ativo: product.ativo,
 
       destaque: product.destaque,
